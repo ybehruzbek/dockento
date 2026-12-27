@@ -93,8 +93,8 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
 
 ## Keyingi qadamlar
 
-1. **Ko‘chirishning oxiri:** Behro‘z yangi papkani Chrome’ga yuklab, guruhlari joyidaligini tasdiqlagach, eski `E:\portfolio\yangi-varaq`,
-   portfolio’dagi ikki test, `.dockerignore` qatori va shu yerdagi `sinov/natija/` (ko‘chirish sahifasi va zaxira) o‘chiriladi.
+1. **Ko‘chirishning oxiri:** eski papka va portfolio’dagi qoldiqlar 2026-12-27 da o‘chirildi. Behro‘z `sinov/natija/kochirish.html` dagi tugmani
+   bosib, guruhlari qaytganini tasdiqlagach, `sinov/natija/` dagi zaxira va ko‘chirish sahifasi o‘chiriladi. Ungacha zaxira yagona nusxa.
 2. Behro‘z ishlatib topgan kamchiliklar.
 3. Chiqarishdan oldin: domen va tovar belgisi, inglizcha tarjima, maxfiylik sahifasi, yordamchisiz rejim (tezlik va musiqa bo‘lmasa ham chiroyli ko‘rinishi).
 
