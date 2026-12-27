@@ -3,9 +3,10 @@
 import { saytlarRoyxati } from '../dock.js'
 import { harakatsiz } from '../harakat.js'
 import { buyruq, kuzat } from '../manba.js'
-import { menyuNuqtasi, menyuOch, oynaOch } from '../oynalar.js'
+import { menyuNuqtasi, menyuOch } from '../menyu.js'
+import { vaqtMatni } from '../soat.js'
 import { sanaMatni, t } from '../til.js'
-import { $, chizgi, radio, yarat } from '../umumiy.js'
+import { $, chizgi, yarat } from '../umumiy.js'
 import { hozirgiHavo } from '../vidjetlar/ob-havo.js'
 import { VIDJETLAR } from '../vidjetlar/royxat.js'
 import { buyruqniTop } from './buyruq.js'
@@ -22,22 +23,19 @@ export const chiroqdumBormi = () => localStorage.getItem(BOR) !== '0'
 
 let jonli = null // ishlab turgan nusxasi: { toxtat, rangQoy }
 
-/** @param {{ mavzu: (m: string) => void, fon: (f: string) => void, vidjet: () => void, qaytaJoyla: () => void }} amallar */
+/** @param {{ mavzu: (m: string) => void, fon: (f: string) => void, vidjet: () => void, qaytaJoyla: () => void, yashir: () => void, sozlamalar: (bolim: string) => void, rang: (tana: string) => void }} amallar */
 export function chiroqdumniBoshla(amallar) {
   const yangila = () => {
     const kerak = chiroqdumBormi()
     if (kerak && !jonli) jonli = yasa(amallar)
     else if (!kerak && jonli) { jonli.toxtat(); jonli = null }
-    $('#chiroqdum-bor').setAttribute('aria-checked', String(kerak))
   }
-  const ozgartir = (ha) => { localStorage.setItem(BOR, ha ? '1' : '0'); yangila() }
-  amallar.yashir = () => ozgartir(false)
-  $('#chiroqdum-bor').addEventListener('click', () => ozgartir(!chiroqdumBormi()))
   addEventListener('storage', (e) => {
     if (e.key === BOR) yangila()
     if (e.key === TANA || e.key === CHIROQ) jonli?.rangQoy()
   })
   yangila()
+  return { yangila, rangQoy: () => jonli?.rangQoy() }
 }
 
 function yasa(amallar) {
@@ -134,7 +132,7 @@ function yasa(amallar) {
     uygon: () => { qoy('salom', 1800); return t('Uyg‘ondim') },
     uxla: () => { yop(); qoy('uxla'); return null },
     yashir: () => { amallar.yashir(); return null },
-    rang: () => { yop(); rangOynasi(); return null },
+    rang: () => { yop(); amallar.sozlamalar('chiroqdum'); return null },
     yordam: () => t('Sayt ochaman, ob-havo va vaqtni aytaman, mavzu va fonni almashtiraman. Masalan: “qorong‘i qil”'),
   }
 
@@ -150,7 +148,7 @@ function yasa(amallar) {
       location.href = b.url
       return
     } else if (b.tur === 'topilmadi') javob = t('Bunday sayt Dock’da yo‘q. To‘liq manzilini yozing')
-    else if (b.tur === 'vaqt') javob = t('Soat {0}', new Date().toTimeString().slice(0, 5))
+    else if (b.tur === 'vaqt') javob = t('Soat {0}', vaqtMatni(new Date()))
     else if (b.tur === 'sana') javob = sanaMatni(new Date())
     else if (b.tur === 'musiqa') javob = musiqaJavobi(b.amal)
     else if (b.tur === 'mavzu' || b.tur === 'fon') { amallar[b.tur](b.qiymat); javob = t('Tayyor') }
@@ -164,22 +162,6 @@ function yasa(amallar) {
     if (javob === null) return
     if (b.tur !== 'ozi') qoy('ayt', 3200)
     ayt(javob)
-  }
-
-  /* ---------- Rang tanlash ---------- */
-  function rangOynasi() {
-    const tanlov = { [TANA]: localStorage.getItem(TANA) ?? 'tun', [CHIROQ]: localStorage.getItem(CHIROQ) ?? 'oltin' }
-    const korsat = () => rangQoy(TANALAR[tanlov[TANA]]?.rang, CHIROQLAR[tanlov[CHIROQ]]?.rang)
-    const qator = (sarlavha, kalit, royxat) => {
-      const j = yarat('div', { class: 'cd-ranglar', role: 'radiogroup', 'aria-label': sarlavha })
-      radio(j, Object.fromEntries(Object.entries(royxat).map(([k, r]) => [k, r.nom])), () => tanlov[kalit], (k, _e, yangila) => { tanlov[kalit] = k; yangila(); korsat() }, () => [])
-      for (const b of j.children) { const r = royxat[b.dataset.q].rang; b.title = royxat[b.dataset.q].nom; b.style.background = `linear-gradient(135deg,${r[0]},${r.at(-1)})` }
-      return yarat('div', { class: 'maydon' }, yarat('span', {}, sarlavha), j)
-    }
-    qoy('tinch')
-    oynaOch(t('Chiroqdum rangi'), [qator(t('Tanasi'), TANA, TANALAR), qator(t('Chirog‘i'), CHIROQ, CHIROQLAR)], () => { for (const [k, q] of Object.entries(tanlov)) localStorage.setItem(k, q) })
-    // Saqlanmasa eski rangi qaytadi; saqlangan bo‘lsa xuddi shu rang qayta o‘qiladi.
-    $('#oyna').addEventListener('close', () => rangQoy(), { once: true })
   }
 
   /* ---------- Bosish, silash, menyu ---------- */
@@ -200,12 +182,13 @@ function yasa(amallar) {
     e.preventDefault()
     const uxlayapti = holat === 'uxla'
     menyuOch([
-      { nom: t('Gaplashish'), ish: och },
-      { nom: t('Rangini o‘zgartirish'), ish: rangOynasi },
-      { nom: uxlayapti ? t('Uyg‘otish') : t('Uxlatish'), ish: () => { if (uxlayapti) { faol = performance.now(); qoy('tinch') } else { yop(); qoy('uxla') } } },
+      { yorliq: t('Tana rangi'), sinf: 'mn-rang', joriy: localStorage.getItem(TANA) ?? 'tun', korsat: (k) => rangQoy(k ? TANALAR[k].rang : undefined), tanla: amallar.rang, variantlar: Object.entries(TANALAR).map(([k, r]) => ({ k, nom: r.nom, rang: r.rang[2] })) },
+      { ik: 'gaplashish', nom: t('Gaplashish'), fokussiz: true, ish: och },
+      { ik: 'sozlash', nom: t('Sozlash…'), fokussiz: true, ish: () => { yop(); amallar.sozlamalar('chiroqdum') } },
+      { ik: uxlayapti ? 'uygotish' : 'uxlatish', nom: uxlayapti ? t('Uyg‘otish') : t('Uxlatish'), ish: () => { if (uxlayapti) { faol = performance.now(); qoy('tinch') } else { yop(); qoy('uxla') } } },
       '-',
-      { nom: t('Yashirish'), ish: amallar.yashir },
-    ], ...menyuNuqtasi(e, tugma), true)
+      { ik: 'yashirish', nom: t('Yashirish'), fokussiz: true, ish: amallar.yashir },
+    ], ...menyuNuqtasi(e, tugma), { langar: tugma, ortga: tugma, yop: () => rangQoy() })
   })
 
   /* ---------- Sahifa hodisalari ---------- */
@@ -241,7 +224,7 @@ function yasa(amallar) {
     // Dock kengligi o‘zgarsa ham uning ustida qoladi.
     const d = dock.getBoundingClientRect(), chap = Math.max(8, d.left + 6), ong = Math.max(chap, Math.min(innerWidth - ENI, d.right - ENI + 6))
     x ??= chap + (ong - chap) * 0.86
-    if (!kam && holat === 'tinch' && !ochiqmi() && nishon === null && ms > keyingiSayr) nishon = chap + Math.random() * (ong - chap)
+    if (!kam && holat === 'tinch' && !ochiqmi() && nishon === null && ms > keyingiSayr && localStorage.getItem('yv-cd-sayr') !== '0') nishon = chap + Math.random() * (ong - chap)
     v = 0
     if (nishon !== null && holat === 'tinch') {
       const farq = nishon - x, qadam = Math.min(Math.abs(farq), TEZLIK * dt)

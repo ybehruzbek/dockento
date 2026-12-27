@@ -1,6 +1,7 @@
 import { harakatsiz } from '../harakat.js'
-import { t } from '../til.js'
+import { KUNLAR, t } from '../til.js'
 import { yarat } from '../umumiy.js'
+import { farqMatni, farqSoni, zonaFarqi } from '../shaharlar.js'
 
 const NS = 'http://www.w3.org/2000/svg'
 const chiz = (teg, xossa = {}, ...ichi) => {
@@ -39,12 +40,21 @@ function mil(uzunlik, eni, sinf, chiziqli) {
   return chiz('g', { class: sinf }, ...ichi)
 }
 
+const RIM = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']
+/** Siferblatdagi yozuv: i — 0..11 (0 — o‘n ikki). Bo‘sh bo‘lsa raqam chizilmaydi. */
+const sonMatni = (i, tur) => (tur === 'rim' ? RIM[i] : tur === 'yoq' || (tur === 'tort' && i % 3) ? '' : String(i || 12))
+/** Tanlangan shahar vaqti: Date mahalliy usullar bilan o‘qiladigan qilib suriladi. */
+const shaharVaqti = (d, sh) => (sh ? new Date(d.getTime() + zonaFarqi(sh.zona, d) * 60000) : d)
+const soatSoni = (s, format) => (format === 'h12' ? String(s % 12 || 12) : String(s).padStart(2, '0'))
+const ikki = (n) => String(n).padStart(2, '0')
+
 /* ---------- Kichik: siferblatning faqat hozirgi soat atrofi ---------- */
 const RAQAM_R = 85
 /** Markaz mildan teskari tomonga suriladi: shunda istalgan vaqtda milning uchi va raqami kartada qoladi. */
 const markaz = (b) => [72 - 30 * Math.sin((b * Math.PI) / 180), 72 + 24 * Math.cos((b * Math.PI) / 180)]
 
 function kichik(joy, muhit) {
+  const o = muhit.sozlama
   const belgilar = [], raqamlar = []
   const qosh = (burchak, el) => { belgilar.push([burchak, el]); return el }
   const tabaq = chiz('svg', { class: 'soat-qatlam', width: 1, height: 1, 'aria-hidden': 'true' })
@@ -54,7 +64,7 @@ function kichik(joy, muhit) {
     if (i % 5) tabaq.append(qosh(b, nur(b, 68, 74, 'soat-mayda')))
     else {
       tabaq.append(qosh(b, chiz('g', {}, nur(b, 61, 76, 'soat-belgi-tag'), nur(b, 61, 76, 'soat-belgi'))))
-      const matn = chiz('text', { class: 'soat-son' }, String(i / 5 || 12))
+      const matn = chiz('text', { class: 'soat-son' }, sonMatni(i / 5, o.sonlar))
       // Raqam tik turadi: burilgan 9 “6” bo‘lib o‘qiladi.
       const [x, y] = nuqta(b, RAQAM_R)
       matn.setAttribute('x', x)
@@ -70,12 +80,15 @@ function kichik(joy, muhit) {
   lupa.append(tabaq, strelka)
 
   const soatSon = yarat('span', { class: 'soat-s' }), daqiqaSon = yarat('span', { class: 'soat-d' }), chiroq = yarat('i')
-  const kapsula = yarat('div', { class: 'soat-kapsula', 'aria-hidden': 'true' }, soatSon, daqiqaSon, chiroq)
+  chiroq.hidden = !o.soniyali
+  const kod = o.shahar ? yarat('em', {}, o.shahar.nom.slice(0, 3)) : null
+  const kapsula = yarat('div', { class: 'soat-kapsula', 'aria-hidden': 'true' }, kod, soatSon, daqiqaSon, chiroq)
   const karta = yarat('div', { class: 'soat-karta soat-bolak', role: 'img' }, lupa, kapsula)
   joy.append(karta)
 
   let burchak = null
-  return muhit.kuzat('soniya', (d) => {
+  return muhit.kuzat('soniya', (asl) => {
+    const d = shaharVaqti(asl, o.shahar)
     const s = d.getHours(), m = d.getMinutes()
     const maqsad = (s % 12) * 30 + m * 0.5 + d.getSeconds() / 120
     const yangi = burchak === null ? maqsad : keyingiBurchak(burchak, maqsad)
@@ -92,10 +105,10 @@ function kichik(joy, muhit) {
       }
       burchak = yangi
     }
-    raqamYoz(soatSon, String(s).padStart(2, '0'))
+    raqamYoz(soatSon, soatSoni(s, o.format))
     raqamYoz(daqiqaSon, String(m).padStart(2, '0'))
     // Kapsula mil ko‘rsatayotgan tomonning qarshisida turadi, aks holda raqamlarni yopadi.
-    const kx = Math.round(-24 * Math.sin((maqsad * Math.PI) / 180)), pastda = maqsad < 90 || maqsad > 270
+    const kx = Math.round((o.shahar ? -6 : -24) * Math.sin((maqsad * Math.PI) / 180)), pastda = maqsad < 90 || maqsad > 270
     kapsula.style.setProperty('--x', `${kx}px`)
     kapsula.toggleAttribute('data-pastda', pastda)
     // Chetda kesilgan yoki kapsula ostida qolgan raqam ko‘rsatilmaydi: “10”ning yarmi “0” bo‘lib o‘qiladi.
@@ -113,6 +126,7 @@ function kichik(joy, muhit) {
 
 /* ---------- Katta: to‘liq siferblat ---------- */
 function katta(joy, muhit) {
+  const o = muhit.sozlama
   const qatlam = (sinf, ...ichi) => chiz('svg', { class: `soat-toliq ${sinf}`, viewBox: '-160 -160 320 320', 'aria-hidden': 'true' }, ...ichi)
   const tabaq = qatlam('', chiz('circle', { r: 150, class: 'soat-doira' }))
   for (let i = 0; i < 60; i++) {
@@ -120,20 +134,25 @@ function katta(joy, muhit) {
     if (i % 5) tabaq.append(nur(b, 136, 142, 'soat-mayda'))
     else {
       const [x, y] = nuqta(b, 109)
-      tabaq.append(nur(b, 128, 142, 'soat-belgi-tag'), nur(b, 128, 142, 'soat-belgi'), chiz('text', { class: 'soat-son', x, y }, String(i / 5 || 12)))
+      tabaq.append(nur(b, 128, 142, 'soat-belgi-tag'), nur(b, 128, 142, 'soat-belgi'), chiz('text', { class: 'soat-son', x, y }, sonMatni(i / 5, o.sonlar)))
     }
   }
+  const joyNomi = o.shahar && chiz('text', { class: 'soat-joy', x: 0, y: 50 }, o.shahar.nom), joyFarqi = o.shahar && chiz('text', { class: 'soat-farq', x: 0, y: 71 })
+  if (o.shahar) tabaq.append(joyNomi, joyFarqi)
   const soatMil = qatlam('soat-strelka', mil(80, 10, 'soat-mil', true))
   const daqiqaMil = qatlam('soat-strelka', mil(122, 8, 'soat-mil'))
   const soniyaMil = qatlam('soat-soniya', chiz('line', { x1: 0, y1: 26, x2: 0, y2: -134 }), chiz('circle', { r: 6 }), chiz('circle', { r: 2, class: 'soat-mix' }))
   const karta = yarat('div', { class: 'soat-karta soat-butun', role: 'img' })
   karta.append(tabaq, soatMil, daqiqaMil, qatlam('soat-strelka', chiz('circle', { r: 11, class: 'soat-gupchak' })), soniyaMil)
   joy.append(karta)
+  soniyaMil.toggleAttribute('hidden', o.soniya === 'yoq')
 
   // Uzluksiz harakat kompozitorda yuradi: har kadrda JS uyg‘onmaydi.
-  const aylanish = harakatsiz() ? null : soniyaMil.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 60000, iterations: Infinity, easing: 'linear' })
+  const aylanish = harakatsiz() || o.soniya !== 'silliq' ? null : soniyaMil.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 60000, iterations: Infinity, easing: 'linear' })
   let s = null, m = null
-  const obuna = muhit.kuzat('soniya', (d) => {
+  const obuna = muhit.kuzat('soniya', (asl) => {
+    const d = shaharVaqti(asl, o.shahar)
+    if (joyFarqi) joyFarqi.textContent = farqMatni(zonaFarqi(o.shahar.zona, asl))
     const soniya = d.getSeconds() + d.getMilliseconds() / 1000
     if (aylanish) {
       const hozir = (aylanish.currentTime ?? 0) % 60000
@@ -153,12 +172,34 @@ function katta(joy, muhit) {
   return () => { obuna(); aylanish?.cancel() }
 }
 
+/* ---------- Raqamli ---------- */
+function raqamli(joy, muhit) {
+  const o = muhit.sozlama, yirik = muhit.olcham === 'katta'
+  const ust = yarat('span', { class: 'soat-r-ust' }), soat = yarat('b'), daqiqa = yarat('b'), qism = yarat('small')
+  const vaqt = yarat('div', { class: 'soat-r-vaqt' }, soat, ...(yirik ? [] : [yarat('span', {}, ':')]), daqiqa)
+  const past = yarat('div', { class: 'soat-r-past' }, qism)
+  past.hidden = o.format !== 'h12'
+  const chiziq = yarat('div', { class: 'soat-r-chiziq', 'aria-hidden': 'true' }, yarat('i'))
+  chiziq.hidden = !o.soniyali
+  const karta = yarat('div', { class: `soat-karta soat-raqamli${yirik ? ' soat-r-yirik' : ''}`, role: 'img' }, ust, vaqt, past, chiziq)
+  joy.append(karta)
+  return muhit.kuzat('soniya', (asl) => {
+    const d = shaharVaqti(asl, o.shahar), s = d.getHours()
+    ust.textContent = o.shahar ? `${o.shahar.nom} ${farqSoni(zonaFarqi(o.shahar.zona, asl))}`.trim() : KUNLAR[d.getDay()]
+    raqamYoz(soat, soatSoni(s, o.format))
+    raqamYoz(daqiqa, ikki(d.getMinutes()))
+    qism.textContent = s < 12 ? 'AM' : 'PM'
+    chiziq.firstElementChild.style.transform = `scaleX(${(d.getSeconds() / 59).toFixed(3)})`
+    karta.setAttribute('aria-label', t('Soat {0}', `${s}:${ikki(d.getMinutes())}`))
+  })
+}
+
 const soatVidjeti = {
   id: 'soat',
   nom: t('Soat'),
   olchamlar: ['kichik', 'katta'],
   boshla(joy, muhit) {
-    const toxtat = (muhit.olcham === 'katta' ? katta : kichik)(joy, muhit)
+    const toxtat = (muhit.sozlama.turi === 'raqam' ? raqamli : muhit.olcham === 'katta' ? katta : kichik)(joy, muhit)
     return () => { toxtat(); joy.replaceChildren() }
   },
 }

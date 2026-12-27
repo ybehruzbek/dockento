@@ -137,3 +137,13 @@ background:linear-gradient(transparent 36%,rgba(0,0,0,.42) 62%,rgba(0,0,0,.82))}
 .musiqa-ijro .musiqa-belgi{transition:opacity 140ms ease}
 .musiqa-ijro .musiqa-belgi-pauza,.musiqa-ijro[data-ijroda] .musiqa-belgi-ijro{transform:none;filter:none}
 }
+
+/* ---------- Sozlamalar ---------- */
+[data-muqovali]{color-scheme:dark;--v-tashqi:color-mix(in oklab,var(--m-past) 55%,#000)!important;--v-ichki:linear-gradient(var(--m-ust),var(--m-past))!important;--v-ink:#fff;--v-soft:#fff;--v-muted:rgba(255,255,255,.76);--v-chiziq:rgba(255,255,255,.2);
+--v-tugma:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.1));--v-aksent:#fff}
+[data-s-chiziq=oddiy] :is(.musiqa-ustunlar,.musiqa-nuqtalar) i{display:none!important}
+[data-s-chiziq=oddiy] :is(.musiqa-ustunlar,.musiqa-nuqtalar){top:calc(50% + 2px);bottom:auto;height:5px;border-radius:3px;background:var(--v-ink)}
+[data-s-chiziq=oddiy] .musiqa-nuqtalar{background:var(--v-chiziq)}
+[data-s-chiziq=oddiy] .musiqa-kursor i{left:-6px;top:calc(50% - 1.5px);bottom:auto;width:12px;height:12px;border-radius:50%;background:var(--v-ink);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+[data-s-chiziq=oddiy] .musiqa-kursor i::before{display:none}
+[data-s-albom=false] .musiqa-albom{display:none}

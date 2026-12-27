@@ -14,6 +14,9 @@
 <link rel="stylesheet" href="vidjetlar/kalendar.css">
 <link rel="stylesheet" href="vidjetlar/tezlik.css">
 <link rel="stylesheet" href="chiroqdum/chiroqdum.css">
+<link rel="stylesheet" href="menyu.css">
+<link rel="stylesheet" href="sozlamalar.css">
+<link rel="stylesheet" href="holat.css">
 <script type="module" src="sahifa.js"></script>
 </head>
 <body>
@@ -27,31 +30,12 @@
 
 <nav id="dock" aria-label="Saytlar" hidden><div class="dock-fon" data-chozilsin></div><div class="ichi"></div></nav>
 
-<button class="sozla" type="button" popovertarget="sozlama" aria-label="Ko‘rinishni sozlash">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
-</button>
-<div id="sozlama" class="suzuvchi" popover role="dialog" aria-label="Ko‘rinish">
-  <h2 id="fon-nomi">Fon</h2>
-  <div id="fonlar" role="radiogroup" aria-labelledby="fon-nomi"></div>
-  <h2 id="mavzu-nomi">Mavzu</h2>
-  <div id="mavzular" role="radiogroup" aria-labelledby="mavzu-nomi"></div>
-  <div class="juft">
-    <div><h2 id="til-nomi">Til</h2><div id="tillar" class="tanlov" role="radiogroup" aria-labelledby="til-nomi"></div></div>
-    <div><h2 id="birlik-nomi">Harorat</h2><div id="birliklar" class="tanlov" role="radiogroup" aria-labelledby="birlik-nomi"></div></div>
-  </div>
-  <button id="katta-soat" class="ochirgich" type="button" role="switch">Katta soat <i></i></button>
-  <button id="chiroqdum-bor" class="ochirgich" type="button" role="switch">Chiroqdum <i></i></button>
-  <button id="vidjet-qoshish" class="keng" type="button">Vidjet qo‘shish</button>
-  <h2>Ma’lumotlar</h2>
-  <button id="xatchoplar" class="keng" type="button">Xatcho‘plarni olish</button>
-  <div class="juft">
-    <button id="zaxira-olish" class="keng" type="button">Zaxira olish</button>
-    <button id="zaxira-tiklash" class="keng" type="button">Tiklash</button>
-  </div>
-  <input id="zaxira-fayl" type="file" accept=".json,application/json" hidden>
-</div>
+<button id="sozla" type="button" popovertarget="tez" aria-label="Sozlamalar"></button>
+<div id="tez" popover role="dialog" aria-label="Tez sozlamalar"></div>
+<dialog id="oyna-katta" aria-label="Sozlamalar"></dialog>
+<input id="zaxira-fayl" type="file" accept=".json,application/json" hidden>
 
-<div id="menyu" class="suzuvchi" popover role="menu"></div>
+<div id="menyu" role="menu" tabindex="-1" hidden></div>
 <dialog id="galereya" aria-labelledby="galereya-nomi"></dialog>
 <dialog id="oyna" aria-labelledby="oyna-nomi"></dialog>
 <div id="xabar" role="status"></div>

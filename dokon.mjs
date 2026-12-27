@@ -7,7 +7,7 @@ const bu = import.meta.dirname, chiqish = join(bu, 'dokon')
 rmSync(chiqish, { recursive: true, force: true })
 mkdirSync(chiqish)
 const fayllar = readdirSync(bu).filter((n) => /\.(js|css|html)$/.test(n))
-for (const n of [...fayllar, '_locales', 'chiroqdum', 'fon', 'ikonka', 'shrift', 'vidjetlar']) cpSync(join(bu, n), join(chiqish, n), { recursive: true, filter: (y) => !y.endsWith('.md') })
+for (const n of [...fayllar, '_locales', 'belgilar', 'chiroqdum', 'fon', 'ikonka', 'shrift', 'vidjetlar']) cpSync(join(bu, n), join(chiqish, n), { recursive: true, filter: (y) => !y.endsWith('.md') })
 const m = JSON.parse(readFileSync(join(bu, 'manifest.json'), 'utf8'))
 delete m.key
 m.permissions = m.permissions.filter((r) => r !== 'nativeMessaging')

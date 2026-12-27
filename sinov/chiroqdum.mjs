@@ -39,16 +39,19 @@ try {
   teng('Esc', await js("[document.querySelector('.cd-forma').hidden,document.activeElement.className]"), [true, 'cd-tugma'])
   // Menyu va rang
   const menyu = async (nom) => { await js("document.querySelector('.cd-tugma').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))"); await uxla(200); if (!nom) return; await js(`[...document.querySelectorAll('#menyu button')].find(b=>b.textContent===${JSON.stringify(nom)}).click()`); await uxla(400) }
-  await menyu('Rangini o‘zgartirish'); await js("document.querySelectorAll('.cd-ranglar')[0].children[1].click();document.querySelectorAll('.cd-ranglar')[1].children[1].click()"); await uxla(600); await rasm('c5-rang')
-  await js("document.querySelector('#oyna form').requestSubmit()"); await uxla(300); teng('rang saqlandi', await js("[localStorage['yv-cd-tana'],localStorage['yv-cd-chiroq'],document.querySelector('#chiroqdum').style.getPropertyValue('--n2')]"), ['shaftoli', 'pushti', '#FFD0B8'])
-  await menyu('Rangini o‘zgartirish'); await js("document.querySelectorAll('.cd-ranglar')[0].children[2].click();document.querySelector('#oyna').close()"); await uxla(300); teng('bekor qilinsa qaytadi', await js("document.querySelector('#chiroqdum').style.getPropertyValue('--n2')"), '#FFD0B8')
+  const n2 = () => js("document.querySelector('#chiroqdum').style.getPropertyValue('--n2')")
+  await menyu(); await js("document.querySelector('#menyu .mn-rang [data-k=yalpiz]').dispatchEvent(new PointerEvent('pointerenter'))"); await uxla(150); teng('rang oldindan ko‘rinadi', await n2(), '#B4EBD2')
+  await js("document.querySelector('#menyu').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))"); await uxla(150); teng('tanlanmasa qaytadi', await n2(), '#B9DDEF')
+  await menyu(); await js("document.querySelector('#menyu .mn-rang [data-k=shaftoli]').click()"); await uxla(200)
+  await menyu('Sozlash…'); await js("document.querySelector('#oyna-katta [aria-label=\"Chiroq rangi\"] [data-q=pushti]').click()"); await uxla(600); await rasm('c5-rang')
+  await js("document.querySelector('#oyna-katta').close()"); teng('rang saqlandi', [await js("[localStorage['yv-cd-tana'],localStorage['yv-cd-chiroq']]"), await n2()], [['shaftoli', 'pushti'], '#FFD0B8'])
   // Yuklama: asosiy oqim ulushi
   const yuk = async (ms) => { const o = async () => Object.fromEntries((await yubor('Performance.getMetrics', {}, s)).metrics.map((m) => [m.name, m.value])); const a = await o(); await uxla(ms); const b = await o(); return Math.round(((b.TaskDuration - a.TaskDuration) / (b.Timestamp - a.Timestamp)) * 1000) / 10 }
   await uxla(1500); const tinchYuk = await yuk(3000); await menyu('Uxlatish'); teng('uxladi', await holat(), 'uxla'); await uxla(900); await rasm('c6-uyqu'); const uyquYuk = await yuk(3000)
   await js("document.querySelector('.cd-tugma').click()"); await uxla(200); teng('uyg‘ondi', await holat(), 'salom')
-  await menyu('Yashirish'); teng('yashirindi', await js("[!!document.querySelector('#chiroqdum'),document.querySelector('#chiroqdum-bor').ariaChecked,localStorage['yv-cd']]"), [false, 'false', '0']); await uxla(300); const yoqYuk = await yuk(3000)
+  await menyu('Yashirish'); teng('yashirindi', await js("[!!document.querySelector('#chiroqdum'),localStorage['yv-cd']]"), [false, '0']); await uxla(300); const yoqYuk = await yuk(3000)
   L('asosiy oqim yuki, %: tinch', tinchYuk, '| uyqu', uyquYuk, '| Chiroqdumsiz', yoqYuk)
-  await js("document.querySelector('#chiroqdum-bor').click()"); await uxla(600); teng('qaytdi', await js("!!document.querySelector('#chiroqdum:not([hidden]) canvas')"), true)
+  await js("document.querySelector('#tez').showPopover();document.querySelector('#tez > p button').click();document.querySelector('[data-b=chiroqdum]').click();document.querySelector('[data-kalit=cd]').click();document.querySelector('#oyna-katta').close()"); await uxla(600); teng('qaytdi', await js("!!document.querySelector('#chiroqdum:not([hidden]) canvas')"), true)
   await olcham(1100, 600); await uxla(500); await rasm('c7-tor'); teng('tor oynada ham', (await joyi()).slice(0, 2), [true, true])
   await olcham(1536, 696); await yubor('Page.reload', {}, s); L('ko‘ringuncha ms:', await js("new Promise(r=>{const f=()=>document.querySelector('#chiroqdum:not([hidden])')?r(Math.round(performance.now())):setTimeout(f,5);f()})"))
   await yubor('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }, s); await uxla(600); const t1 = await js("document.querySelector('#chiroqdum').style.transform"); await uxla(900); teng('harakat kamaytirilganda joyida', await js("document.querySelector('#chiroqdum').style.transform"), t1)

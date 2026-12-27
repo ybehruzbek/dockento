@@ -3,7 +3,7 @@
   "name": "Dockento",
   "description": "__MSG_tavsif__",
   "default_locale": "en",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAs431K9W5l9rNAXlJYzqJ9O1UJFV56ReAXNTbfxpzm9lCrMZNMLKbfPP1a+Ddt+77FeUPvvQ48gFzd7sTOQGAG/erPqqX9WaEiN3C3S7me/YNy7DG/6ymlYY/8vMMo/c9sZYONBkYaeRNlhgL9Arflp7ccncPd8HXZN2NKTPnfL2npTlowPVsNEgHFzvCNGTHjMwpxipUv+GTsYbvaj+bx2ia0xbeoYzofi+Uoy0X5pz7ZgqPIH+dW/JHgsdVxjRtQr8XeyKgY0AqoXbk3sRimpmmnAaPIZ9vDVWHSO+j1RqfqAm01WeGM/ISRLW5rbs7Km6gwM1tdW3bg2SYTLF32wIDAQAB",
   "minimum_chrome_version": "123",
   "icons": {

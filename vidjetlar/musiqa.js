@@ -63,6 +63,30 @@ function muqova(m) {
   return el
 }
 
+/** Muqovaning yetakchi tusidan ikki rang: oq yozuv ustida o‘qiladigan qilib to‘qlashtiriladi. rgb — [r,g,b] nuqtalar ro‘yxati. */
+export function muqovaTusi(rgb) {
+  let x = 0, y = 0, ogirlik = 0
+  for (const [r, g, b] of rgb) {
+    const eng = Math.max(r, g, b), farq = eng - Math.min(r, g, b)
+    if (!farq) continue
+    const h = (eng === r ? ((g - b) / farq + 6) % 6 : eng === g ? (b - r) / farq + 2 : (r - g) / farq + 4) * (Math.PI / 3), w = (farq / 255) * (farq / eng)
+    // Tus doira bo‘ylab o‘rtalanadi: qizil 359° va 1° orasida ham qizil qoladi.
+    x += Math.cos(h) * w; y += Math.sin(h) * w; ogirlik += w
+  }
+  const kuch = Math.min(1, (ogirlik / Math.max(1, rgb.length)) * 4), tus = Math.round(((Math.atan2(y, x) * 180) / Math.PI + 360) % 360), tuyinish = Math.round(12 + kuch * 46)
+  return [`hsl(${tus} ${tuyinish}% 42%)`, `hsl(${tus} ${Math.round(tuyinish * 1.1)}% 21%)`]
+}
+async function muqovaRanglari(m) {
+  if (!m.rasm) { const h = urug(`${m.nom}${m.ijrochi}`) % 360; return [`hsl(${h} 50% 42%)`, `hsl(${(h + 48) % 360} 52% 22%)`] }
+  const r = new Image()
+  r.src = m.rasm
+  await r.decode()
+  const c = new OffscreenCanvas(16, 16), g = c.getContext('2d')
+  g.drawImage(r, 0, 0, 16, 16)
+  const d = g.getImageData(0, 0, 16, 16).data
+  return muqovaTusi(Array.from({ length: 256 }, (_, i) => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]))
+}
+
 const musiqa = {
   id: 'musiqa',
   nom: t('Musiqa'),
@@ -126,6 +150,17 @@ const musiqa = {
     ildiz.style.setProperty('--musiqa-prujina', JONLI.easing)
     ildiz.style.setProperty('--musiqa-muddat', `${JONLI.duration}ms`)
     joy.append(ildiz)
+
+    /** Vidjet rangi muqovadan: qobiq shu ikki rangga boyaladi, qo‘shiq yo‘q bo‘lsa oddiy rangida qoladi. */
+    const qobiq = joy.closest('.vidjet-qobiq')
+    let rangNavbati = 0
+    async function boya(m) {
+      if (!muhit.sozlama.muqova || !qobiq) return
+      const n = ++rangNavbati, ranglar = m ? await muqovaRanglari(m).catch(() => null) : null
+      if (n !== rangNavbati) return
+      qobiq.toggleAttribute('data-muqovali', Boolean(ranglar))
+      ranglar?.forEach((r, i) => qobiq.style.setProperty(['--m-ust', '--m-past'][i], r))
+    }
 
     /** Ko‘rsatiladigan holat: yordamchi yo‘q bo‘lsa eskirgan qo‘shiq ko‘rsatilmaydi. */
     function korinish() {
@@ -239,6 +274,7 @@ const musiqa = {
       }
       if (yangiRasm !== rasmKaliti) {
         rasmKaliti = yangiRasm
+        boya(m)
         const n = ++navbat
         const yangi = muqova(m)
         const qoyish = () => { if (n === navbat) qoyRasm(yangi, ishora, !birinchi) }
@@ -355,6 +391,8 @@ const musiqa = {
       clearTimeout(ijroTaymer)
       clearTimeout(otishTaymer)
       navbat++
+      rangNavbati++
+      qobiq?.removeAttribute('data-muqovali')
       document.removeEventListener('visibilitychange', korinishOzgardi)
       ildiz.getAnimations({ subtree: true }).forEach((a) => a.cancel())
       ildiz.remove()

@@ -1,14 +1,16 @@
 import { harakatsiz, JONLI, siljit } from './harakat.js'
 import { bogla, hajm, joylashtir, qadamla, yaroqliVidjetlar } from './joylash.js'
 import { buyruq, kuzat } from './manba.js'
-import { menyuNuqtasi, menyuOch, menyuYop } from './oynalar.js'
+import { menyuNuqtasi, menyuOch, menyuYop } from './menyu.js'
+import { MATERIALLAR, RANGLAR, TARIF, toliq, umumiyKalit } from './sozlama.js'
 import { t } from './til.js'
 import { $, chizgi, oqi, saqla, xabarBer, xabarYop, yarat } from './umumiy.js'
+import { sozlagichYasa } from './vidjet-sozla.js'
 import { VIDJETLAR } from './vidjetlar/royxat.js'
 
 const KALIT = 'yv-vidjetlar', NOMI = { kichik: t('Kichik'), orta: t('O‘rta'), katta: t('Katta') }
 export const TURLAR = Object.fromEntries(Object.values(VIDJETLAR).map((v) => [v.id, v.olchamlar]))
-const maydon = $('#maydon'), soya = yarat('div', { class: 'joy-soyasi', hidden: true })
+const maydon = $('#maydon'), soya = yarat('div', { class: 'joy-soyasi', hidden: true }), parda = yarat('div', { id: 'parda' })
 const ishlayotgan = new Map() // id → { el, toxtat, kalit }
 let royxat = []
 
@@ -22,20 +24,33 @@ const yangi = (tur, olcham, chet, u, q) => ({ id: crypto.randomUUID(), tur, olch
 /* ---------- Vidjetni ishga tushirish ---------- */
 function boshla(v, joy, muhit) {
   // Bitta vidjet yiqilsa ish stoli yiqilmasin.
-  try { return VIDJETLAR[v.tur].boshla(joy, { olcham: v.olcham, sozlama: v.sozlama, kuzat, buyruq, sozlamaQoy: () => {}, ...muhit }) ?? (() => {}) } catch (e) {
+  try { return VIDJETLAR[v.tur].boshla(joy, { olcham: v.olcham, sozlama: toliq(v.tur, v.sozlama), kuzat, buyruq, sozlamaQoy: () => {}, ...muhit }) ?? (() => {}) } catch (e) {
     console.error(v.tur, e)
     joy.replaceChildren(yarat('p', { class: 'vidjet-xato' }, t('Vidjet ochilmadi')))
     return () => {}
   }
 }
-const kalitOl = (v) => `${v.tur}|${v.olcham}|${JSON.stringify(v.sozlama)}`
+// Faqat CSS bilan bo‘ladigan sozlamalar: ular o‘zgarsa vidjet qayta boshlanmaydi (qo‘shiq yoki ob-havo miltillamaydi).
+const FAQAT_USLUB = new Set(['material', 'rang', 'shula', 'fon', 'belgi', 'prognoz', 'chiziq', 'albom', 'yuborish', 'choqqi'])
+const kalitOl = (v) => `${v.tur}|${v.olcham}|${JSON.stringify(Object.entries(toliq(v.tur, v.sozlama)).filter(([k]) => !FAQAT_USLUB.has(k)))}`
+
+/** Ko‘rinish sozlamalari qobiq atributlari va o‘zgaruvchilarida turadi (vidjetlar/*.css). */
+function qobiqla(el, v) {
+  const s = toliq(v.tur, v.sozlama)
+  el.dataset.tur = v.tur
+  el.dataset.olcham = v.olcham
+  el.dataset.material = s.material
+  RANGLAR[s.rang].r.forEach((c, i) => el.style.setProperty(['--r-tun', '--r-kun', '--r-ust', '--r-past'][i], c))
+  for (const x of TARIF[v.tur]) if (x.tur !== 'shahar') el.setAttribute(`data-s-${x.kalit}`, s[x.kalit])
+}
 
 function vidjetOl(v) {
   const eski = ishlayotgan.get(v.id)
+  if (eski) qobiqla(eski.el, v)
   if (eski?.kalit === kalitOl(v)) return eski.el
   const el = eski?.el ?? yarat('section', { class: 'vidjet-qobiq', tabindex: '0', 'data-id': v.id })
   eski?.toxtat()
-  el.dataset.olcham = v.olcham
+  qobiqla(el, v)
   el.setAttribute('aria-label', t('{0} vidjeti', VIDJETLAR[v.tur].nom))
   const ichi = yarat('div', { class: 'vidjet-ichi' })
   el.replaceChildren(ichi)
@@ -49,6 +64,7 @@ function vidjetOl(v) {
       h.sozlama = { ...h.sozlama, [k]: q }
       yozuv.kalit = kalitOl(h) // o‘zi o‘zgartirgani uchun qayta boshlanmaydi
       saqla(KALIT, royxat)
+      sozlagich?.yangila()
     },
   })
   return el
@@ -57,7 +73,7 @@ function vidjetOl(v) {
 /* ---------- Joylash ---------- */
 function chegara() {
   // Dock, katta soat va sozlama tugmasi — band joylar; Dock’ning ikki yoni esa vidjetga ochiq.
-  const tosiq = ['#dock', 'main', '.sozla'].map((s) => $(s)).filter((e) => !e.hidden).map((e) => e.getBoundingClientRect())
+  const tosiq = ['#dock', 'main', '#sozla'].map((s) => $(s)).filter((e) => !e.hidden).map((e) => e.getBoundingClientRect())
   // Chiroqdum Dock ustida yuradi: vidjet uning yo‘lini to‘smasin.
   if ($('#chiroqdum:not([hidden])')) { const d = tosiq[0]; tosiq.push(new DOMRect(d.x, d.y - 100, d.width, 100)) }
   return { eni: innerWidth, boyi: innerHeight - 16, tosiq: tosiq.map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })) }
@@ -70,7 +86,7 @@ function qoy(oldin) {
   for (const v of royxat) {
     const j = joylar.get(v.id), { el } = ishlayotgan.get(v.id)
     el.hidden = !j
-    if (j && sudrash?.id !== v.id) el.style.cssText = `left:${j[0]}px;top:${j[1]}px`
+    if (j && sudrash?.id !== v.id) { el.style.left = `${j[0]}px`; el.style.top = `${j[1]}px` }
   }
   return joylar
 }
@@ -93,11 +109,45 @@ function oldinga(id, ozgarish) {
   return v ? [{ ...v, ...ozgarish }, ...royxat.filter((x) => x !== v)] : royxat
 }
 
-function yoz(x) {
+/* ---------- Tarix ---------- */
+const tarix = []
+const eslab = (holat = royxat) => { tarix.push(structuredClone(holat)); if (tarix.length > 50) tarix.shift() }
+
+function yoz(x, eslansin = true) {
+  if (eslansin) eslab()
   royxat = x
   saqla(KALIT, royxat)
   xabarYop()
   chiz()
+  sozlagich?.yangila()
+}
+export function orqaga() {
+  if (!tarix.length) { xabarBer(t('Bekor qiladigan narsa yo‘q')); return }
+  yoz(tarix.pop(), false)
+}
+
+/* ---------- Sozlash ---------- */
+let sozlagich = null
+const topilsin = (id) => royxat.find((v) => v.id === id)
+const almashtir = (id, sozlama) => royxat.map((v) => (v.id === id ? { ...v, sozlama } : v))
+export function hammasiga(material, rang) {
+  yoz(royxat.map((v) => ({ ...v, sozlama: { ...v.sozlama, material, rang } })))
+  xabarBer(t('Hamma vidjetga qo‘llandi'), t('Qaytarish'), orqaga)
+}
+/** Umumiy sozlama (vaqt, hafta boshi, harorat): alohida tanlab qo‘yilgan vidjetlar ham shunga qaytadi. */
+export function umumiyniQoy(kalit, x) {
+  localStorage.setItem(umumiyKalit(kalit), x)
+  yoz(royxat.map((v) => { if (v.tur === 'tezlik' || !(kalit in v.sozlama)) return v; return { ...v, sozlama: Object.fromEntries(Object.entries(v.sozlama).filter(([k]) => k !== kalit)) } }))
+}
+/** Sozlamalar oynasi uchun qisqa ro‘yxat. */
+export const vidjetlarRoyxati = () => royxat.map((v) => {
+  const s = toliq(v.tur, v.sozlama)
+  return { id: v.id, nom: VIDJETLAR[v.tur].nom, olcham: v.olcham, rang: RANGLAR[s.rang].r[0], izoh: [NOMI[v.olcham], MATERIALLAR[s.material], s.shahar && t(s.shahar.nom), ishlayotgan.get(v.id)?.el.hidden && t('joy yetmay, yashirin')].filter(Boolean).join(' · ') }
+})
+export const vidjetSozla = (id, joyi) => { if (topilsin(id)) sozlagich.och(id, joyi) }
+export function boshidan() {
+  yoz(boshlangichlar())
+  xabarBer(t('Vidjetlar asl holatiga qaytdi'), t('Qaytarish'), orqaga)
 }
 
 /* ---------- Sudrash ---------- */
@@ -117,6 +167,7 @@ addEventListener('pointermove', (e) => {
   if (!s.oldingi) {
     if (Math.hypot(e.clientX - s.x0, e.clientY - s.y0) < 6) return // qo‘l titrashi sudrash emas
     s.oldingi = structuredClone(royxat)
+    sozlagich.yop()
     s.el.dataset.sudralmoqda = ''
     document.body.dataset.sudrash = ''
     for (const a of s.el.getAnimations()) a.cancel()
@@ -145,6 +196,7 @@ function tugat(bekor) {
     // Qochgan vidjetlar yangi joyida qoladi: qo‘yib yuborilganda yana sakrab ketmasin.
     const joylar = joylashtir([royxat.find((v) => v.id === s.id), ...royxat.filter((v) => v.id !== s.id)], chegara())
     for (const v of royxat) { const j = joylar.get(v.id); if (j) Object.assign(v, bogla(j[0], j[1], hajm(v.olcham)[0], innerWidth)) }
+    eslab(s.oldingi)
     saqla(KALIT, royxat)
   }
   const eski = s.el.getBoundingClientRect()
@@ -167,6 +219,7 @@ maydon.addEventListener('keydown', (e) => {
   if (sudrash || !el.matches?.('.vidjet-qobiq')) return
   const { id } = el.dataset, s = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]
   if (e.key === 'Delete') { e.preventDefault(); ochir(id) }
+  if (e.key === 'Enter') { e.preventDefault(); sozlagich.och(id) }
   if (!s || !e.altKey) return
   e.preventDefault()
   const joy = qadamla(id, s, royxat, chegara())
@@ -174,27 +227,74 @@ maydon.addEventListener('keydown', (e) => {
 })
 
 /* ---------- Menyu ---------- */
-function ochir(id) {
+export function ochir(id) {
   const joy = royxat.findIndex((x) => x.id === id), v = royxat[joy]
   if (!v) return
   const fokusda = ishlayotgan.get(id).el.contains(document.activeElement)
+  if (sozlagich.idsi() === id) sozlagich.yop()
   yoz(royxat.toSpliced(joy, 1))
   xabarBer(t('“{0}” olib tashlandi', VIDJETLAR[v.tur].nom), t('Qaytarish'), () => { yoz(royxat.toSpliced(joy, 0, v)); ishlayotgan.get(id).el.focus({ preventScroll: true }) })
   // Klaviaturada ishlayotgan odam fokusni yo‘qotmasin: qaytarish shu zahoti qo‘l ostida.
   if (fokusda) $('#xabar button').focus()
 }
 
+/** Nusxasi: sozlamalari bilan, eng yaqin bo‘sh joyga. */
+function nusxala(id) {
+  const v = topilsin(id), n = { ...structuredClone(v), id: crypto.randomUUID() }, j = joylashtir([...royxat, n], chegara()).get(n.id)
+  if (!j) { xabarBer(t('Ish stolida joy qolmagan')); return }
+  yoz([...royxat, { ...n, ...bogla(j[0], j[1], hajm(n.olcham)[0], innerWidth) }])
+  ishlayotgan.get(n.id).el.focus({ preventScroll: true })
+}
+/** Keng vidjetlar chapga, kichiklari o‘ngga, yuqoridan pastga. */
+function tartibla() {
+  const yuza = (v) => { const [w, h] = hajm(v.olcham); return w * h }
+  const x = [...royxat].sort((a, b) => yuza(b) - yuza(a)).map((v) => ({ ...v, chet: v.olcham === 'kichik' ? 'ong' : 'chap', u: 0, q: 0 })), j = joylashtir(x, chegara())
+  yoz(x.map((v) => { const n = j.get(v.id); return n ? { ...v, ...bogla(n[0], n[1], hajm(v.olcham)[0], innerWidth) } : v }))
+}
+
+function vidjetMenyusi(id, x, y) {
+  const v = topilsin(id), { el } = ishlayotgan.get(id), asl = structuredClone(royxat), aslV = asl.find((w) => w.id === id), s = toliq(v.tur, v.sozlama), bugun = $('.kalendar-qaytish:not([hidden])', el)
+  let tanlandi = false
+  /** Oldindan ko‘rsatish saqlanmaydi. Tanlanmasa menyu yopilganda asliga qaytadi. */
+  const kor = (ozgarish) => { royxat = ozgarish ? oldinga(id, ozgarish) : structuredClone(asl); chiz() }
+  const olcham = (o) => { if (topilsin(id)?.olcham !== (o ?? aslV.olcham)) kor(o && o !== aslV.olcham ? { olcham: o } : null) }
+  const rang = (r) => qobiqla(el, r ? { ...aslV, sozlama: { ...aslV.sozlama, rang: r } } : aslV)
+  const tanla = (ozgarish) => { tanlandi = true; royxat = asl; yoz('olcham' in ozgarish ? oldinga(id, ozgarish) : almashtir(id, { ...aslV.sozlama, ...ozgarish })) }
+  sozlagich.yop()
+  el.dataset.menyuli = ''
+  menyuOch([
+    TURLAR[v.tur].length > 1 && { yorliq: t('O‘lchami'), sinf: 'mn-olcham', joriy: v.olcham, kechikish: 130, korsat: olcham, tanla: (o) => tanla({ olcham: o }), variantlar: Object.keys(NOMI).filter((o) => TURLAR[v.tur].includes(o)).map((o) => ({ k: o, nom: NOMI[o], ik: `olcham-${o}` })) },
+    { yorliq: t('Rangi'), sinf: 'mn-rang', joriy: s.rang, korsat: rang, tanla: (r) => tanla({ rang: r }), variantlar: Object.entries(RANGLAR).map(([k, r]) => ({ k, nom: r.nom, rang: r.r[0] })) },
+    { ik: 'sozlash', nom: t('Sozlash…'), tugma: 'Enter', fokussiz: true, ish: () => sozlagich.och(id) },
+    TARIF[v.tur].some((q) => q.tur === 'shahar') && { ik: 'shahar', nom: t('Shaharni almashtirish'), fokussiz: true, ish: () => sozlagich.och(id, 'shahar') },
+    bugun && { ik: 'bugun', nom: t('Bugunga qaytish'), ish: () => bugun.click() },
+    { ik: 'nusxalash', nom: t('Nusxalash'), fokussiz: true, ish: () => nusxala(id) },
+    '-',
+    { ik: 'olib-tashlash', nom: t('Olib tashlash'), tugma: 'Delete', xavfli: true, fokussiz: true, ish: () => ochir(id) },
+  ], x, y, { ortga: el, langar: el, yop: () => { delete el.dataset.menyuli; if (!tanlandi && topilsin(id)) { olcham(null); rang(null) } } })
+}
+
+let boshMenyusi = () => []
 maydon.addEventListener('contextmenu', (e) => {
   e.preventDefault()
+  if (sudrash?.oldingi) return
   const el = e.target.closest('.vidjet-qobiq')
-  if (!el) { menyuOch([{ nom: t('Vidjet qo‘shish'), ish: galereyaOch }, { nom: t('Ko‘rinish'), ish: () => $('#sozlama').showPopover() }], e.clientX, e.clientY); return }
-  const v = royxat.find((x) => x.id === el.dataset.id), olchamlar = TURLAR[v.tur]
+  if (el) { vidjetMenyusi(el.dataset.id, ...menyuNuqtasi(e, el)); return }
+  const { qatorlar, yop } = boshMenyusi()
   menyuOch([
-    ...(olchamlar.length > 1 ? Object.keys(NOMI).filter((o) => olchamlar.includes(o)).map((o) => ({ nom: NOMI[o], belgilangan: o === v.olcham, ish: () => yoz(oldinga(v.id, { olcham: o })) })) : []),
+    ...qatorlar,
+    { ik: 'vidjet-qoshish', nom: t('Vidjet qo‘shish…'), fokussiz: true, ish: galereyaOch },
+    { ik: 'tartib', nom: t('Tartibga solish'), ish: tartibla },
+    { ik: 'bekor', nom: t('Bekor qilish'), tugma: 'Ctrl Z', ish: orqaga },
     '-',
-    { nom: t('Vidjet qo‘shish'), ish: galereyaOch },
-    { nom: t('Olib tashlash'), xavfli: true, ish: () => ochir(v.id) },
-  ], ...menyuNuqtasi(e, el))
+    { ik: 'sozlash', nom: t('Sozlamalar…'), fokussiz: true, ish: () => sozlamalarOch() },
+  ], e.clientX, e.clientY, { yop })
+})
+maydon.addEventListener('dblclick', (e) => { const el = e.target.closest('.vidjet-qobiq'); if (el && !e.target.closest(BOSILADIGAN)) sozlagich.och(el.dataset.id) })
+addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.code !== 'KeyZ' || sudrash || e.target.closest?.('input,textarea,dialog')) return
+  e.preventDefault()
+  orqaga()
 })
 
 /* ---------- Galereya ---------- */
@@ -219,21 +319,36 @@ export function galereyaOch() {
     yarat('p', { class: 'galereya-xabar', role: 'status' }), yarat('div', { class: 'namunalar' }, ...qator.map((q) => q[2])))
   galereya.showModal()
   // Namunalar haqiqiy vidjetlar; faqat tomosha uchun, buyruq yubormaydi.
+  for (const [m, olcham, , ichi] of qator) qobiqla(ichi.parentElement, { tur: m.id, olcham, sozlama: {} })
   korgazma = qator.map(([m, olcham, , ichi]) => boshla({ tur: m.id, olcham, sozlama: {} }, ichi, { buyruq: () => {} }))
 }
 
 function qosh(tur, olcham) {
-  const v = yangi(tur, olcham, 'chap', 0, 0)
-  if (!joylashtir([...royxat, v], chegara()).get(v.id)) { $('.galereya-xabar').textContent = t('{0} ({1}) uchun joy qolmagan. Kichikrog‘ini tanlang yoki bitta vidjetni olib tashlang.', VIDJETLAR[tur].nom, NOMI[olcham].toLowerCase()); return }
+  const v = yangi(tur, olcham, 'chap', 0, 0), j = joylashtir([...royxat, v], chegara()).get(v.id)
+  if (!j) { $('.galereya-xabar').textContent = t('{0} ({1}) uchun joy qolmagan. Kichikrog‘ini tanlang yoki bitta vidjetni olib tashlang.', VIDJETLAR[tur].nom, NOMI[olcham].toLowerCase()); return }
   galereya.close()
-  yoz([...royxat, v])
+  // Topilgan joy o‘ziniki bo‘lib qoladi: boshqa vidjet surilganda bu ham sakramasin.
+  yoz([...royxat, { ...v, ...bogla(j[0], j[1], hajm(olcham)[0], innerWidth) }])
   ishlayotgan.get(v.id).el.focus({ preventScroll: true })
 }
 
 /* ---------- Ishga tushirish ---------- */
-export function maydonniBoshla() {
-  maydon.append(soya)
-  royxat = yaroqliVidjetlar(oqi(KALIT, null), TURLAR) ?? BOSHLANGICH.filter(([t, o]) => TURLAR[t]?.includes(o)).map((x) => yangi(...x))
+let sozlamalarOch = () => {}
+const boshlangichlar = () => BOSHLANGICH.filter(([tur, o]) => TURLAR[tur]?.includes(o)).map((x) => yangi(...x))
+
+/** @param {{ sozlamalar: () => void, bosh: () => { qatorlar: any[], yop: () => void } }} amallar bosh — bo‘sh joy menyusining yuqori qatorlari (fon, mavzu) */
+export function maydonniBoshla(amallar) {
+  sozlamalarOch = amallar.sozlamalar
+  boshMenyusi = amallar.bosh
+  maydon.append(soya, parda)
+  sozlagich = sozlagichYasa({
+    ol: topilsin, el: (id) => ishlayotgan.get(id)?.el, hammasiga,
+    ozgartir: (id, k, x) => yoz(almashtir(id, { ...topilsin(id).sozlama, [k]: x })),
+    olcham: (id, o) => yoz(oldinga(id, { olcham: o })),
+    // Shahar tanlovi qoladi: “asliga” ko‘rinishga tegishli, odamning shahriga emas.
+    asl: (id) => { const { shahar } = topilsin(id).sozlama; yoz(almashtir(id, shahar ? { shahar } : {})) },
+  })
+  royxat = yaroqliVidjetlar(oqi(KALIT, null), TURLAR) ?? boshlangichlar()
   chiz(false)
   // Dock balandligi va soat o‘lchami oyna bilan birga o‘zgaradi.
   new ResizeObserver(() => { if (!sudrash) qoy() }).observe($('#dock'))
@@ -244,8 +359,11 @@ export function maydonniBoshla() {
     if (sudrash) tugat(true)
     menyuYop()
     royxat = x
+    // Boshqa varaqdagi o‘zgarish: bu yerdagi tarix endi boshqa holatga tegishli.
+    tarix.length = 0
     xabarYop()
     chiz()
+    sozlagich.yangila()
   })
 }
 export const qaytaJoyla = () => siljit(qobiqlar, () => qoy())

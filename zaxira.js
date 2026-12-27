@@ -6,6 +6,8 @@ import { yaroqli } from './saytlar.js'
 const TANLOV = {
   'yv-fon': ['shafaq', 'okean', 'qum'], 'yv-mavzu': ['auto', 'light', 'dark'], 'yv-katta-soat': ['0', '1'],
   'yv-til': ['uz', 'en'], 'yv-birlik': ['c', 'f'],
+  'yv-format': ['h24', 'h12'], 'yv-hafta': ['du', 'ya'], 'yv-rejim': ['toliq', 'sokin'], 'yv-menyu': ['sof', 'shisha', 'lift'],
+  'yv-dock': ['kichik', 'orta', 'katta'], 'yv-dock-kattalash': ['0', '1'], 'yv-dock-nomlar': ['0', '1'], 'yv-cd-sayr': ['0', '1'],
   'yv-cd': ['0', '1'], 'yv-cd-tana': Object.keys(TANALAR), 'yv-cd-chiroq': Object.keys(CHIROQLAR),
 }
 

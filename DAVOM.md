@@ -25,7 +25,9 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
   zaxira olish va tiklash, xatcho‘p ruxsati faqat kerakda, `node dokon.mjs` bilan do‘kon versiyasi (musiqa va tezliksiz).
 - **0.6.0 (2026-12-27):** Chiroqdum yangi varaqda: yuradi, uxlaydi, silansa kuladi, yozma buyruqlarni bajaradi (AI’siz, ikki tilda), rangi
   almashadi, sozlamadan yashiriladi. Ovoz va mikrofon hali yo‘q.
-- Oxirgi tekshiruv: 29 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi 6 sinov xatosiz.
+- **0.7.0 (2026-12-27):** vidjet sozlamalari (5 material, 8 rang, har birining o‘ziniki), yangi menyular, Ctrl+Z, nusxalash, tartibga solish, kichik
+  va batafsil Sozlamalar, 12/24 soat, hafta boshi, Sokin ish stoli. Oldingi maketi `4c726ae` commitda.
+- Oxirgi tekshiruv: 35 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi 8 sinov xatosiz.
 
 ## Fayllar
 
@@ -35,6 +37,9 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 | `maydon.js`, `joylash.js` | Vidjetlar ish stoli va joylash hisobi (DOM’siz, testli) |
 | `manba.js` | Jonli ma’lumot: soniya, tezlik, musiqa, yordamchi holati; buyruqlar |
 | `dock.js`, `saytlar.js` | Dock va guruhlar mantiqi (DOM’siz qismi testli) |
+| `sozlama.js`, `vidjet-sozla.js`, `shaharlar.js` | Vidjet sozlamalari: ta’rifi, oynachasi, soat uchun shaharlar |
+| `sozlamalar.js/.css` | Burchakdagi kichik oynacha va batafsil Sozlamalar |
+| `menyu.js/.css`, `belgilar/`, `holat.css` | Menyu va uch uslubi, ikonkalar, hover va fokus |
 | `chiroqdum/` | Yordamchi: buyruq, tana, xulq, ranglar |
 | `til.js`, `_locales/` | Tarjimalar (`t()`), do‘kondagi tavsif |
 | `zaxira.js`, `dokon.mjs` | Zaxira fayli; do‘kon versiyasini yig‘ish |
@@ -45,7 +50,7 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 | `sinov/` | Haqiqiy Chrome’da sinov skriptlari |
 
 Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-mavzu`, `yv-katta-soat`, `yv-til`, `yv-birlik`, `yv-standart-shahar`, `yv-salom`
-`yv-cd`, `yv-cd-tana`, `yv-cd-chiroq` (Chiroqdum),
+`yv-cd`, `yv-cd-tana`, `yv-cd-chiroq`, `yv-cd-sayr` (Chiroqdum), `yv-menyu`, `yv-rejim`, `yv-format`, `yv-hafta`, `yv-dock`, `yv-dock-kattalash`, `yv-dock-nomlar`,
 (birinchi oyna hali yopilmagan), `yv-ob-havo:<lat>,<lon>`.
 
 ## Sinash
@@ -53,7 +58,7 @@ Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-ma
 ```bash
 cd /e/dockento
 npm test && npx tsc && npx eslint .
-node sinov/vidjetlar.mjs sinov/natija   # yana: dock, holatlar, soat, chiroqdum
+node sinov/vidjetlar.mjs sinov/natija   # yana: dock, holatlar, soat, chiroqdum, menyu, sozlama
 node dokon.mjs && node sinov/dokon.mjs sinov/natija/dokon   # do‘kon versiyasi, AQSh foydalanuvchisi ko‘zi bilan
 ```
 
@@ -112,12 +117,10 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
   `logo/logo-dokon.svg` (atrofi bo‘sh, 128 px). Kengaytma ikonkalari `ikonka/` da shulardan chiqarilgan. Bulut, plitka va hayvon variantlari rad etilgan. Foydalanuvchi rangi va qismlarini o‘zgartira olsin.
 - Yordamchi rejasi: avval yangi varaqda AI’siz buyruqlar (ob-havo, musiqa, sayt ochish), keyin ixtiyoriy ruxsat bilan hamma saytlarda, erkin
   suhbat Pro’da. Harakat, ovoz va buyruq mantig‘i `E:\portfolio` dagi Numbo’dan olinadi (`components/NumboPet.tsx`, `lib/numbo*.ts`).
-- 2026-12-27: vidjetlar birma-bir sozlanadi va o‘ng tugma menyusi yangilanadi. Avval **maket** (`maket/`, `node maket/yig.mjs` → `maket/vidjetlar.html`),
-  tasdiqlangach kengaytmaga o‘tadi. Menyuning uchala uslubi (Sof, Shisha, Ko‘tarilgan) qoladi, foydalanuvchi tanlaydi: tuzilishi bitta
-  (`maket/menyu.js`), uslubi `maket/menyu.css`, ikonkalari o‘zimizniki (`maket/ikonka/`). Dastlabki alohida variantlari: `maket/menyular/`.
+- 2026-12-27: vidjetlar birma-bir sozlanadi; menyuning uchala uslubi (Sof, Shisha, Ko‘tarilgan) qoladi, foydalanuvchi tanlaydi. Ikonkalar o‘zimizniki.
 - 2026-12-27: sozlamalar ikki bosqichli: burchakdagi tugma kichik oynacha ochadi (mavzu, fon, To‘liq yoki Sokin ish stoli), undan batafsil
-  “Sozlamalar” oynasi (8 bo‘lim, chapda yon panel). O‘zgarish darhol qo‘llanadi, “Saqlash” yo‘q. Hozircha maketda: `maket/sozlamalar.js`.
-- 2026-12-27: hover va fokus uslubi: **Sokin** (`maket/holat.css`). Ko‘k hoshiya yo‘q, element faqat sal yorug‘lashadi, fokusda ingichka chiziq.
+  “Sozlamalar” oynasi (8 bo‘lim, chapda yon panel). O‘zgarish darhol qo‘llanadi, “Saqlash” yo‘q.
+- 2026-12-27: hover va fokus uslubi: **Sokin** (`holat.css`). Ko‘k hoshiya yo‘q, element faqat sal yorug‘lashadi, fokusda ingichka chiziq.
   Elementlar orasi keng bo‘lsin: Behro‘zga zich joylashuv yoqmaydi.
 - Hali ochiq: Pro tarkibi, narx, nom (tovar belgisi), Chiroqdumning ismi.
 

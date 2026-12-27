@@ -1,9 +1,10 @@
 // Ob-havo vidjeti. Ma’lumot mantiqi ob-havo-manba.js da; bu yerda faqat ko‘rinish, kesh va qidiruv.
+import { umumiyQiymat } from '../sozlama.js'
 import { t } from '../til.js'
 import { yarat, chizgi, oqi, saqla } from '../umumiy.js'
 import {
   ajrat, bugungi, daraja as darajaMatni, eskirgan, haftaKuni, holat, joySoati, keshKaliti, keshOqi, keyingiKunlar,
-  keyingiSoatlar, mahalliyShahar, prognozURL, qanchaOldin, qidiruvURL, shaharYaroqli, shaharlar, standartBirlik,
+  keyingiSoatlar, mahalliyShahar, prognozURL, qanchaOldin, qidiruvURL, shaharYaroqli, shaharlar,
   zonadagiShahar, zonaShahri,
 } from './ob-havo-manba.js'
 
@@ -11,7 +12,6 @@ import {
 const QAYTA_MS = 2 * 60_000
 
 const ZONA = Intl.DateTimeFormat().resolvedOptions().timeZone
-export const haroratBirligi = () => localStorage.getItem('yv-birlik') ?? standartBirlik(ZONA)
 
 /** Shahar hali tanlanmagan bo‘lsa: vaqt mintaqasining bosh shahri. Bir marta qidiriladi, keyin xotiradan olinadi. */
 const saqlanganStandart = () => { const s = oqi('yv-standart-shahar', null); return s ? shaharYaroqli(s) : mahalliyShahar(ZONA) }
@@ -35,6 +35,16 @@ async function prognozOl(shahar, signal) {
   return { vaqt, javob, malumot }
 }
 
+/** “Osmon” foni uchun havo holati: beshta fonga jamlanadi. */
+const osmon = (belgi, kun) => (['yomgir', 'jala', 'momaqaldiroq'].includes(belgi) ? 'yomgir' : belgi === 'qor' ? 'qor' : !kun ? 'tun' : belgi === 'quyosh' ? 'ochiq' : 'bulut')
+
+/** Shahar qidiruvi: vidjetning o‘zida ham, sozlash oynachasida ham shu. Xato bo‘lsa tashlaydi. */
+export async function shaharIzla(nom, signal) {
+  const r = await fetch(qidiruvURL(nom), { signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]), credentials: 'omit', referrerPolicy: 'no-referrer' })
+  if (!r.ok) throw new Error(String(r.status))
+  return shaharlar(await r.json())
+}
+
 /** Chiroqdum uchun: birinchi ob-havo vidjetining shahri, vidjet bo‘lmasa standart shahar. Shahar noma’lum bo‘lsa 'shahar', olinmasa null. */
 export async function hozirgiHavo() {
   const tanlangan = [oqi('yv-vidjetlar', [])].flat().find((v) => v?.tur === 'ob-havo' && v.sozlama?.shahar)?.sozlama.shahar
@@ -44,7 +54,7 @@ export async function hozirgiHavo() {
   const hozir = Date.now()
   if (!kesh || eskirgan(kesh.vaqt, hozir)) kesh = await prognozOl(shahar, AbortSignal.timeout(10_000)).catch(() => null)
   if (!kesh) return null
-  const { malumot: m } = kesh, d = (n) => darajaMatni(n, haroratBirligi()), h = holat(m.hozir.kod, m.hozir.kun), [e] = keyingiKunlar(m, hozir, 1)
+  const { malumot: m } = kesh, d = (n) => darajaMatni(n, umumiyQiymat('birlik')), h = holat(m.hozir.kod, m.hozir.kun), [e] = keyingiKunlar(m, hozir, 1)
   return {
     shahar: t(shahar.nom), harorat: d(m.hozir.harorat), nom: h.nom.toLowerCase(), yomgir: ['yomgir', 'jala', 'momaqaldiroq'].includes(h.belgi), sovuq: m.hozir.harorat <= 0,
     ertaga: e ? { nom: holat(e.kod).nom.toLowerCase(), min: d(e.min), maks: d(e.maks) } : null,
@@ -125,8 +135,7 @@ const obHavo = {
     const { olcham } = muhit
     let shahar = muhit.sozlama?.shahar ? shaharYaroqli(muhit.sozlama.shahar) : saqlanganStandart()
     let tugadi = false
-    let birlik = haroratBirligi()
-    const daraja = (n) => darajaMatni(n, birlik)
+    const daraja = (n) => darajaMatni(n, muhit.sozlama.birlik)
     let kesh = null
     let xato = false
     let urinish = 0
@@ -170,6 +179,7 @@ const obHavo = {
         const hozir = Date.now()
         chizilganSoat = joySoati(hozir, m.siljish)
         const h = holat(m.hozir.kod, m.hozir.kun)
+        ildiz.dataset.osmon = osmon(h.belgi, m.hozir.kun)
         const bugun = bugungi(m, hozir)
         const asosiy = holatBelgisi(m.hozir.kod, m.hozir.kun, { jonli: true })
         const harorat = p('ob-havo-harorat', daraja(m.hozir.harorat))
@@ -323,9 +333,7 @@ const obHavo = {
       const izla = async (nom) => {
         const bu = (q = new AbortController())
         try {
-          const r = await fetch(qidiruvURL(nom), { signal: AbortSignal.any([bu.signal, AbortSignal.timeout(10_000)]), credentials: 'omit', referrerPolicy: 'no-referrer' })
-          if (!r.ok) throw new Error(String(r.status))
-          const topildi = shaharlar(await r.json())
+          const topildi = await shaharIzla(nom, bu.signal)
           if (bu.signal.aborted) return
           korsat(topildi)
           yozuv(topildi.length ? '' : t('Topilmadi'))
@@ -417,7 +425,6 @@ const obHavo = {
     chiz()
     if (!document.hidden) yangila()
     shaharniAniqla()
-    const birlikBekor = muhit.kuzat('birlik', (x) => { if (x !== birlik) { birlik = x; chiz() } })
 
     // 'soniya' faqat varaq ko‘rinib turganda keladi: alohida taymer shart emas.
     const bekorQil = muhit.kuzat('soniya', () => {
@@ -433,7 +440,6 @@ const obHavo = {
 
     return () => {
       tugadi = true
-      birlikBekor()
       bekorQil()
       sorov?.abort()
       sorov = null

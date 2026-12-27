@@ -134,7 +134,7 @@ test('yangi varaq: kerakli fayllar bor, matnda kirill va ASCII apostrof yo‘q',
 })
 
 test('til: koddagi va sahifadagi har matnning inglizchasi bor', () => {
-  const kodlar = [...readdirSync(ILDIZ), ...['vidjetlar', 'chiroqdum'].flatMap((p) => readdirSync(new URL(`${p}/`, ILDIZ)).map((n) => `${p}/${n}`))].filter((n) => n.endsWith('.js') && n !== 'til.js')
+  const kodlar = [...readdirSync(ILDIZ), ...['vidjetlar', 'chiroqdum', 'belgilar'].flatMap((p) => readdirSync(new URL(`${p}/`, ILDIZ)).map((n) => `${p}/${n}`))].filter((n) => n.endsWith('.js') && n !== 'til.js')
   const matnlar = kodlar.flatMap((f) => [...readFileSync(new URL(f, ILDIZ), 'utf8').matchAll(/\bt\('([^']+)'/g)].map((m) => m[1]))
   const html = readFileSync(new URL('sahifa.html', ILDIZ), 'utf8')
   matnlar.push(...[...html.matchAll(/aria-label="([^"]+)"/g), ...html.matchAll(/>([^<>\n]*[a-z]{2}[^<>\n]*)</g)].map((m) => m[1].trim()))

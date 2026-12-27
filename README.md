@@ -21,8 +21,9 @@ Fayl o‘zgarsa, yangi varaqni qayta ochish kifoya; `manifest.json` o‘zgarsa, 
 
 ## Ishlatish
 
-- Vidjetni sudrang: boshqalari chetlanadi. O‘ng tugma: o‘lchami yoki olib tashlash. Bo‘sh joyda o‘ng tugma: vidjet qo‘shish.
-- Klaviatura: vidjet fokusda bo‘lsa Alt + strelkalar suradi, Delete olib tashlaydi.
+- Vidjetni sudrang: boshqalari chetlanadi. O‘ng tugma: o‘lchami, rangi, nusxalash, olib tashlash (ustiga borilsa oldindan ko‘rinadi). Ikki marta
+  bosish: sozlash oynachasi. Bo‘sh joyda o‘ng tugma: fon, mavzu, vidjet qo‘shish, tartibga solish.
+- Klaviatura: vidjet fokusda bo‘lsa Alt + strelkalar suradi, Enter sozlaydi, Delete olib tashlaydi. Ctrl+Z oxirgi o‘zgarishni qaytaradi.
 - Musiqa vidjeti Windows’da ijro etilayotgan pleyerni (Spotify, YouTube va boshqalar) ko‘rsatadi va boshqaradi.
 - Ob-havo: shahar nomini bosib almashtiriladi. Open-Meteo’ga faqat shahar koordinatasi yoki qidirilgan nom yuboriladi. Shahar tanlanmagan bo‘lsa, vaqt mintaqasidagi shahar olinadi.
 - **Chiroqdum** Dock ustida yashaydi. Bosing va yozing: “GitHub’ni och”, “ertaga havo qanaqa”, “musiqani o‘tkaz”, “qorong‘i qil”. O‘ng tugma:
@@ -31,7 +32,8 @@ Fayl o‘zgarsa, yangi varaqni qayta ochish kifoya; `manifest.json` o‘zgarsa, 
 - Belgida o‘ng tugma: tahrirlash, o‘chirish. Guruh nomini bosing: nomini o‘zgartirish, surish, o‘chirish.
 - Birinchi ochilishda tanlaysiz: tayyor saytlar yoki xatcho‘plar paneli (papkalar alohida guruh) va ko‘p kiriladigan saytlar. Chrome
   ruxsatni faqat ikkinchisida so‘raydi. Keyin ham sozlamadan olish mumkin: Dock’da bori takrorlanmaydi.
-- Fon, mavzu, til (inglizcha, o‘zbekcha), °C/°F, zaxira olish va tiklash: o‘ng pastdagi tugma.
+- O‘ng pastdagi tugma: mavzu, fon va To‘liq yoki Sokin ish stoli. Undan **Sozlamalar**: menyu uslubi, vidjetlar, Dock, Chiroqdum, til, °C/°F,
+  12/24 soat, hafta boshi, zaxira.
 
 ## Tuzilishi
 
@@ -40,6 +42,9 @@ Fayl o‘zgarsa, yangi varaqni qayta ochish kifoya; `manifest.json` o‘zgarsa, 
 - `saytlar.js`: manzil va guruh mantiqi (testlari `tests/yangi-varaq.test.ts`).
 - `yordamchi/`: tarmoq hisoblagichi va ijro etilayotgan musiqani o‘qiydigan kichik Windows dasturi (kodi o‘zgarsa `yig.ps1`). Kengaytmaning o‘zi buni qila olmaydi. Faqat varaq
   ko‘rinib turganda ishlaydi, internetga so‘rov yubormaydi.
+- `sozlama.js`: vidjet sozlamalari ta’rifi, `vidjet-sozla.js`: undan oynacha chizadi. `sozlamalar.js`: kichik va batafsil Sozlamalar.
+- `menyu.js`: o‘ng tugma menyusi, tuzilishi bitta, uslubi uchta (`menyu.css`); ikonkalari `belgilar/` da, o‘zimiz chizganmiz.
+- `holat.css`: hover va fokus uslubi. Yangi elementga alohida hover rangi qo‘yilmaydi.
 - `chiroqdum/`: `buyruq.js` gapdan buyruq topadi (testli), `tana.js` tanasi va harakati, `chiroqdum.js` xulqi va suhbat pufakchasi, `ranglar.js`.
 - `til.js`: tarjimalar. Kodda o‘zbekcha matn kalit bo‘ladi: `t('Saqlash')`; inglizchasi `EN` ga qo‘shilmasa test yiqiladi.
 - `zaxira.js`: zaxira faylini yasash va tekshirib o‘qish.

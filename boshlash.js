@@ -14,4 +14,7 @@ try {
   ildiz.lang = til
   if (mavzu === 'light' || mavzu === 'dark') ildiz.dataset.theme = mavzu
   if (['shafaq', 'okean', 'qum'].includes(fon)) ildiz.dataset.fon = fon
+  // data-theme — tanlov (avtoda yo‘q), data-kt — hozir haqiqatan kun yoki tun: light-dark() ishlamaydigan qoidalar shunga qaraydi.
+  ildiz.dataset.kt = ildiz.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  if (localStorage.getItem('yv-rejim') === 'sokin') ildiz.dataset.rejim = 'sokin'
 } catch { /* standart ko‘rinish qoladi */ }

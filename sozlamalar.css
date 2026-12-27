@@ -1,3 +1,39 @@
+/* Vidjetni sozlash oynachasi, burchakdagi kichik sozlama va batafsil Sozlamalar oynasi. */
+#sozlagich{outline:0;position:fixed;z-index:6;width:348px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;padding:22px;border-radius:30px;color:var(--ink);background:light-dark(rgba(250,250,252,.94),rgba(36,36,42,.94));backdrop-filter:blur(34px) saturate(180%);box-shadow:0 0 0 .5px var(--chiziq),0 30px 70px -18px rgba(0,0,0,.6);transform-origin:0 0}
+#sozlagich header{display:flex;align-items:center;justify-content:space-between}
+#sozlagich h2{font-size:18px;letter-spacing:-.02em}
+.sz-yop{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--tanlov)}.sz-yop svg{width:16px;height:16px}
+#sozlagich .tanlov{flex-wrap:nowrap;margin:0;max-height:none}
+#sozlagich .tanlov button{flex:1 1 auto;padding:0 8px;font-size:12.5px}
+#sozlagich .sz-bolim{margin:18px 0 2px}#sozlagich .sz-bolim button{flex:1;font-weight:600}
+.sz-ichi{overflow:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px 2px}
+.sz-guruh{margin-top:22px}
+.sz-nom{display:block;margin-bottom:11px;font-size:12.5px;font-weight:600;color:var(--soft)}
+#sozlagich .ochirgich{min-height:30px;margin-top:22px;text-align:left;font-size:13px}
+#sozlagich .ochirgich i{flex:none}
+.sz-materiallar{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.sz-materiallar button{display:flex;flex-direction:column;align-items:center;gap:5px;border-radius:13px;font-size:11px;font-weight:600;color:var(--muted)}
+.sz-materiallar i{width:46px;height:46px;border-radius:14px;padding:5px;background:var(--t);box-shadow:0 0 0 1px var(--chiziq)}
+.sz-materiallar i::before{content:"";display:block;height:100%;border-radius:9.5px;background:var(--i)}
+.sz-materiallar [data-m=avto]{--t:linear-gradient(135deg,#fff 50%,#0E0E0F 50%);--i:linear-gradient(135deg,#ECECEE 50%,#353537 50%)}
+.sz-materiallar [data-m=qora]{--t:#0E0E0F;--i:linear-gradient(#2C2C2E,#3a3a3d)}.sz-materiallar [data-m=oq]{--t:#fff;--i:linear-gradient(#F4F4F6,#E2E2E6)}
+.sz-materiallar [data-m=shisha]{--t:linear-gradient(135deg,rgba(255,255,255,.5),rgba(140,150,190,.35));--i:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.12))}
+.sz-materiallar [data-m=rangli]{--t:color-mix(in oklab,var(--r-past) 62%,#000);--i:linear-gradient(var(--r-ust),var(--r-past))}
+.sz-materiallar [aria-checked=true]{color:var(--ink)}.sz-materiallar [aria-checked=true] i{box-shadow:0 0 0 2px var(--zich),0 0 0 3.5px var(--ink)}
+.sz-ranglar{display:flex;justify-content:space-between;padding:3px}
+.sz-ranglar button{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.sz-ranglar button[aria-checked=true]{box-shadow:0 0 0 2px var(--zich),0 0 0 3.5px var(--ink)}
+.sz-shahar{position:relative}
+.sz-shahar input{width:100%;height:36px;padding:0 34px 0 13px;border:0;border-radius:12px;background:var(--tanlov);font-size:13.5px;font-weight:600;outline-offset:0;user-select:text}
+.sz-shahar>svg{position:absolute;right:9px;top:9px;width:18px;height:18px;pointer-events:none;color:var(--muted)}
+.sz-royxat{margin:6px 0 0;padding:4px;max-height:164px;overflow:auto;scrollbar-width:none;border-radius:13px;background:var(--tanlov);list-style:none}
+.sz-royxat li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:9px;font-size:13px;cursor:pointer}.sz-royxat b{font-weight:600}.sz-royxat span{color:var(--muted)}
+.sz-royxat [aria-selected=true]{background:var(--tan)}
+.sz-yoq{color:var(--muted);cursor:default!important}
+#sozlagich footer{display:flex;gap:12px;margin-top:24px}
+#sozlagich footer button{flex:1;height:38px;border-radius:12px;background:var(--tanlov);font-size:12.5px;font-weight:600;white-space:nowrap}
+#sozlagich footer button:disabled{opacity:.4;cursor:default}
+
 /* ---------- Kichraytirilgan ish stoli va menyu ---------- */
 .ks{position:relative;width:100%;height:100%;overflow:hidden;background:var(--kun) center/cover;--q:#fff;--qi:#E9E9EC;--s:#1b1b22}
 .ks[data-m=dark]{background-image:var(--tun);--q:#111113;--qi:#343437;--s:#fff}
@@ -48,7 +84,7 @@
 @starting-style{#oyna-katta[open]{opacity:0;transform:scale(.97) translateY(8px)}}
 #oyna-katta::backdrop{background:rgba(8,8,14,.34)}
 .kt-yon{display:flex;flex-direction:column;gap:8px;padding:24px 16px 18px}
-.kt-brend{display:flex;align-items:center;gap:13px;padding:0 10px 22px}.kt-brend svg{width:32px;height:32px}.kt-brend b{font-size:16px;font-weight:650;letter-spacing:-.015em}
+.kt-brend{display:flex;align-items:center;gap:13px;padding:0 10px 22px}.kt-brend img{width:32px;height:32px}.kt-brend b{font-size:16px;font-weight:650;letter-spacing:-.015em}
 .kt-yon>button{display:flex;align-items:center;gap:15px;height:44px;padding:0 16px;border-radius:22px;font-size:14px;font-weight:500;color:var(--soft);transition:background-color 140ms ease}
 .kt-yon>button:hover{background:var(--ust)}.kt-yon>[aria-selected=true]{background:var(--tan)!important;color:var(--ink);font-weight:600}
 .kt-pastda{margin-top:auto}
@@ -68,17 +104,16 @@
 .kt-royxat b{display:block;font-size:14px;font-weight:600}.kt-royxat span{font-size:12.500px;color:var(--muted)}
 .kt-nishon{justify-self:center;display:block;width:22px;height:22px;border-radius:7px;background:linear-gradient(var(--a),var(--a)) center/42% 42% no-repeat,light-dark(#fff,#111113);box-shadow:0 0 0 1px var(--chiziq)}.kt-nishon[data-olcham=orta]{width:42px}.kt-nishon[data-olcham=katta]{width:36px;height:36px;border-radius:10px}
 .kt-ochir{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;color:var(--muted)}.kt-ochir:hover{color:var(--ink);background:var(--ust)}
-.kt-cd{display:flex;align-items:center;gap:26px;margin-bottom:26px;padding:16px 30px 16px 22px;border-radius:20px;background:linear-gradient(120deg,#123C4E,#152A55 55%,#251B66);color:#fff}.kt-cd svg{flex:none;width:118px;height:118px;overflow:visible;stroke:none}.kt-cd b{font-size:16px}.kt-cd span{display:block;margin-top:4px;font-size:13px;line-height:1.500;color:rgba(255,255,255,.82)}
+.kt-cd{display:flex;align-items:center;gap:26px;margin-bottom:26px;padding:16px 30px 16px 22px;border-radius:20px;background:linear-gradient(120deg,#123C4E,#152A55 55%,#251B66);color:#fff}.kt-cd img{flex:none;width:118px;height:118px}.kt-cd b{font-size:16px}.kt-cd span{display:block;margin-top:4px;font-size:13px;line-height:1.500;color:rgba(255,255,255,.82)}
 .kt-eslatma{display:flex;gap:16px;margin-bottom:26px;padding:18px 20px;border-radius:16px;background:light-dark(#FFF3E4,#3A2A1A)}.kt-eslatma svg{color:light-dark(#C25A00,#FFA04A)}.kt-eslatma p{font-size:13px;line-height:1.500}
 .kt-tugmalar{margin:0}.kt-tugmalar>div{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-top:1px solid light-dark(rgba(0,0,0,.075),rgba(255,255,255,.08))}.kt-tugmalar dt{font-size:14px;font-weight:500}.kt-tugmalar dd{display:flex;gap:6px;margin:0}
 .kt-tugmalar kbd{min-width:30px;padding:4px 9px;border-radius:8px;background:var(--tanlov);box-shadow:inset 0 -1.500px 0 var(--chiziq);font:600 12.500px "DM Sans",sans-serif;text-align:center}
-.kt-haqida{display:grid;justify-items:center;gap:3px;padding:14px 0 34px}.kt-haqida svg{width:88px;height:88px;margin-bottom:9px}.kt-haqida b{font-size:20px;letter-spacing:-.020em}.kt-haqida span{font-size:13px;color:var(--muted)}
+.kt-haqida{display:grid;justify-items:center;gap:3px;padding:14px 0 34px}.kt-haqida img{width:88px;height:88px;margin-bottom:9px}.kt-haqida b{font-size:20px;letter-spacing:-.020em}.kt-haqida span{font-size:13px;color:var(--muted)}
 #oyna-katta svg:not(.chizgi),#sozla svg,#tez svg{stroke:none}
 @media(max-width:820px){#oyna-katta[open]{grid-template-columns:62px 1fr}.kt-yon{padding-inline:8px}.kt-yon>button{justify-content:center;padding:0}.kt-yon span,.kt-brend b{display:none}.kt-brend{padding:0 7px 14px}.kt-qator{grid-template-columns:1fr;gap:12px}.kt-bosh{justify-content:flex-start}}
 
 /* ---------- Ish stoliga ta’siri ---------- */
-body[data-rejim=sokin] #maydon,body[data-soat=yoq] #vaqt-joyi{display:none}
-#dock b{width:var(--d,54px);height:var(--d,54px)}
-#dock[data-kattalash] b:hover{transform:translateY(-4px) scale(1.180)}
-#dock b[data-nom]::after{content:attr(data-nom);position:absolute;bottom:calc(100% + 18px);padding:4px 11px;border-radius:9px;background:var(--zich);color:var(--ink);font-size:13px;font-weight:500;opacity:0;transition:opacity 120ms ease;pointer-events:none}#dock[data-nomlar] b:hover::after{opacity:1}
-#maket-izoh{position:fixed;left:20px;bottom:20px;z-index:3;display:flex;align-items:center;gap:12px;padding:7px 7px 7px 15px;border-radius:99px;background:var(--zich);box-shadow:0 0 0 .5px var(--chiziq);font-size:12.500px;font-weight:500;color:var(--soft)}#maket-izoh button{height:28px;padding:0 12px;border-radius:99px;background:var(--tanlov);font-weight:600;color:var(--ink)}
+/* Sokin: vidjetlar o‘chmaydi, faqat ko‘rinmaydi. Maydonning o‘zi qoladi: bo‘sh joy menyusi ishlab tursin. */
+html[data-rejim=sokin] #maydon .vidjet-qobiq{display:none!important}
+#dock[data-nomsiz] .yorliq{display:none}
+@media(max-height:560px){#tez .kr-keng .kr-rasm{aspect-ratio:2.200}}

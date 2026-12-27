@@ -1,13 +1,17 @@
 import { chiroqdumniBoshla } from './chiroqdum/chiroqdum.js'
-import { dockniBoshla, xatchoplarniOl } from './dock.js'
+import { rasmManzili } from './chiroqdum/tana.js'
+import { CHIROQLAR, TANALAR } from './chiroqdum/ranglar.js'
+import { dockniBoshla, dockSozla, xatchoplarniOl } from './dock.js'
 import { harakatsiz } from './harakat.js'
-import { manbalarniBoshla, tarqat } from './manba.js'
-import { galereyaOch, maydonniBoshla, qaytaJoyla, TURLAR } from './maydon.js'
+import { manbalarniBoshla } from './manba.js'
+import { boshidan, galereyaOch, hammasiga, maydonniBoshla, ochir, qaytaJoyla, TURLAR, umumiyniQoy, vidjetlarRoyxati, vidjetSozla } from './maydon.js'
+import { uslubOl, uslubQoy } from './menyu.js'
 import { oynaOch } from './oynalar.js'
 import { soatniBoshla } from './soat.js'
+import { umumiyQiymat } from './sozlama.js'
+import { sozlamalarniYasa } from './sozlamalar.js'
 import { t, til } from './til.js'
 import { $, kengaytma, radio, xabarBer, yarat } from './umumiy.js'
-import { haroratBirligi } from './vidjetlar/ob-havo.js'
 import { zaxiraOqi, zaxiraYasa } from './zaxira.js'
 
 const ildiz = document.documentElement
@@ -29,18 +33,16 @@ manbalarniBoshla()
 soatniBoshla()
 // Vidjetlar bo‘sh joyni Dock balandligiga qarab topadi, shuning uchun undan keyin.
 await dockniBoshla(birinchi)
-soatHolati(localStorage.getItem('yv-katta-soat') !== '0')
-maydonniBoshla()
+$('main').hidden = localStorage.getItem('yv-katta-soat') === '0'
+maydonniBoshla({ sozlamalar: () => sozlamalar.och(), bosh: boshQatorlar })
 
 /* ---------- Ko‘rinish ---------- */
-const FONLAR = { shafaq: t('Shafaq'), okean: t('Okean'), qum: t('Qum') }
-const MAVZULAR = { auto: t('Avto'), light: t('Yorug‘'), dark: t('Qorong‘i') }
 const tizim = matchMedia('(prefers-color-scheme: dark)')
-const kunTun = () => ((ildiz.dataset.theme ? ildiz.dataset.theme === 'dark' : tizim.matches) ? 'tun' : 'kun')
+const kunTun = () => (ildiz.dataset.kt === 'dark' ? 'tun' : 'kun')
 
 /** Yangi ko‘rinish bosilgan joydan doira bo‘lib yoyiladi. Klaviaturadan tanlansa birdan almashadi. */
 function almashtir(ish, e) {
-  if (!e.detail || harakatsiz()) { ish(); return }
+  if (!e?.detail || harakatsiz()) { ish(); return }
   const { clientX: x, clientY: y } = e
   const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
   ildiz.classList.add('almashish')
@@ -52,82 +54,102 @@ function almashtir(ish, e) {
   t.finished.catch(() => {}).finally(() => ildiz.classList.remove('almashish'))
 }
 
-const kichiklar = () => {
-  for (const b of document.querySelectorAll('#fonlar button')) b.style.backgroundImage = `url(fon/${b.dataset.q}-${kunTun()}-kichik.webp)`
+function mavzuQoy(m) {
+  if (m === 'light' || m === 'dark') ildiz.dataset.theme = m
+  else delete ildiz.dataset.theme
+  ildiz.dataset.kt = ildiz.dataset.theme ?? (tizim.matches ? 'dark' : 'light')
 }
 let fonNavbati = 0
-const fonYangila = radio($('#fonlar'), FONLAR, () => ildiz.dataset.fon, async (f, e, yangila) => {
+async function fonAlmashtir(f, e, keyin) {
   // Rasm tayyor bo‘lmasdan doira bo‘sh joyga ochilmasin.
-  const n = ++fonNavbati
-  const r = new Image()
+  const n = ++fonNavbati, r = new Image()
   r.src = `fon/${f}-${kunTun()}.webp`
   await r.decode().catch(() => {})
   if (n !== fonNavbati) return // kutayotganda boshqa fon bosildi
-  almashtir(() => { ildiz.dataset.fon = f; localStorage.setItem('yv-fon', f); yangila() }, e)
-}, () => [])
-const mavzuQoy = (m) => { if (m === 'auto' || !m) delete ildiz.dataset.theme; else ildiz.dataset.theme = m; kichiklar() }
-const mavzuYangila = radio($('#mavzular'), MAVZULAR, () => ildiz.dataset.theme ?? 'auto', (m, e, yangila) => almashtir(() => {
-  mavzuQoy(m)
-  localStorage.setItem('yv-mavzu', m)
-  yangila()
-}, e))
-function soatHolati(ha) {
-  $('main').hidden = !ha
-  $('#katta-soat').setAttribute('aria-checked', String(ha))
+  almashtir(() => { ildiz.dataset.fon = f; keyin() }, e)
 }
-$('#katta-soat').addEventListener('click', () => {
-  const ha = $('main').hidden
-  soatHolati(ha)
-  localStorage.setItem('yv-katta-soat', ha ? '1' : '0')
-  qaytaJoyla()
-})
-$('#vidjet-qoshish').addEventListener('click', () => { $('#sozlama').hidePopover(); galereyaOch() })
-kichiklar()
-tizim.addEventListener('change', kichiklar)
-addEventListener('storage', (e) => {
-  if (e.key === 'yv-fon' && e.newValue) { ildiz.dataset.fon = e.newValue; fonYangila() }
-  if (e.key === 'yv-mavzu') { mavzuQoy(e.newValue); mavzuYangila() }
-  if (e.key === 'yv-birlik') { birlikYangila(); tarqat('birlik', haroratBirligi()) }
-  if (e.key === 'yv-til' && e.newValue !== til) location.reload()
-})
 
-/* ---------- Chiroqdum ---------- */
-chiroqdumniBoshla({
-  mavzu(m) { mavzuQoy(m); localStorage.setItem('yv-mavzu', m); mavzuYangila() },
-  fon(f) { ildiz.dataset.fon = f; localStorage.setItem('yv-fon', f); fonYangila() },
-  vidjet: galereyaOch,
-  qaytaJoyla,
-})
-
-/* ---------- Til va birlik ---------- */
-const TILLAR = { en: 'English', uz: 'O‘zbekcha' }
-// Matnlar modul ochilganda tarjima qilinadi, shuning uchun til sahifani yangilab almashadi.
-const tilTanlovi = (joy) => radio(joy, TILLAR, () => til, (x) => { localStorage.setItem('yv-til', x); location.reload() })
-tilTanlovi($('#tillar'))
-const birlikYangila = radio($('#birliklar'), { c: '°C', f: '°F' }, haroratBirligi, (x, _e, yangila) => {
-  localStorage.setItem('yv-birlik', x)
+/* ---------- Sozlamalar ---------- */
+const yoqilgan = (k) => localStorage.getItem(k) !== '0'
+/** Har sozlama: xotira kaliti, o‘qilishi va qo‘llanishi. qoll(x, e, yangila) — yangila() oynachalarni qayta chizadi. */
+const SOZLAMALAR = {
+  mavzu: { k: 'yv-mavzu', ol: () => ildiz.dataset.theme ?? 'auto', qoll: (x, e, yangila) => almashtir(() => { mavzuQoy(x); yangila() }, e) },
+  fon: { k: 'yv-fon', ol: () => ildiz.dataset.fon, qoll: fonAlmashtir },
+  rejim: { k: 'yv-rejim', ol: () => ildiz.dataset.rejim ?? 'toliq', qoll: (x) => { if (x === 'sokin') ildiz.dataset.rejim = x; else delete ildiz.dataset.rejim; qaytaJoyla() } },
+  menyu: { k: 'yv-menyu', ol: uslubOl, qoll: uslubQoy },
+  soat: { k: 'yv-katta-soat', bul: true, qoll: (x) => { $('main').hidden = !x; qaytaJoyla() } },
+  dock: { k: 'yv-dock', ol: () => localStorage.getItem('yv-dock') ?? 'orta', qoll: dockSozla },
+  kattalash: { k: 'yv-dock-kattalash', bul: true, qoll: dockSozla },
+  nomlar: { k: 'yv-dock-nomlar', bul: true, qoll: dockSozla },
+  cd: { k: 'yv-cd', bul: true, qoll: () => chiroqdum.yangila() },
+  cdTana: { k: 'yv-cd-tana', ol: () => localStorage.getItem('yv-cd-tana') ?? 'tun', qoll: () => chiroqdum.rangQoy() },
+  cdChiroq: { k: 'yv-cd-chiroq', ol: () => localStorage.getItem('yv-cd-chiroq') ?? 'oltin', qoll: () => chiroqdum.rangQoy() },
+  cdSayr: { k: 'yv-cd-sayr', bul: true },
+  til: { k: 'yv-til', ol: () => til, qoll: () => location.reload() },
+  birlik: { ol: () => umumiyQiymat('birlik'), qoll: (x) => umumiyniQoy('birlik', x) },
+  format: { ol: () => umumiyQiymat('format'), qoll: (x) => umumiyniQoy('format', x) },
+  hafta: { ol: () => umumiyQiymat('boshi'), qoll: (x) => umumiyniQoy('boshi', x) },
+}
+const sozlamaOl = (n) => { const s = SOZLAMALAR[n]; return s.bul ? yoqilgan(s.k) : s.ol() }
+function sozlamaQoy(n, x, e = null, yangila = () => sozlamalar.yangila()) {
+  const s = SOZLAMALAR[n]
+  if (s.k) localStorage.setItem(s.k, s.bul ? (x ? '1' : '0') : x)
+  // Mavzu va fon animatsiya ichida qayta chizadi, qolganlari darhol.
+  if (n === 'mavzu' || n === 'fon') { s.qoll(x, e, yangila); return }
+  s.qoll?.(x)
   yangila()
-  tarqat('birlik', x)
+}
+
+const chiroqdum = chiroqdumniBoshla({
+  mavzu: (m) => sozlamaQoy('mavzu', m), fon: (f) => sozlamaQoy('fon', f), vidjet: galereyaOch, qaytaJoyla, sozlamalar: (b) => sozlamalar.och(b), rang: (k) => sozlamaQoy('cdTana', k),
+  yashir: () => { sozlamaQoy('cd', false); xabarBer(t('Chiroqdum yashirildi'), t('Qaytarish'), () => sozlamaQoy('cd', true)) },
+})
+const sozlamalar = sozlamalarniYasa({
+  ol: sozlamaOl, qoy: sozlamaQoy, vidjetlar: vidjetlarRoyxati, vidjetSozla, vidjetOchir: ochir, vidjetQosh: galereyaOch, hammasiga, boshidan, zaxiraOl, tikla: () => $('#zaxira-fayl').click(),
+  xatchoplar: kengaytma ? () => xatchoplarniOl() : null, versiya: kengaytma?.runtime.getManifest().version ?? '',
+  chiroqdumRasmi: () => { const [n1, n2, n3] = (TANALAR[sozlamaOl('cdTana')] ?? TANALAR.tun).rang, [ch, ch2] = (CHIROQLAR[sozlamaOl('cdChiroq')] ?? CHIROQLAR.oltin).rang; return rasmManzili({ n1, n2, n3, ch, ch2 }) },
+})
+
+/** Bo‘sh joy menyusining yuqorisi: fon ustiga borilganda ko‘rinadi, tanlanmasa qaytadi. */
+function boshQatorlar() {
+  const asl = ildiz.dataset.fon
+  let tanlandi = false
+  return {
+    qatorlar: [
+      { yorliq: t('Fon'), sinf: 'mn-fon', joriy: asl, kechikish: 90, ochiq: true, korsat: (k) => { if (k) ildiz.dataset.fon = k; else if (!tanlandi) ildiz.dataset.fon = asl }, tanla: (k) => { tanlandi = true; sozlamaQoy('fon', k) }, variantlar: [['shafaq', t('Shafaq')], ['okean', t('Okean')], ['qum', t('Qum')]].map(([k, nom]) => ({ k, nom, rasm: true })) },
+      { yorliq: t('Mavzu'), sinf: 'mn-mavzu', joriy: ildiz.dataset.kt, ochiq: true, tanla: (k) => sozlamaQoy('mavzu', k), variantlar: [['light', t('Yorug‘'), 'yorug'], ['dark', t('Qorong‘i'), 'qorongi']].map(([k, nom, ik]) => ({ k, nom, ik })) },
+    ],
+    yop: () => { if (!tanlandi) ildiz.dataset.fon = asl },
+  }
+}
+
+tizim.addEventListener('change', () => { mavzuQoy(localStorage.getItem('yv-mavzu')); sozlamalar.yangila() })
+// Boshqa varaqda o‘zgargan sozlama bu yerda ham qo‘llanadi (yozilmaydi, faqat ko‘rsatiladi).
+addEventListener('storage', (e) => {
+  if (e.key === 'yv-til' && e.newValue !== til) { location.reload(); return }
+  const n = Object.keys(SOZLAMALAR).find((x) => SOZLAMALAR[x].k === e.key)
+  if (!n || n === 'til' || e.newValue === null) return
+  const s = SOZLAMALAR[n]
+  if (n === 'mavzu') mavzuQoy(e.newValue)
+  else if (n === 'fon') ildiz.dataset.fon = e.newValue
+  else s.qoll?.(s.bul ? e.newValue !== '0' : e.newValue)
+  sozlamalar.yangila()
 })
 
 /* ---------- Xatcho‘plar va zaxira ---------- */
-$('#xatchoplar').hidden = !kengaytma
-$('#xatchoplar').addEventListener('click', () => { $('#sozlama').hidePopover(); xatchoplarniOl() })
-
-$('#zaxira-olish').addEventListener('click', () => {
+function zaxiraOl() {
   const sana = new Date(), url = URL.createObjectURL(new Blob([zaxiraYasa((k) => localStorage.getItem(k), sana)], { type: 'application/json' }))
   yarat('a', { href: url, download: `dockento-${sana.toISOString().slice(0, 10)}.json` }).click()
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
-})
+}
 
 const fayl = $('#zaxira-fayl')
-$('#zaxira-tiklash').addEventListener('click', () => fayl.click())
 fayl.addEventListener('change', async () => {
   const f = fayl.files[0]
   fayl.value = '' // shu faylning o‘zi qayta tanlansa ham ishlasin
   if (!f) return
   const z = zaxiraOqi(await f.text(), TURLAR)
-  $('#sozlama').hidePopover()
+  $('#oyna-katta').close()
   if (!z) { xabarBer(t('Bu fayl Dockento zaxirasi emas')); return }
   oynaOch(t('Zaxiradan tiklash'), [yarat('p', {}, t('Hozirgi guruhlar, vidjetlar va ko‘rinish zaxiradagisi bilan almashadi: {0} guruh, {1} sayt.', z.guruhSoni, z.saytSoni))], () => {
     const eski = Object.keys(z.yozuvlar).map((k) => [k, localStorage.getItem(k)])
@@ -149,7 +171,7 @@ sessionStorage.removeItem('yv-xatchop')
 if (davom && kengaytma?.bookmarks && kengaytma.topSites) xatchoplarniOl(davom === 'almashtir')
 if (birinchi) {
   const tillar = yarat('div', { class: 'tanlov', role: 'radiogroup', 'aria-label': t('Til') })
-  tilTanlovi(tillar)
+  radio(tillar, { en: 'English', uz: 'O‘zbekcha' }, () => til, (x) => sozlamaQoy('til', x))
   $('#oyna').addEventListener('close', () => localStorage.removeItem(SALOM), { once: true })
   oynaOch(t('Dockento’ga xush kelibsiz'), [
     yarat('p', {}, t('Xatcho‘plaringizdan guruhlar yig‘ib beramiz yoki tayyor saytlar bilan boshlaysiz. Hammasi shu kompyuterda qoladi.')),

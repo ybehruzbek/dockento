@@ -19,7 +19,8 @@ export default {
 `muhit`:
 
 - `olcham`: `'kichik' | 'orta' | 'katta'`. O‘lcham o‘zgarsa vidjet to‘xtatilib, qaytadan boshlanadi.
-- `sozlama`: shu nusxaning saqlangan sozlamalari (obyekt); `sozlamaQoy(kalit, qiymat)` saqlaydi, qayta boshlamaydi.
+- `sozlama`: shu nusxaning sozlamalari, yetishmagani asl qiymat bilan to‘ldirilgan (`../sozlama.js` dagi `toliq`); `sozlamaQoy(kalit, qiymat)`
+  saqlaydi, qayta boshlamaydi.
 - `kuzat(manba, fn)`: jonli ma’lumotga obuna, bekor qiluvchi funksiya qaytaradi. Oxirgi qiymat bo‘lsa darhol chaqiradi.
   - `'soniya'`: `Date`, har soniya boshida. Varaq yashirin bo‘lsa kelmaydi, qaytganda darhol keladi.
   - `'tezlik'`: `{ past, yuqori, ulangan }`, bayt/s, har soniya.
@@ -27,6 +28,14 @@ export default {
     `joy`, `davomi` soniyada; `vaqt` — `joy` o‘lchangan payt (`Date.now()`); `rasm` — `data:` URL yoki `null`.
   - `'yordamchi'`: `'bor' | 'yoq' | 'kutilmoqda'`: Windows yordamchi dasturi holati.
 - `buyruq(nom, qiymat)`: `'ijro'` (`true` — ijro, `false` — pauza), `'keyingi'`, `'oldingi'`, `'otish'` (soniya).
+
+## Sozlama qo‘shish
+
+`../sozlama.js` dagi `TARIF` ga bitta qator: kalit, nom, tur (`tanlov`, `ochirgich`, `shahar`), kerak bo‘lsa `shart`. Oynacha, saqlash, zaxira va
+Ctrl+Z o‘zi ishlaydi. Qiymati qobiqda `data-s-<kalit>` atributi bo‘lib turadi: ish CSS bilan bitsa, kalit `../maydon.js` dagi `FAQAT_USLUB` ga
+qo‘shiladi va vidjet qayta boshlanmaydi. Aks holda vidjet yangi sozlama bilan qayta boshlanadi.
+
+Material va rang hammada bor (`asos.css`): rang faqat `--v-*` o‘zgaruvchilaridan olinsa, vidjet hamma materialda o‘zi to‘g‘ri chiqadi.
 
 ## O‘lcham
 

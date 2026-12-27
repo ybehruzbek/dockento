@@ -1,20 +1,24 @@
 // O‘ng tugma menyusi: bitta tuzilish, uchta uslub (sof, shisha, lift). Uslub faqat CSS, ikonka to‘plami va joylashuvni almashtiradi,
 // shuning uchun yangi amal qo‘shilsa uchalasida ham o‘zi chiqadi.
-import { harakatsiz, JONLI, SILLIQ } from '../harakat.js'
-import { $, yarat } from '../umumiy.js'
-import { IKONKA as LIFT } from './ikonka/lift.js'
-import { IKONKA as SHISHA } from './ikonka/shisha.js'
-import { IKONKA as SOF } from './ikonka/sof.js'
+import { harakatsiz, JONLI, SILLIQ } from './harakat.js'
+import { $, yarat } from './umumiy.js'
+import { t } from './til.js'
+import { IKONKA as LIFT } from './belgilar/lift.js'
+import { IKONKA as SHISHA } from './belgilar/shisha.js'
+import { IKONKA as SOF } from './belgilar/sof.js'
+import { QOSHIMCHA } from './belgilar/qoshimcha.js'
 
-export const USLUBLAR = { sof: 'Sof', shisha: 'Shisha', lift: 'Ko‘tarilgan' }
-const TOPLAM = { sof: SOF, shisha: SHISHA, lift: LIFT }
+export const USLUBLAR = { sof: t('Sof'), shisha: t('Shisha'), lift: t('Ko‘tarilgan') }
+const TOPLAM = { sof: { ...SOF, ...QOSHIMCHA.sof }, shisha: { ...SHISHA, ...QOSHIMCHA.shisha }, lift: { ...LIFT, ...QOSHIMCHA.lift } }
 // Nishon ranglari (oklch): [tus, to‘yinganlik, yorug‘lik]. Yorug‘ligi yaqin, asosan tusi bilan farq qiladi.
 const TUS = {
   sozlash: [52, 0.155, 0.64], shahar: [222, 0.115, 0.6], nusxalash: [292], 'olib-tashlash': [25, 0.19, 0.585], bugun: [38, 0.165, 0.63], 'vidjet-qoshish': [150, 0.135, 0.6], tartib: [255], bekor: [275, 0.022, 0.55],
   ochish: [255], manzil: [195, 0.1, 0.6], tahrir: [52, 0.155, 0.64], gaplashish: [150, 0.135, 0.6], uxlatish: [280], uygotish: [64, 0.145, 0.645], yashirish: [275, 0.022, 0.55],
+  chapga: [255], ongga: [255], guruh: [292],
 }
-const mn = $('#mn')
-let uslub = 'shisha', yopilganda = null, qaytish = null, kotarilgan = null
+const mn = $('#menyu')
+let uslub = Object.hasOwn(USLUBLAR, localStorage.getItem('yv-menyu') ?? '') ? localStorage.getItem('yv-menyu') : 'shisha'
+let yopilganda = null, qaytish = null, kotarilgan = null
 export const uslubOl = () => uslub
 export const uslubQoy = (u) => { menyuYop(false); uslub = u }
 export const menyuOchiqmi = () => !mn.hidden
@@ -164,3 +168,10 @@ addEventListener('pointerdown', (e) => { if (!mn.contains(e.target)) menyuYop(fa
 addEventListener('blur', () => menyuYop(false))
 addEventListener('resize', () => menyuYop(false))
 mn.addEventListener('contextmenu', (e) => e.preventDefault())
+
+/** Klaviaturadan (Shift+F10) chaqirilsa kursor joyi yo‘q: element burchagidan ochiladi. */
+export function menyuNuqtasi(e, el) {
+  if (e.clientX || e.clientY) return [e.clientX, e.clientY]
+  const r = el.getBoundingClientRect()
+  return [r.x + 12, r.y + 12]
+}

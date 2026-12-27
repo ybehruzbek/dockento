@@ -120,3 +120,15 @@ box-shadow:0 2px 5px -2px rgba(0,0,0,.35);transition:transform .12s ease-out}
 @media(prefers-reduced-motion:reduce){
 .ob-havo-jonli *{animation:none!important}
 .ob-havo-qidiruv{transform:none!important;transition-property:opacity}}
+
+/* ---------- Sozlamalar ---------- */
+[data-s-belgi=oddiy] .ob-havo-belgi{filter:grayscale(1) contrast(.9)}
+[data-s-fon=osmon] .ob-havo{color-scheme:dark;--v-ink:#fff;--v-soft:rgba(255,255,255,.95);--v-muted:rgba(255,255,255,.8);--v-chiziq:rgba(255,255,255,.22);--v-aksent:#FFE08A}
+[data-s-fon=osmon] .ob-havo-karta{background:var(--osmon)}
+[data-osmon=ochiq]{--osmon:linear-gradient(#1F6FD6,#5FA6EE)}[data-osmon=bulut]{--osmon:linear-gradient(#3F6189,#6E8CAD)}[data-osmon=yomgir]{--osmon:linear-gradient(#2A3F58,#4E6A86)}
+[data-osmon=qor]{--osmon:linear-gradient(#4A6A94,#7E9BBE)}[data-osmon=tun]{--osmon:linear-gradient(#0E1640,#38407F)}
+[data-s-prognoz=soatlik] .ob-havo-besh,[data-s-prognoz=kunlik] .ob-havo-soatlar{display:none}
+[data-s-prognoz=soatlik] .ob-havo-soatlar{padding:38px 0!important}[data-s-prognoz=soatlik] .ob-havo-soatlar .ob-havo-belgi{width:34px;height:34px;margin:16px 0 14px}
+[data-s-prognoz=soatlik] .ob-havo-soatlar b{font-size:15px}
+[data-s-prognoz=kunlik] .ob-havo-besh{padding-bottom:8px!important}[data-s-prognoz=kunlik] .ob-havo-besh .ob-havo-belgi{width:34px;height:34px;margin:8px 0 6px}
+[data-s-prognoz=kunlik] .ob-havo-yolak{height:62px;margin:7px 0 6px}[data-s-prognoz=kunlik] .ob-havo-besh :is(b,.ob-havo-min){font-size:14px;line-height:18px}

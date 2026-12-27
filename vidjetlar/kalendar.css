@@ -28,3 +28,17 @@ transition:transform .12s cubic-bezier(.23,1,.32,1)}
 .kalendar-tor .kalendar-dam{color:var(--v-muted)}
 .kalendar-tor .kalendar-begona{color:var(--v-muted);opacity:.45;font-weight:500}
 .kalendar-tor .kalendar-bugun{background:var(--v-aksent);color:var(--v-tashqi);opacity:1;font-weight:700}
+
+/* ---------- Sozlamalar ---------- */
+.kalendar-bugun{background:var(--v-aksent)}
+[data-material=rangli] .kalendar-bugun{color:var(--r-past)!important}
+:is(.kalendar-karta,.kalendar-qator)[data-shakl=kvadrat] .kalendar-bugun{border-radius:9px}
+:is(.kalendar-karta,.kalendar-qator)[data-shakl=halqa] .kalendar-bugun{background:none;color:var(--v-aksent)!important;box-shadow:inset 0 0 0 2px var(--v-aksent)}
+.kalendar-karta[data-raqam] :is(.kalendar-hafta,.kalendar-tor){grid-template-columns:26px repeat(7,1fr)}
+.kalendar-tor small{color:var(--v-muted);font-size:10.5px;font-weight:600;opacity:.75}
+.kalendar-karta[data-raqam] .kalendar-tor{background:linear-gradient(var(--v-chiziq),var(--v-chiziq)) 26px 6px/1px calc(100% - 14px) no-repeat}
+.kalendar-bugungi[data-haftali] strong{font-size:54px;line-height:1}
+.kalendar-qator{display:flex;gap:1px;margin-top:7px}
+.kalendar-qator span{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:10.5px;font-weight:600;color:var(--v-muted)}
+.kalendar-qator .kalendar-bugun{color:var(--v-tashqi);font-weight:700}
+:is(.kalendar-qator)[data-shakl=kvadrat] .kalendar-bugun{border-radius:5px}

@@ -19,6 +19,13 @@ export const HOLATLAR = {
   ayt: { ql: 3, qr: -3, dum: -8, nur: 1.25, oy: 1, koz: 'ochiq', yassi: -0.02, og: -3, l: 0 },
 }
 
+/** Sozlamalar oynasi uchun qimirlamaydigan rasmi, shu ranglarda. */
+export async function rasmManzili(rang) {
+  const matn = await (await fetch(new URL('./tana.svg', import.meta.url))).text()
+  return `data:image/svg+xml,${encodeURIComponent(ranglab(matn, rang))}`
+}
+const ranglab = (svg, rang) => svg.replace(/var\(--(\w+),([^)]*)\)/g, (_, n, asl) => rang[n] ?? asl)
+
 /** Qatlam: 128 px lik shaffof rasm yoki shunday qatlamlar to‘plami. Bo‘g‘ini (x, y) chizma koordinatasida. */
 function qatlam(teg, x, y) {
   const e = document.createElement(teg)
@@ -71,7 +78,7 @@ export async function tanaYasa(joy) {
     const kalit = JSON.stringify(rang)
     if (!tayyor.has(kalit)) tayyor.set(kalit, Promise.all(rasmlar.map(async ([c, ichi]) => {
       const r = new Image()
-      const toliq = `<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}" viewBox="0 0 1024 1024">${defs}${ichi}</svg>`.replace(/var\(--(\w+),([^)]*)\)/g, (_, n, asl) => rang[n] ?? asl)
+      const toliq = ranglab(`<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}" viewBox="0 0 1024 1024">${defs}${ichi}</svg>`, rang)
       r.src = `data:image/svg+xml,${encodeURIComponent(toliq)}`
       await r.decode()
       return createImageBitmap(r)

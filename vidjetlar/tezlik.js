@@ -21,11 +21,11 @@ const chiz = (teg, xossa = {}, ...ichi) => {
 }
 
 /** Bitta tezlik yozuvi: son va birlik alohida, raqamlar qat’iy enli. */
-function yozuv(sinf, nom, belgi) {
+function yozuv(sinf, nom, belgi, bit) {
   const son = yarat('b'), birlik = yarat('small')
   const el = yarat('div', { class: sinf, role: 'group', 'aria-label': nom }, ...(belgi ? [chizgi(belgi)] : []), son, birlik)
   const qoy = (b) => {
-    const [s, br] = b === null ? ['—', ''] : tezlikMatni(b)
+    const [s, br] = b === null ? ['—', ''] : tezlikMatni(b, bit)
     raqamYoz(son, s)
     birlik.textContent = br
   }
@@ -99,9 +99,9 @@ const tezlikVidjeti = {
   nom: t('Internet tezligi'),
   olchamlar: ['kichik', 'orta'],
   boshla(joy, muhit) {
-    const orta = muhit.olcham === 'orta'
-    const past = yozuv('tezlik-past', t('Yuklab olish'), orta ? PASTGA : null)
-    const yuqori = yozuv('tezlik-yuqori', t('Yuborish'), YUQORIGA)
+    const orta = muhit.olcham === 'orta', bit = muhit.sozlama.birlik === 'bit'
+    const past = yozuv('tezlik-past', t('Yuklab olish'), orta ? PASTGA : null, bit)
+    const yuqori = yozuv('tezlik-yuqori', t('Yuborish'), YUQORIGA, bit)
     const halqa = orta ? null : halqaYasa()
     const grafik = orta ? grafikYasa() : null
     const choqqiMatn = yarat('span', { class: 'tezlik-choqqi' })
@@ -138,7 +138,7 @@ const tezlikVidjeti = {
         yuqori.qoy(x.yuqori)
         halqa?.toldir(x.ulangan ? x.past / choqqi : 0)
         grafik?.qosh(x.past)
-        if (orta) raqamYoz(choqqiMatn, t('eng yuqori {0}', tezlikMatni(Math.max(...namunalar.map((n) => n[1]))).join(' ')))
+        if (orta) raqamYoz(choqqiMatn, t('eng yuqori {0}', tezlikMatni(Math.max(...namunalar.map((n) => n[1])), bit).join(' ')))
       }),
     ]
 

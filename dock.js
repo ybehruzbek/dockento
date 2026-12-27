@@ -1,5 +1,6 @@
 import { harakatsiz, JONLI, qadam, siljit } from './harakat.js'
-import { maydon, menyuNuqtasi, menyuOch, menyuYop, oynaOch, xatoQatori } from './oynalar.js'
+import { menyuNuqtasi, menyuOch, menyuYop } from './menyu.js'
+import { maydon, oynaOch, xatoQatori } from './oynalar.js'
 import { boshlangich, tayyorGuruhlar, yangilari, guruhSur, saytManzili, saytNomi, saytOchir, saytQoy, saytSur, saytTop, xost, yangiId, yaroqli } from './saytlar.js'
 import { t } from './til.js'
 import { $, chizgi, kengaytma, oqi, radio, ruxsatOl, saqla, xabarBer, xabarYop, yarat } from './umumiy.js'
@@ -86,10 +87,10 @@ function olchamla() {
   const ustun = [...ichi.querySelectorAll('.katak')].reduce((j, k) => j + Math.max(1, Math.ceil(k.childElementCount / 2)), 1)
   const joy = innerWidth - 136 // ikki chetda sozlama tugmasiga joy
   delete dock.dataset.tor
-  let eni = 54
+  let eni = { kichik: 44, katta: 64 }[localStorage.getItem('yv-dock')] ?? 54
   dock.style.setProperty('--t', `${eni}px`)
   // Guruh nomlari ham joy oladi, shuning uchun hisoblanmaydi, o‘lchab to‘g‘rilanadi.
-  for (let i = 0; i < 4 && ichi.scrollWidth > joy && eni > 34; i++) {
+  for (let i = 0; i < 5 && ichi.scrollWidth > joy && eni > 34; i++) {
     eni = Math.max(34, eni - Math.ceil(((ichi.scrollWidth - joy) / ustun) * 10) / 10)
     dock.style.setProperty('--t', `${eni}px`)
   }
@@ -102,6 +103,14 @@ function yoz(yangi) {
   saqla(KALIT, guruhlar)
   xabarYop()
   chiz()
+}
+
+/** Sozlama o‘zgarganda: belgilar o‘lchami va nomlari. */
+export function dockSozla() {
+  dock.toggleAttribute('data-nomsiz', localStorage.getItem('yv-dock-nomlar') === '0')
+  dock.toggleAttribute('data-tekis', localStorage.getItem('yv-dock-kattalash') === '0')
+  siljit(elementlar, olchamla)
+  markazlar = []
 }
 
 /* ---------- Kattalashish ---------- */
@@ -147,7 +156,7 @@ function uygot() { if (!kadr) { oxirgi = performance.now(); kadr = requestAnimat
 
 const nozik = matchMedia('(hover: hover) and (pointer: fine)')
 dock.addEventListener('pointermove', (e) => {
-  if (sudrash?.boshlandi || harakatsiz() || !nozik.matches || e.pointerType !== 'mouse') return
+  if (localStorage.getItem('yv-dock-kattalash') === '0' || sudrash?.boshlandi || harakatsiz() || !nozik.matches || e.pointerType !== 'mouse') return
   const r = dock.getBoundingClientRect()
   if (!markazlar.length) markazlarniOl()
   kursor = [e.clientX - r.x + ichi.scrollLeft, e.clientY - r.y]
@@ -252,14 +261,14 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && sudrash?.boshland
 function guruhMenyusi(id, el) {
   const i = guruhlar.findIndex((g) => g.id === id), r = el.getBoundingClientRect()
   menyuOch([
-    { nom: t('Sayt qo‘shish'), ish: () => saytOynasi(null, id) },
-    { nom: t('Nomini o‘zgartirish'), ish: () => nomOynasi(id) },
-    i > 0 && { nom: t('Chapga surish'), ish: () => yoz(guruhSur(guruhlar, id, -1)) },
-    i < guruhlar.length - 1 && { nom: t('O‘ngga surish'), ish: () => yoz(guruhSur(guruhlar, id, 1)) },
+    { ik: 'vidjet-qoshish', nom: t('Sayt qo‘shish'), fokussiz: true, ish: () => saytOynasi(null, id) },
+    { ik: 'tahrir', nom: t('Nomini o‘zgartirish'), fokussiz: true, ish: () => nomOynasi(id) },
+    i > 0 && { ik: 'chapga', nom: t('Chapga surish'), ish: () => yoz(guruhSur(guruhlar, id, -1)) },
+    i < guruhlar.length - 1 && { ik: 'ongga', nom: t('O‘ngga surish'), ish: () => yoz(guruhSur(guruhlar, id, 1)) },
     '-',
-    { nom: t('Yangi guruh'), ish: yangiGuruh },
-    { nom: t('Guruhni o‘chirish'), xavfli: true, ish: () => guruhniOchir(id) },
-  ], r.x, r.y - 6, true)
+    { ik: 'guruh', nom: t('Yangi guruh'), fokussiz: true, ish: yangiGuruh },
+    { ik: 'olib-tashlash', nom: t('Guruhni o‘chirish'), xavfli: true, fokussiz: true, ish: () => guruhniOchir(id) },
+  ], r.x + r.width / 2, r.y, { langar: el, tepada: true, ortga: el })
 }
 
 function guruhniOchir(id) {
@@ -279,14 +288,15 @@ function saytniOchir(id) {
 function saytMenyusi(id, x, y) {
   const { sayt } = saytTop(guruhlar, id)
   menyuOch([
-    { nom: t('Yangi varaqda ochish'), ish: () => window.open(sayt.url, '_blank', 'noopener') },
-    { nom: t('Tahrirlash'), ish: () => saytOynasi(id) },
+    { ik: 'ochish', nom: t('Yangi varaqda ochish'), ish: () => window.open(sayt.url, '_blank', 'noopener') },
+    { ik: 'manzil', nom: t('Manzilini nusxalash'), ish: () => navigator.clipboard.writeText(sayt.url).then(() => xabarBer(t('Manzil nusxalandi')), () => xabarBer(t('Nusxalab bo‘lmadi'))) },
+    { ik: 'tahrir', nom: t('Tahrirlash…'), fokussiz: true, ish: () => saytOynasi(id) },
     // Sudrashning klaviatura va sensorli ekran uchun muqobili.
-    saytSur(guruhlar, id, -1) !== guruhlar && { nom: t('Oldinga surish'), ish: () => yoz(saytSur(guruhlar, id, -1)) },
-    saytSur(guruhlar, id, 1) !== guruhlar && { nom: t('Orqaga surish'), ish: () => yoz(saytSur(guruhlar, id, 1)) },
+    saytSur(guruhlar, id, -1) !== guruhlar && { ik: 'chapga', nom: t('Oldinga surish'), ish: () => yoz(saytSur(guruhlar, id, -1)) },
+    saytSur(guruhlar, id, 1) !== guruhlar && { ik: 'ongga', nom: t('Orqaga surish'), ish: () => yoz(saytSur(guruhlar, id, 1)) },
     '-',
-    { nom: t('O‘chirish'), xavfli: true, ish: () => saytniOchir(id) },
-  ], x, y)
+    { ik: 'olib-tashlash', nom: t('O‘chirish'), xavfli: true, fokussiz: true, ish: () => saytniOchir(id) },
+  ], x, y, { langar: mavjud.get(id), tepada: true, ortga: mavjud.get(id) })
 }
 
 dock.addEventListener('contextmenu', (e) => {
@@ -296,7 +306,7 @@ dock.addEventListener('contextmenu', (e) => {
   if (ilova) {
     saytMenyusi(ilova.dataset.id, ...menyuNuqtasi(e, ilova))
   } else if (guruh) guruhMenyusi(guruh.dataset.id, $('.nomi', guruh))
-  else menyuOch([{ nom: t('Sayt qo‘shish'), ish: () => saytOynasi() }, { nom: t('Yangi guruh'), ish: yangiGuruh }], e.clientX, e.clientY)
+  else menyuOch([{ ik: 'vidjet-qoshish', nom: t('Sayt qo‘shish'), fokussiz: true, ish: () => saytOynasi() }, { ik: 'guruh', nom: t('Yangi guruh'), fokussiz: true, ish: yangiGuruh }], e.clientX, e.clientY)
 })
 
 /* ---------- Oynalar ---------- */
@@ -369,6 +379,8 @@ export async function dockniBoshla(birinchi) {
     saqla(KALIT, guruhlar)
   }
   dock.hidden = false // ko‘rinmay tursa enini o‘lchab bo‘lmaydi
+  dock.toggleAttribute('data-nomsiz', localStorage.getItem('yv-dock-nomlar') === '0')
+  dock.toggleAttribute('data-tekis', localStorage.getItem('yv-dock-kattalash') === '0')
   chiz(false)
   addEventListener('resize', () => { olchamla(); markazlar = [] })
   ichi.addEventListener('wheel', (e) => { if (!e.deltaX) ichi.scrollLeft += e.deltaY }, { passive: true })
