@@ -101,7 +101,7 @@ test('variantlar: har biri haqiqiy sozlama, takror emas', () => {
   for (const [tur, royxat] of Object.entries(VARIANTLAR)) {
     assert.ok(royxat.length >= 4, tur)
     for (const [olcham, nom, s] of royxat as [string, string, Record<string, unknown>][]) {
-      assert.ok(['kichik', 'orta', 'katta'].includes(olcham) && nom, tur)
+      assert.ok(['mini', 'kichik', 'orta', 'katta'].includes(olcham) && nom, tur)
       const x = toliq(tur, s, UMUMIY) as Record<string, unknown>
       for (const [k, q] of Object.entries(s)) assert.equal(x[k], q, `${tur}: ${k}`)
     }

@@ -11,7 +11,7 @@ import { rangTugmasi } from './vidjet-sozla.js'
 import { VARIANTLAR } from './vidjetlar/variantlar.js'
 import { VIDJETLAR } from './vidjetlar/royxat.js'
 
-const OLCHAM = { kichik: t('Kichik'), orta: t('O‘rta'), katta: t('Katta') }
+const OLCHAM = { mini: t('Mini'), kichik: t('Kichik'), orta: t('O‘rta'), katta: t('Katta') }
 export const GALEREYALAR = { tokcha: t('Tokcha'), sahna: t('Sahna'), devor: t('Devor'), yon: t('Yon panel') }
 let uslub = Object.hasOwn(GALEREYALAR, globalThis.localStorage?.getItem('yv-galereya') ?? '') ? localStorage.getItem('yv-galereya') : 'tokcha'
 export const galereyaUslubi = () => uslub

@@ -1,0 +1,36 @@
+.pochta-karta{position:absolute;inset:var(--q);display:flex;flex-direction:column;border:calc(10px - var(--q)) solid transparent;border-radius:calc(var(--r) - var(--q));background:var(--v-ichki) border-box;box-shadow:inset 0 0 0 1px var(--v-chiziq);overflow:hidden;user-select:none;line-height:1.2;text-align:left}
+.pochta-hisoblar{--o:36px;flex:none;display:flex;gap:12px;padding:13px 14px 8px;overflow-x:auto;scrollbar-width:none}
+.pochta-hisob{position:relative;flex:none;width:var(--o);height:var(--o);border-radius:calc(var(--o)*.3);color:inherit;text-decoration:none}
+.pochta-plitka{display:grid;place-items:center;width:100%;height:100%;border-radius:inherit;background:linear-gradient(#fff,#EFEFF2);box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 3px 8px -3px rgba(0,0,0,.4);color:#161618;transition:transform 140ms cubic-bezier(.23,1,.32,1)}
+.pochta-hisob:active .pochta-plitka{transform:scale(.94)}
+.pochta-plitka img{width:58%;height:58%;object-fit:contain}.pochta-plitka b{font-size:calc(var(--o)*.44);font-weight:700}
+.pochta-son{position:absolute;right:-7px;top:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--v-aksent);color:var(--v-teskari-ink);font-size:11.5px;font-weight:800;line-height:19px;text-align:center}
+.pochta-harf{position:absolute;left:-5px;bottom:-5px;min-width:16px;height:16px;border-radius:99px;background:var(--v-tugma-teskari);color:var(--v-teskari-ink);font-size:10px;font-weight:800;line-height:16px;text-align:center}
+.pochta-qosh{flex:none;display:grid;place-items:center;width:var(--o);height:var(--o);padding:0;border:0;border-radius:calc(var(--o)*.3);background:var(--v-chiziq);color:var(--v-muted);cursor:pointer;transition:opacity 160ms ease-out}
+.pochta-qosh svg{width:18px;height:18px}
+@media(hover:hover) and (pointer:fine){.pochta-qosh{opacity:0}.vidjet-qobiq:is(:hover,:focus-visible,:has(:focus-visible)) .pochta-qosh{opacity:1}}
+.pochta-xatlar{flex:1;min-height:0;margin:0;padding:0 6px 6px;list-style:none;overflow:hidden}
+.pochta-xat{display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding:4px 8px;border-radius:11px;color:inherit;text-decoration:none}
+.pochta-xat:hover{background:var(--v-chiziq)}
+.pochta-xat>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pochta-xat b{font-size:13px;font-weight:700}.pochta-xat time{font-size:11.5px;font-weight:500;line-height:16px;color:var(--v-muted)}.pochta-xat span{grid-column:1/3;font-size:12px;color:var(--v-soft)}
+.pochta-holat{margin:auto 0;padding:0 16px 10px;font-size:13px;font-weight:500;line-height:1.35;color:var(--v-muted)}
+.pochta-ruxsat{align-self:flex-start;margin:auto 14px;height:32px;padding:0 14px;border:0;border-radius:99px;background:var(--v-chiziq);color:var(--v-ink);font:600 12.5px/1 "DM Sans",sans-serif;cursor:pointer}
+.pochta-bosh{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 12px;border:0;border-radius:inherit;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}
+.pochta-bosh svg{width:32px;height:32px;margin-bottom:4px;fill:none;stroke:var(--v-aksent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pochta-bosh b{font-size:14.5px;font-weight:700}.pochta-bosh span{font-size:12px;color:var(--v-muted)}
+/* Katta: xatlar oralig‘i kengroq */
+.pochta-karta[data-olcham=katta] .pochta-hisoblar{--o:42px;padding:18px 18px 12px}
+.pochta-karta[data-olcham=katta] .pochta-xatlar{padding:0 10px 8px}.pochta-karta[data-olcham=katta] .pochta-xat{padding:7px 8px}.pochta-karta[data-olcham=katta] .pochta-holat{padding:0 18px 40px}
+/* Kichik: faqat ikonkalar; soniga qarab kattaligi o‘zgaradi */
+.pochta-karta[data-olcham=kichik] .pochta-hisoblar{flex:1;flex-wrap:wrap;align-content:center;justify-content:center;padding:0;overflow:visible}
+.pochta-karta[data-olcham=kichik][data-soni="1"] .pochta-hisoblar{--o:72px}.pochta-karta[data-olcham=kichik][data-soni="1"] .pochta-son{right:-10px;top:-9px;min-width:28px;height:28px;font-size:16px;line-height:28px}
+.pochta-karta[data-olcham=kichik][data-soni="4"] .pochta-hisoblar{--o:46px;gap:14px;padding:0 12px}
+.pochta-karta[data-olcham=kichik][data-soni="9"] .pochta-hisoblar{--o:30px;gap:12px;padding:0 10px}
+/* Mini: bitta hisob, bitta ikonka. Foni olib tashlansa ikonkaning o‘zi qoladi. */
+.vidjet-qobiq[data-olcham=mini] .vidjet-ichi,.pochta-karta[data-olcham=mini]{overflow:visible}
+.pochta-karta[data-olcham=mini] .pochta-hisoblar{--o:32px;flex:1;min-height:0;align-items:center;justify-content:center;padding:0;overflow:visible}
+[data-s-fon=false] .pochta-karta[data-olcham=mini] .pochta-hisoblar{--o:52px}
+.pochta-karta[data-olcham=mini] .pochta-bosh svg{margin:0}
+.vidjet-qobiq[data-tur=pochta]:is([data-olcham=mini],[data-olcham=kichik])[data-s-fon=false]{background:none;box-shadow:none;backdrop-filter:none}
+.vidjet-qobiq[data-tur=pochta]:is([data-olcham=mini],[data-olcham=kichik])[data-s-fon=false] .pochta-karta:has(.pochta-hisob){background:none;box-shadow:none}

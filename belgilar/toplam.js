@@ -14,7 +14,7 @@ const TUS = {
   sozlash: [52, 0.155, 0.64], shahar: [222, 0.115, 0.6], nusxalash: [292], 'olib-tashlash': [25, 0.19, 0.585], bugun: [38, 0.165, 0.63], 'vidjet-qoshish': [150, 0.135, 0.6], tartib: [255], bekor: [275, 0.022, 0.55],
   ochish: [255], manzil: [195, 0.1, 0.6], tahrir: [52, 0.155, 0.64], gaplashish: [150, 0.135, 0.6], uxlatish: [280], uygotish: [64, 0.145, 0.645], yashirish: [275, 0.022, 0.55],
   chapga: [255], ongga: [255], guruh: [292],
-  musiqa: [350, 0.17, 0.6], 'ob-havo': [240, 0.13, 0.62], soat: [52, 0.155, 0.64], kalendar: [25, 0.19, 0.585], tezlik: [150, 0.135, 0.6], xarita: [175, 0.1, 0.6],
+  musiqa: [350, 0.17, 0.6], 'ob-havo': [240, 0.13, 0.62], soat: [52, 0.155, 0.64], kalendar: [25, 0.19, 0.585], tezlik: [150, 0.135, 0.6], xarita: [175, 0.1, 0.6], pochta: [255, 0.15, 0.6],
   vidjetlar: [255], yorug: [52, 0.155, 0.64], dock: [292], malumot: [150, 0.135, 0.6], klaviatura: [25, 0.19, 0.585], haqida: [275, 0.022, 0.55],
 }
 let joriy = Object.hasOwn(BELGILAR, globalThis.localStorage?.getItem('yv-belgi') ?? '') ? localStorage.getItem('yv-belgi') : 'sof'

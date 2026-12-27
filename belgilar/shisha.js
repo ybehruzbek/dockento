@@ -25,6 +25,7 @@ export const IKONKA = {
   'yashirish': Q(xira('<rect x="2.4" y="16.2" width="19.2" height="5.2" rx="2.6"/>') + '<path d="M4.2 14.6c-.2-1 .2-2.3.5-3.5V5.2c0-1.8 2-2.7 3.3-1.5l1.8 1.6c.7-.2 1.4-.3 2.2-.3s1.5.1 2.2.3L16 3.7c1.3-1.2 3.3-.3 3.3 1.5v5.9c.3 1.2.7 2.5.5 3.5ZM8.8 9.3c-.8 0-1.4.6-1.4 1.4v1.3a1.4 1.4 0 0 0 2.8 0v-1.3c0-.8-.6-1.4-1.4-1.4Zm6.4 0c-.8 0-1.4.6-1.4 1.4v1.3a1.4 1.4 0 0 0 2.8 0v-1.3c0-.8-.6-1.4-1.4-1.4Z"/>'),
   'yorug': Q('<circle cx="12" cy="12" r="5"/>') + xira(S('<path d="M12 3.2v.6M12 20.2v.6M3.2 12h.6M20.2 12h.6M5.8 5.8l.4.4M17.8 17.8l.4.4M5.8 18.2l.4-.4M17.8 6.2l.4-.4"/>')),
   'qorongi': Q(xira('<circle cx="12" cy="12" r="9"/>') + '<path d="M9.93 3.24A9 9 0 1 0 20.76 14.07 7.7 7.7 0 0 1 9.93 3.24Z"/>'),
+  'olcham-mini': Q(xira('<rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6"/>') + '<rect x="5" y="5" width="4.4" height="4.4" rx="1.7"/>'),
   'olcham-kichik': Q(xira('<rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6"/>') + '<rect x="5" y="5" width="7" height="7" rx="2.8"/>'),
   'olcham-orta': Q(xira('<rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6"/>') + '<rect x="5" y="5" width="14" height="7" rx="2.8"/>'),
   'olcham-katta': Q(xira('<rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6"/>') + '<rect x="5" y="5" width="14" height="14" rx="3.4"/>'),

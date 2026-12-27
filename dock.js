@@ -1,6 +1,7 @@
 import { harakatsiz, JONLI, qadam, siljit } from './harakat.js'
 import { menyuNuqtasi, menyuOch, menyuYop } from './menyu.js'
 import { maydon, oynaOch, xatoQatori } from './oynalar.js'
+import { saytBelgisi } from './sayt-belgisi.js'
 import { boshlangich, tayyorGuruhlar, yangilari, guruhSur, saytManzili, saytNomi, saytOchir, saytQoy, saytSur, saytTop, xost, yangiId, yaroqli } from './saytlar.js'
 import { CHEGARA } from './sozlama.js'
 import { t } from './til.js'
@@ -15,28 +16,6 @@ export const saytlarRoyxati = () => guruhlar.flatMap((g) => g.saytlar)
 
 const guruhTop = (id) => guruhlar.find((g) => g.id === id)
 
-function belgi(url, nom = saytNomi(url)) {
-  const harf = () => yarat('b', {}, [...nom][0].toUpperCase())
-  if (!kengaytma) return harf()
-  const m = new URL(kengaytma.runtime.getURL('/_favicon/'))
-  m.searchParams.set('pageUrl', url)
-  m.searchParams.set('size', '64')
-  const img = yarat('img', { src: m.href, alt: '', draggable: 'false' })
-  // Hali kirilmagan saytda Chrome bir xil kulrang globus beradi: o‘rniga nomining bosh harfi.
-  globusmi(m).then((ha) => { if (ha) img.replaceWith(harf()) })
-  return img
-}
-
-const rasmMatni = async (m) => { const r = await fetch(m); return new Uint8Array(await r.arrayBuffer()).join() }
-let globus = null
-async function globusmi(m) {
-  try {
-    const yoq = new URL(m)
-    yoq.searchParams.set('pageUrl', 'https://yoq.invalid/')
-    return (await rasmMatni(m)) === (await (globus ??= rasmMatni(yoq)))
-  } catch { return false }
-}
-
 /* ---------- Chizish ---------- */
 /** Element bir marta yaratiladi, keyin yangilanadi: siljish animatsiyasi va klaviatura fokusi shu bilan saqlanadi. */
 const mavjud = new Map()
@@ -47,7 +26,7 @@ function ilovaOl(s) {
     e = yarat('a', { class: 'ilova', 'data-id': s.id, draggable: 'false' }, yarat('span', { class: 'plitka' }), yarat('span', { class: 'yorliq', 'aria-hidden': 'true' }))
     mavjud.set(s.id, e)
   }
-  if (e.getAttribute('href') !== s.url || e.getAttribute('aria-label') !== s.nom) { e.href = s.url; e.firstElementChild.replaceChildren(belgi(s.url, s.nom || undefined)) }
+  if (e.getAttribute('href') !== s.url || e.getAttribute('aria-label') !== s.nom) { e.href = s.url; e.firstElementChild.replaceChildren(saytBelgisi(s.url, s.nom || undefined)) }
   e.setAttribute('aria-label', s.nom)
   e.lastElementChild.textContent = s.nom
   return e
@@ -356,7 +335,7 @@ async function saytOynasi(id, guruhId) {
   const takliflar = async () => {
     const bor = new Set(guruhlar.flatMap((g) => g.saytlar.map((x) => xost(x.url))))
     const kop = (await kengaytma.topSites.get()).filter((x) => /^https?:/.test(x.url) && !bor.has(xost(x.url))).slice(0, 6)
-    taklif.replaceChildren(...(kop.length ? [yarat('span', {}, t('Ko‘p kiradiganlaringiz'))] : []), ...kop.map((x) => yarat('button', { type: 'button', title: x.url, onclick: () => { manzil.value = x.url; nom.value = saytNomi(x.url); xato.textContent = '' } }, belgi(x.url), saytNomi(x.url))))
+    taklif.replaceChildren(...(kop.length ? [yarat('span', {}, t('Ko‘p kiradiganlaringiz'))] : []), ...kop.map((x) => yarat('button', { type: 'button', title: x.url, onclick: () => { manzil.value = x.url; nom.value = saytNomi(x.url); xato.textContent = '' } }, saytBelgisi(x.url), saytNomi(x.url))))
   }
   if (kengaytma.topSites) await takliflar()
   else taklif.append(yarat('button', { type: 'button', class: 'oddiy', onclick: async () => { if (await ruxsatOl('topSites')) await takliflar() } }, t('Ko‘p kiradiganlarni ko‘rsatish')))

@@ -9,6 +9,8 @@ export function ruxsatliNusxa(manba = resolve(import.meta.dirname, '..')) {
   const yol = join(papka, 'manifest.json'), m = JSON.parse(readFileSync(yol, 'utf8'))
   m.permissions.push(...m.optional_permissions)
   delete m.optional_permissions
+  m.host_permissions = m.optional_host_permissions
+  delete m.optional_host_permissions
   writeFileSync(yol, JSON.stringify(m))
   return papka
 }

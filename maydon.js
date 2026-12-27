@@ -1,17 +1,18 @@
 import { galereyaYasa } from './galereya.js'
 import { harakatsiz, JONLI, siljit } from './harakat.js'
-import { bogla, hajm, joylashtir, joyTarqat, joyTengla, qadamla, yaroqliVidjetlar } from './joylash.js'
+import { bogla, hajm, joylashtir, joyTarqat, joyTengla, miniMoslash, qadamla, yaroqliVidjetlar } from './joylash.js'
 import { buyruq, kuzat } from './manba.js'
 import { menyuNuqtasi, menyuOch, menyuYop } from './menyu.js'
 import { SOAT_KALITI, soatKorsat, soatniSigdir, soatOl, soatQoy } from './soat.js'
 import { KATTA_SOAT, qismQoy, soatTozala } from './soat-sozlama.js'
-import { CHEGARA, MATERIALLAR, RANGLAR, TARIF, toliq, umumiyKalit } from './sozlama.js'
+import { aslSozlama, CHEGARA, MATERIALLAR, RANGLAR, TARIF, toliq, umumiyKalit } from './sozlama.js'
 import { t } from './til.js'
 import { $, oqi, saqla, xabarBer, xabarYop, yarat } from './umumiy.js'
 import { sozlagichYasa } from './vidjet-sozla.js'
+import { hisoblarOl, hisoblarOzgarsa } from './vidjetlar/pochta-manba.js'
 import { VIDJETLAR } from './vidjetlar/royxat.js'
 
-const KALIT = 'yv-vidjetlar', NOMI = { kichik: t('Kichik'), orta: t('O‘rta'), katta: t('Katta') }
+const KALIT = 'yv-vidjetlar', NOMI = { mini: t('Mini'), kichik: t('Kichik'), orta: t('O‘rta'), katta: t('Katta') }
 export const TURLAR = Object.fromEntries(Object.values(VIDJETLAR).map((v) => [v.id, v.olchamlar]))
 const maydon = $('#maydon'), soat = $('main'), soya = yarat('div', { class: 'joy-soyasi', hidden: true }), parda = yarat('div', { id: 'parda' })
 const ishlayotgan = new Map() // id → { el, toxtat, kalit }
@@ -44,7 +45,7 @@ function qobiqla(el, v) {
   el.dataset.olcham = v.olcham
   el.dataset.material = s.material
   RANGLAR[s.rang].r.forEach((c, i) => el.style.setProperty(['--r-tun', '--r-kun', '--r-ust', '--r-past'][i], c))
-  for (const x of [...CHEGARA, ...TARIF[v.tur]]) if (x.tur !== 'shahar') el.setAttribute(`data-s-${x.kalit}`, s[x.kalit])
+  for (const x of [...CHEGARA, ...TARIF[v.tur]]) if (!['shahar', 'pochta', 'hisob'].includes(x.tur)) el.setAttribute(`data-s-${x.kalit}`, s[x.kalit])
 }
 
 function vidjetOl(v) {
@@ -121,7 +122,9 @@ const eslab = (holat = royxat) => { tarix.push({ royxat: structuredClone(holat),
 
 function yoz(x, eslansin = true) {
   if (eslansin) eslab()
-  royxat = joyTengla(x)
+  const hisoblar = hisoblarOl().map((h) => h.id)
+  // Hisobi tanlanmagan mini — endi qo‘shilgan yoki kichraytirilgan: har hisob o‘z ikonkasini oladi.
+  royxat = miniMoslash(joyTengla(x), hisoblar, x.some((v) => v.tur === 'pochta' && v.olcham === 'mini' && !v.sozlama.hisob) ? hisoblar : [])
   saqla(KALIT, royxat)
   xabarYop()
   chiz()
@@ -178,7 +181,7 @@ const BOSILADIGAN = 'button,a,input,textarea,[role=slider],[role=listbox],[data-
 
 maydon.addEventListener('pointerdown', (e) => {
   const el = e.target.closest('.vidjet-qobiq')
-  if (!el || e.button || sudrash || e.target.closest(BOSILADIGAN)) return
+  if (!el || e.button || sudrash || (e.target.closest(BOSILADIGAN) && !e.target.closest('[data-sudraladi]'))) return
   const r = el.getBoundingClientRect()
   sudrash = { el, id: el.dataset.id, p: e.pointerId, x0: e.clientX, y0: e.clientY, dx: e.clientX - r.x, dy: e.clientY - r.y }
 })
@@ -229,7 +232,16 @@ function tugat(bekor) {
   const r = s.el.getBoundingClientRect()
   s.el.animate([{ transform: `translate(${eski.x + eski.width / 2 - r.x - r.width / 2}px,${eski.y + eski.height / 2 - r.y - r.height / 2}px) scale(1.035)` }, { transform: 'none' }], { ...JONLI, id: 'siljish' })
 }
-addEventListener('pointerup', (e) => { if (e.pointerId === sudrash?.p) tugat(false) })
+addEventListener('pointerup', (e) => {
+  if (e.pointerId !== sudrash?.p) return
+  if (sudrash.oldingi) {
+    // Mini ikonkaning o‘zi havola: surib qo‘yib yuborish uni ochib yubormasin.
+    const toxta = (x) => { x.preventDefault(); x.stopPropagation() }
+    addEventListener('click', toxta, { capture: true, once: true })
+    setTimeout(() => removeEventListener('click', toxta, true))
+  }
+  tugat(false)
+})
 addEventListener('pointercancel', (e) => { if (e.pointerId === sudrash?.p) tugat(true) })
 addEventListener('blur', () => { if (sudrash) tugat(true) })
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && sudrash?.oldingi) { e.preventDefault(); tugat(true) } })
@@ -270,7 +282,7 @@ function nusxala(id) {
 /** Keng vidjetlar chapga, kichiklari o‘ngga, yuqoridan pastga. */
 function tartibla() {
   const yuza = (v) => { const [w, h] = hajm(v.olcham); return w * h }
-  const x = [...royxat].sort((a, b) => yuza(b) - yuza(a)).map((v) => ({ ...v, chet: v.olcham === 'kichik' ? 'ong' : 'chap', u: 0, q: 0 })), j = joylashtir(x, chegara())
+  const x = [...royxat].sort((a, b) => yuza(b) - yuza(a)).map((v) => ({ ...v, chet: ['mini', 'kichik'].includes(v.olcham) ? 'ong' : 'chap', u: 0, q: 0 })), j = joylashtir(x, chegara())
   yoz(x.map((v) => { const n = j.get(v.id); return n ? { ...v, ...bogla(n[0], n[1], hajm(v.olcham)[0], innerWidth) } : v }))
 }
 
@@ -308,7 +320,7 @@ function soatMenyusi(x, y) {
   sozlagich.yop()
   soat.dataset.menyuli = ''
   menyuOch([
-    { yorliq: t('O‘lchami'), sinf: 'mn-olcham', joriy: Object.keys(OLCHAMI).find((o) => OLCHAMI[o] === asl.olcham), kechikish: 130, korsat: (o) => kor(o && { olcham: OLCHAMI[o] }), tanla: (o) => tanla({ olcham: OLCHAMI[o] }), variantlar: Object.keys(NOMI).map((o) => ({ k: o, nom: NOMI[o], ik: `olcham-${o}` })) },
+    { yorliq: t('O‘lchami'), sinf: 'mn-olcham', joriy: Object.keys(OLCHAMI).find((o) => OLCHAMI[o] === asl.olcham), kechikish: 130, korsat: (o) => kor(o && { olcham: OLCHAMI[o] }), tanla: (o) => tanla({ olcham: OLCHAMI[o] }), variantlar: Object.keys(OLCHAMI).map((o) => ({ k: o, nom: NOMI[o], ik: `olcham-${o}` })) },
     { yorliq: t('Rangi'), sinf: 'mn-rang', joriy: joriyRang, korsat: (r) => kor(r && rangli(r)), tanla: (r) => tanla(rangli(r)), variantlar: Object.entries({ oddiy: t('Oddiy'), shisha: t('Shisha'), ...Object.fromEntries(Object.entries(RANGLAR).map(([k, r]) => [k, r.nom])) }).map(([k, nom]) => ({ k, nom, rang: RANGLAR[k]?.r[0] ?? (k === 'shisha' ? 'rgba(170,185,220,.45)' : 'var(--ink)') })) },
     { ik: 'sozlash', nom: t('Soatni sozlash…'), tugma: 'Enter', fokussiz: true, ish: soatSozla },
     '-',
@@ -359,7 +371,7 @@ function joyKorsat(olcham, nuqta) {
   const [w, h] = nuqta ? hajm(olcham) : [0, 0], b = nuqta && bogla(...nuqta, w, innerWidth)
   const j = b && joylashtir([...royxat, { id: '', olcham, ...b }], chegara()).get('')
   soya.hidden = !j
-  if (j) soya.style.cssText = `border-radius:34px;width:${w}px;height:${h}px;transform:translate(${j[0]}px,${j[1]}px)`
+  if (j) soya.style.cssText = `border-radius:${olcham === 'mini' ? 17 : 34}px;width:${w}px;height:${h}px;transform:translate(${j[0]}px,${j[1]}px)`
   return Boolean(j)
 }
 
@@ -388,13 +400,19 @@ export function maydonniBoshla(amallar) {
     soat: { ol: soatOl, jonli: soatJonli, yoz: soatYoz }, ol: topilsin, el: (id) => (id === KATTA_SOAT ? soat : ishlayotgan.get(id)?.el), hammasiga,
     ozgartir: (id, k, x) => yoz(k === 'shahar' ? joyTarqat(royxat, id, x) : almashtir(id, { ...topilsin(id).sozlama, [k]: x })),
     olcham: (id, o) => yoz(oldinga(id, { olcham: o })),
-    // Shahar tanlovi qoladi: “asliga” ko‘rinishga tegishli, odamning shahriga emas.
-    asl: (id) => { const { shahar } = topilsin(id).sozlama; yoz(almashtir(id, shahar ? { shahar } : {})) },
+    asl: (id) => yoz(almashtir(id, aslSozlama(topilsin(id)))),
   })
   const saqlangan = yaroqliVidjetlar(oqi(KALIT, null), TURLAR) ?? boshlangichlar()
   royxat = joyTengla(saqlangan)
   if (royxat !== saqlangan) saqla(KALIT, royxat)
   chiz(false)
+  hisoblarOzgarsa((eski) => {
+    const hisoblar = hisoblarOl().map((h) => h.id), y = miniMoslash(royxat, hisoblar, hisoblar.filter((h) => !eski.includes(h)))
+    if (y === royxat) return
+    royxat = y
+    saqla(KALIT, royxat)
+    chiz()
+  })
   // Dock balandligi va soat o‘lchami oyna bilan birga o‘zgaradi.
   new ResizeObserver(() => { if (!sudrash) qoy() }).observe($('#dock'))
   addEventListener('resize', () => { if (!sudrash) qoy() })

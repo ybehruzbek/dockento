@@ -39,7 +39,7 @@ Material va rang hammada bor (`asos.css`): rang faqat `--v-*` o‘zgaruvchilarid
 
 ## O‘lcham
 
-Katak 76px, oraliq 12px. `kichik` 164×164, `orta` 340×164, `katta` 340×340. Vidjet shu qutini to‘ldiradi, o‘zi kattalashmaydi.
+Katak 76px, oraliq 12px. `kichik` 164×164, `orta` 340×164, `katta` 340×340. `mini` 52×52 (faqat pochta): o‘z qadamida, oralig‘i ham 12px. Vidjet shu qutini to‘ldiradi, o‘zi kattalashmaydi.
 Burchak: tashqi `--r` (standart 34px), qobiq `--q` (10px), ichki karta `calc(var(--r) - var(--q))`. Ikkalasini foydalanuvchi o‘zgartiradi:
 karta `inset:var(--q)` va `border:calc(10px - var(--q)) solid transparent` bilan yoziladi, shunda ichidagi yozuv joyidan qimirlamaydi.
 

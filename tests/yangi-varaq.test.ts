@@ -171,6 +171,7 @@ test('do‘kon: o‘rnatishda faqat belgi ruxsati, qolgani so‘raladi', () => {
   assert.deepEqual(m.permissions, ['favicon', 'nativeMessaging'])
   assert.deepEqual(m.optional_permissions, ['bookmarks', 'topSites'])
   assert.equal(m.host_permissions, undefined)
+  assert.deepEqual(m.optional_host_permissions, ['https://*/*', 'http://*/*'], 'pochta saytlari: faqat qo‘shilgani so‘raladi')
   for (const til of ['en', 'uz']) assert.ok(JSON.parse(readFileSync(new URL(`_locales/${til}/messages.json`, ILDIZ), 'utf8')).tavsif.message.length <= 132)
 })
 
@@ -192,4 +193,14 @@ test('ob-havo va xarita joyi bitta: biri o‘zgarsa jufti ergashadi, ataylab bos
   assert.equal(joyTengla(ikki), ikki)
   assert.deepEqual(nomlar(joyTarqat(ikki, 'x', K)), [K.nom, 'London', K.nom])
   assert.deepEqual(nomlar(joyTarqat(ikki, 'o2', K)), ['Toshkent', K.nom, 'Toshkent'])
+})
+
+test('mini vidjetlar zich turadi, katta vidjetga tegmaydi, sudralgan joyida qoladi', () => {
+  const v = (id: string, olcham: string, u: number, q = 0) => ({ id, olcham, chet: 'ong', u, q }), ekran = { eni: 1536, boyi: 680 }
+  const j = joylashtir([v('a', 'mini', 0), v('b', 'mini', 1), v('c', 'mini', 2)], ekran)
+  assert.deepEqual(['a', 'b', 'c'].map((id) => j.get(id)), [[1464, 20], [1400, 20], [1336, 20]])
+  const k = joylashtir([v('k', 'kichik', 0), v('a', 'mini', 0)], ekran), [x, y] = k.get('a')!, [kx, ky] = k.get('k')!
+  assert.ok(x + 52 + 11 <= kx || y >= ky + 164 + 11, 'kattasi bilan orasi ochiq')
+  assert.deepEqual(bogla(1400, 212, 52, 1536), { chet: 'ong', u: 1, q: 3 })
+  assert.deepEqual(qadamla('a', [-1, 0], [v('a', 'mini', 0)], ekran), { chet: 'ong', u: 1, q: 0 })
 })

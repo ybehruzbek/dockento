@@ -1,18 +1,21 @@
 // Vidjetni sozlash oynachasi. Qatorlari sozlama.js dagi ta’riflardan chiziladi, o‘zgarish vidjetning o‘zida darhol ko‘rinadi.
 import { harakatsiz } from './harakat.js'
+import { saytBelgisi } from './sayt-belgisi.js'
 import { farqMatni, shaharQidir, zonaFarqi } from './shaharlar.js'
 import { soatPanelYasa } from './soat-panel.js'
 import { KATTA_SOAT } from './soat-sozlama.js'
-import { CHEGARA, MATERIALLAR, RANGLAR, TARIF, toliq } from './sozlama.js'
+import { aslSozlama, CHEGARA, MATERIALLAR, RANGLAR, TARIF, toliq } from './sozlama.js'
 import { t } from './til.js'
 import { $, chizgi, radio, xabarBer, yarat } from './umumiy.js'
 import { mahalliyShahar } from './vidjetlar/ob-havo-manba.js'
 import { shaharIzla } from './vidjetlar/ob-havo.js'
 import { VIDJETLAR } from './vidjetlar/royxat.js'
 import { aniqlikMatni, hozirgiJoy, NISHON, nuqtaJoyi } from './vidjetlar/xarita.js'
+import { pochtaOchir, pochtaOynasi } from './vidjetlar/pochta.js'
+import { hisoblarOl } from './vidjetlar/pochta-manba.js'
 import { koordinata, nuqtaOqi } from './vidjetlar/xarita-manba.js'
 
-const OLCHAM_NOMI = { kichik: t('Kichik'), orta: t('O‘rta'), katta: t('Katta') }
+const OLCHAM_NOMI = { mini: t('Mini'), kichik: t('Kichik'), orta: t('O‘rta'), katta: t('Katta') }
 
 export const rangTugmasi = (b, r) => { b.style.background = `linear-gradient(145deg,${r.r[0]},${r.r[2]})`; b.title = r.nom }
 export const materialNamunasi = (rang) => (nom, k) => [yarat('i', { 'data-m': k, style: `--r-ust:${RANGLAR[rang].r[2]};--r-past:${RANGLAR[rang].r[3]}` }), yarat('span', {}, nom)]
@@ -95,6 +98,15 @@ export function sozlagichYasa(api) {
     return tur === 'xarita' ? yarat('div', {}, maydon, joyTugmasi()) : maydon
   }
 
+  /** Pochta hisoblari: hamma pochta vidjetida bitta ro‘yxat. */
+  function pochtalar() {
+    const qayta = () => { if (id && api.ol(id)?.tur === 'pochta') { chiz(); joyla() } }
+    return yarat('div', { class: 'sz-pochtalar' }, ...hisoblarOl().map((h) => yarat('div', {},
+      yarat('button', { type: 'button', 'data-k': h.id, title: h.nom, 'aria-label': t('{0}: tahrirlash', h.nom), onclick: () => pochtaOynasi(h.id, qayta) }, saytBelgisi(h.url, h.nom), yarat('span', {}, h.nom)),
+      yarat('button', { type: 'button', class: 'sz-yop', 'aria-label': t('{0}: olib tashlash', h.nom), onclick: () => pochtaOchir(h.id, qayta) }, chizgi('M7 7l10 10M17 7L7 17')))),
+    yarat('button', { type: 'button', class: 'sz-joy', 'data-k': 'qosh', onclick: () => pochtaOynasi(null, qayta) }, chizgi('M12 6v12M6 12h12'), t('Pochta qo‘shish')))
+  }
+
   function chiz() {
     if (id === KATTA_SOAT) { soatPaneli.chiz(); return }
     const v = api.ol(id)
@@ -114,12 +126,13 @@ export function sozlagichYasa(api) {
     const hammaga = { korinish: { material: s.material, rang: s.rang }, chegara: Object.fromEntries(CHEGARA.map((x) => [x.kalit, s[x.kalit]])) }[bolim]
     const mazmun = () => TARIF[v.tur].filter((x) => !x.shart || x.shart(s, v.olcham)).map((x) => (
       x.tur === 'ochirgich' ? yarat('button', { class: 'ochirgich', type: 'button', role: 'switch', 'data-k': x.kalit, 'aria-checked': String(s[x.kalit]), onclick: () => api.ozgartir(id, x.kalit, !s[x.kalit]) }, x.nom, yarat('i'))
+        : x.tur === 'pochta' ? guruh(x.nom, pochtalar())
         : guruh(x.nom, x.tur === 'shahar' ? shaharMaydoni(x, s, v.tur) : tanlov(x.nom, x.v, s[x.kalit], (k) => api.ozgartir(id, x.kalit, k)))))
     oynacha.replaceChildren(
       bosh(turi.nom),
       tanlov(t('Bo‘lim'), { korinish: t('Ko‘rinishi'), chegara: t('Chegara'), mazmun: t('Mazmuni') }, bolim, (k) => { bolim = k; chiz(); joyla(); $('.sz-ichi', oynacha).scrollTop = 0 }, 'tanlov sz-bolim'),
       yarat('div', { class: 'sz-ichi' }, ...{ korinish, chegara, mazmun }[bolim]().filter(Boolean)),
-      yarat('footer', {}, yarat('button', { type: 'button', disabled: !Object.keys(v.sozlama).some((k) => k !== 'shahar'), onclick: () => api.asl(id) }, t('Asliga qaytarish')),
+      yarat('footer', {}, yarat('button', { type: 'button', disabled: Object.entries(v.sozlama).every(([k, x]) => aslSozlama(v)[k] === x), onclick: () => api.asl(id) }, t('Asliga qaytarish')),
         hammaga ? yarat('button', { type: 'button', onclick: () => api.hammasiga(hammaga) }, t('Hammasiga qo‘llash')) : null))
     $('.sz-ichi', oynacha).scrollTop = scroll
     if (iz) {
@@ -164,8 +177,8 @@ export function sozlagichYasa(api) {
     if (almashdi && !harakatsiz()) oynacha.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 170, easing: 'cubic-bezier(.22,1,.36,1)' })
     $(maydon === 'shahar' ? '.sz-shahar input' : '.sz-bolim button[tabindex="0"]', oynacha).focus({ preventScroll: true })
   }
-  addEventListener('pointerdown', (e) => { if (id && !oynacha.contains(e.target) && !e.target.closest('#menyu,#xabar') && !api.el(id)?.contains(e.target)) yop() })
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && id && !e.defaultPrevented) yop(true) })
+  addEventListener('pointerdown', (e) => { if (id && !oynacha.contains(e.target) && !e.target.closest('#menyu,#xabar,#oyna') && !api.el(id)?.contains(e.target)) yop() })
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && id && !e.defaultPrevented && !$('#oyna').open) yop(true) })
   addEventListener('resize', joyla)
   return { och, yop, yangila: () => { if (id) { chiz(); joyla() } }, idsi: () => id }
 }

@@ -4,6 +4,7 @@ import { yaroqliVidjetlar } from './joylash.js'
 import { yaroqli } from './saytlar.js'
 import { soatTozala } from './soat-sozlama.js'
 import { CHEGARA } from './sozlama.js'
+import { hisoblarTozala } from './vidjetlar/pochta-manba.js'
 
 const TANLOV = {
   'yv-fon': ['shafaq', 'okean', 'qum'], 'yv-mavzu': ['auto', 'light', 'dark'], 'yv-katta-soat': ['0', '1'],
@@ -17,7 +18,7 @@ const TANLOV = {
 
 /** @param {(kalit: string) => string | null} ol */
 export function zaxiraYasa(ol, sana) {
-  const malumot = Object.fromEntries(['yv-guruhlar', 'yv-vidjetlar', 'yv-soat', ...Object.keys(TANLOV)].map((k) => [k, ol(k)]).filter(([, q]) => q !== null))
+  const malumot = Object.fromEntries(['yv-guruhlar', 'yv-vidjetlar', 'yv-soat', 'yv-pochta', ...Object.keys(TANLOV)].map((k) => [k, ol(k)]).filter(([, q]) => q !== null))
   return JSON.stringify({ dastur: 'dockento', versiya: 1, sana: sana.toISOString(), malumot }, null, 2)
 }
 
@@ -38,6 +39,7 @@ export function zaxiraOqi(matn, turlar) {
       if (v) yozuvlar['yv-vidjetlar'] = JSON.stringify(v)
     }
     if (typeof m['yv-soat'] === 'string') yozuvlar['yv-soat'] = JSON.stringify(soatTozala(JSON.parse(m['yv-soat'])))
+    if (typeof m['yv-pochta'] === 'string') yozuvlar['yv-pochta'] = JSON.stringify(hisoblarTozala(JSON.parse(m['yv-pochta'])))
     for (const [k, mumkin] of Object.entries(TANLOV)) if (mumkin.includes(m[k])) yozuvlar[k] = m[k]
     return { yozuvlar, guruhSoni: guruhlar.length, saytSoni: guruhlar.reduce((n, g) => n + g.saytlar.length, 0) }
   } catch {

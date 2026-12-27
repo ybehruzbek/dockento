@@ -60,6 +60,13 @@ export const TARIF = {
     { kalit: 'nomlar', nom: t('Joy nomlari'), tur: 'ochirgich', asl: true },
     { kalit: 'koordinata', nom: t('Koordinatasi'), tur: 'ochirgich', asl: true, shart: (s, o) => o !== 'kichik' },
   ],
+  pochta: [
+    { kalit: 'hisob', nom: '', tur: 'hisob', shart: () => false }, // mini: qaysi hisob; maydon.js o‘zi tanlaydi
+    { kalit: 'sanash', nom: t('Ikonkadagi son'), tur: 'tanlov', v: { yangi: t('Yangi kelgani'), hamma: t('Hamma o‘qilmagan') } },
+    { kalit: 'fon', nom: t('Orqa fon'), tur: 'ochirgich', asl: true, shart: (s, o) => o === 'mini' || o === 'kichik' },
+    { kalit: 'hisoblar', nom: t('Pochtalar'), tur: 'pochta' },
+    { kalit: 'xatlar', nom: t('Kimdan va mavzusi ko‘rinsin'), tur: 'ochirgich', asl: true, shart: (s, o) => o === 'orta' || o === 'katta' },
+  ],
   tezlik: [
     { kalit: 'birlik', nom: t('O‘lchov'), tur: 'tanlov', v: { bayt: 'MB/s', bit: 'Mbit/s' } },
     { kalit: 'yuborish', nom: t('Yuborish tezligi'), tur: 'ochirgich', asl: true },
@@ -76,12 +83,19 @@ export function umumiyQiymat(kalit, ol = (k) => globalThis.localStorage?.getItem
 export const umumiyKalit = (kalit) => UMUMIY[kalit][0]
 
 /** Vidjetning asl rangi: tezlik avvaldan yashil, xaritadagi joy belgisi ko‘k. */
-const ASL_RANG = { tezlik: 'yashil', xarita: 'kok' }
+const ASL_RANG = { tezlik: 'yashil', xarita: 'kok', pochta: 'qizil' }
+/** “Asliga qaytarish” nimani qoldiradi: shahar va pochta hisobi ko‘rinish emas. Mini ikonkaning asli fonsiz.
+ * @param {{ olcham: string, sozlama: Record<string, any> }} v */
+export function aslSozlama({ olcham, sozlama: { shahar, hisob } }) {
+  return { ...(shahar && { shahar }), ...(hisob && { hisob }), ...(olcham === 'mini' && { fon: false }) }
+}
 /** Saqlangan sozlama va yetishmaganlariga asl qiymat; yaroqsiz qiymat ham asliga tushadi (zaxira fayli begona bo‘lishi mumkin). */
 export function toliq(tur, s = {}, umumiy = umumiyQiymat) {
   const r = { material: Object.hasOwn(MATERIALLAR, s.material) ? s.material : 'avto', rang: Object.hasOwn(RANGLAR, s.rang) ? s.rang : (ASL_RANG[tur] ?? 'sariq') }
   for (const x of [...CHEGARA, ...(TARIF[tur] ?? [])]) {
+    if (x.tur === 'pochta') continue // hisoblar vidjetda emas, `yv-pochta` da: vidjet olib tashlansa ham qoladi
     const q = s[x.kalit]
+    if (x.tur === 'hisob') { r[x.kalit] = typeof q === 'string' ? q : null; continue }
     if (x.tur === 'tanlov') r[x.kalit] = typeof q === 'string' && Object.hasOwn(x.v, q) ? q : tur !== 'tezlik' && x.kalit in UMUMIY ? umumiy(x.kalit) : Object.keys(x.v)[0]
     else if (x.tur === 'ochirgich') r[x.kalit] = typeof q === 'boolean' ? q : x.asl
     else r[x.kalit] = q && typeof q.nom === 'string' && (tur !== 'soat' || zonaYaroqli(q.zona)) ? q : null

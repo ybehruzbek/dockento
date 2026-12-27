@@ -25,6 +25,7 @@
 .vidjet-qobiq{position:absolute;border-radius:var(--r);background:var(--v-tashqi);color:var(--v-ink);
 box-shadow:var(--hosh),0 26px 54px -24px rgba(0,0,0,.55);
 font:14px/1.35 "DM Sans",system-ui,sans-serif}
+.vidjet-qobiq[data-olcham=mini]{width:52px;height:52px;--r:17px;--q:4px}
 .vidjet-qobiq[data-olcham=kichik]{width:164px;height:164px}
 .vidjet-qobiq[data-olcham=orta]{width:340px;height:164px}
 .vidjet-qobiq[data-olcham=katta]{width:340px;height:340px}
