@@ -1,0 +1,139 @@
+/* Musiqa vidjeti. Qoida: QOIDA.md */
+.musiqa{position:absolute;inset:0;color:var(--v-ink);user-select:none;-webkit-user-select:none}
+.musiqa *{box-sizing:border-box;min-width:0}
+.musiqa [hidden]{display:none}
+.musiqa p{margin:0}
+/* Varaqning umumiy svg qoidasi chiziqli belgilar uchun; pleyer belgilari to‘ldirilgan bo‘ladi. */
+.musiqa-belgi{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+
+/* ---------- Tugmalar ---------- */
+.musiqa-tugmalar{position:absolute;display:flex;gap:5px}
+.musiqa-tugma{position:relative;display:grid;place-items:center;margin:0;padding:0;border:0;cursor:pointer;color:var(--v-ink);
+background:var(--v-ichki);font:inherit;-webkit-tap-highlight-color:transparent;
+box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.05)),inset 0 -1px 2px light-dark(rgba(0,0,0,.05),rgba(0,0,0,.25));
+transition:transform 140ms cubic-bezier(.23,1,.32,1)}
+/* Botish soyasi alohida qatlam: faqat opacity o‘zgaradi. */
+.musiqa-tugma::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+box-shadow:inset 0 3px 9px light-dark(rgba(0,0,0,.24),rgba(0,0,0,.7));transition:opacity 140ms ease-out}
+.musiqa-tugma:not(:disabled):active{transform:scale(.94);transition-duration:60ms}
+.musiqa-tugma:not(:disabled):active::after{opacity:1;transition-duration:0ms}
+.musiqa-tugma:disabled{cursor:default}
+.musiqa-tugma:disabled .musiqa-belgi{color:var(--v-muted);fill:currentColor}
+.musiqa-tugma:disabled .musiqa-doira{box-shadow:0 1px 3px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.2))}
+.musiqa-tugma:focus-visible,.musiqa-slayder:focus-visible{outline:2px solid var(--v-aksent);outline-offset:1px}
+.musiqa-doira{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--v-tugma);
+box-shadow:0 3px 8px light-dark(rgba(0,0,0,.11),rgba(0,0,0,.38)),0 0 0 .5px light-dark(rgba(0,0,0,.03),rgba(255,255,255,.04))}
+.musiqa-doira>*{grid-area:1/1}
+
+.musiqa-ijro{background:var(--v-tugma-teskari);color:var(--v-teskari-ink);
+box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.14),rgba(255,255,255,.9)),inset 0 -2px 5px light-dark(rgba(0,0,0,.25),rgba(0,0,0,.08))}
+.musiqa-ijro .musiqa-doira{width:40px;height:40px;background:var(--v-tugma-teskari);
+box-shadow:0 4px 11px light-dark(rgba(0,0,0,.45),rgba(0,0,0,.17)),0 -1px 3px light-dark(rgba(255,255,255,.07),rgba(255,255,255,.8))}
+.musiqa-ijro .musiqa-belgi{width:24px;height:24px;transition:transform var(--musiqa-muddat) var(--musiqa-prujina),opacity 140ms ease-out,filter 140ms ease-out}
+.musiqa-ijro:disabled{background:var(--v-ichki);color:var(--v-muted);
+box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.05)),inset 0 -1px 2px light-dark(rgba(0,0,0,.05),rgba(0,0,0,.25))}
+.musiqa-ijro:disabled .musiqa-doira{background:var(--v-tugma);box-shadow:0 1px 3px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.2))}
+.musiqa-ijro .musiqa-belgi-pauza,.musiqa-ijro[data-ijroda] .musiqa-belgi-ijro{opacity:0;transform:scale(.5) rotate(-35deg);filter:blur(3px)}
+.musiqa-ijro[data-ijroda] .musiqa-belgi-pauza{opacity:1;transform:none;filter:none}
+.musiqa-ijro[data-birdan] .musiqa-belgi{transition:none}
+
+/* ---------- Karta va matn ---------- */
+.musiqa-karta{position:absolute;overflow:hidden;border-radius:24px;background:var(--v-ichki)}
+.musiqa-rasm{position:absolute;overflow:hidden;isolation:isolate}
+.musiqa-muqova{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.musiqa-harf{display:grid;place-items:center;color:#fff;font-size:34px;font-weight:700;letter-spacing:-.02em;text-shadow:0 1px 8px rgba(0,0,0,.2)}
+.musiqa[data-holat=bosh] .musiqa-harf,.musiqa[data-holat=ulanmagan] .musiqa-harf{color:var(--v-muted);background:var(--v-tugma);text-shadow:none}
+.musiqa-harf .musiqa-belgi{width:34%;height:34%;min-width:22px}
+.musiqa-matn-joy{position:absolute}
+.musiqa-matn{position:absolute;left:0;right:0;top:0}
+.musiqa-nom{font-size:15px;font-weight:700;line-height:20px;letter-spacing:-.012em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.musiqa-ijrochi{font-size:13px;line-height:17px;color:var(--v-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.musiqa:not([data-holat=bor]) .musiqa-nom,.musiqa:not([data-holat=bor]) .musiqa-ijrochi{white-space:normal;text-wrap:balance}
+.musiqa:not([data-holat=bor]) .musiqa-ijrochi{margin-top:4px;font-size:12px;line-height:16px;text-wrap:pretty}
+.musiqa-albom{position:absolute;display:flex;align-items:center;gap:5px;font-size:12px;line-height:16px;color:var(--v-muted)}
+.musiqa-albom .musiqa-belgi{flex:none;width:13px;height:13px;stroke-width:1}
+.musiqa-albom span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Albom yozilmaydigan pleyerlarda (brauzer) uning o‘rni bo‘sh: uzun nom ikki qatorga chiqadi. */
+.musiqa[data-olcham=orta][data-holat=bor][data-albomsiz] .musiqa-nom{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:18px}
+
+/* ---------- To‘lqin ---------- */
+.musiqa-qator{position:absolute;display:flex;align-items:center;gap:6px}
+.musiqa-vaqt{flex:none;width:30px;font-size:11.5px;font-weight:500;line-height:14px;white-space:nowrap}
+.musiqa-jami{color:var(--v-muted);text-align:right}
+.musiqa-qator[data-uzun] .musiqa-vaqt{width:44px;font-size:10.5px}
+.musiqa-slayder{position:relative;flex:1;height:40px;border-radius:6px;cursor:pointer;touch-action:none}
+.musiqa-slayder[aria-disabled=true]{cursor:default}
+.musiqa-ustunlar,.musiqa-nuqtalar{position:absolute;left:0;right:0;top:7px;bottom:1px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.musiqa-ustunlar i,.musiqa-nuqtalar i{flex:none;width:1.5px;border-radius:1px;background:var(--v-ink)}
+.musiqa-nuqtalar i{height:3px;background:var(--v-muted);opacity:.6}
+.musiqa-kursor{position:absolute;inset:0;pointer-events:none}
+.musiqa-kursor i{position:absolute;left:-.75px;top:7px;bottom:1px;width:1.5px;border-radius:1px;background:var(--v-aksent)}
+.musiqa-kursor i::before{content:"";position:absolute;left:-3.25px;top:-7px;width:8px;height:6px;background:var(--v-aksent);clip-path:polygon(0 0,100% 0,50% 100%)}
+
+/* Soatli qo‘shiqda vaqt kengayadi: ustunlar siqilmasin, ortiqchasi tushib qoladi va qadam 4px ligicha turadi. */
+.musiqa[data-olcham=orta] .musiqa-qator[data-uzun] i:nth-child(n+37),
+.musiqa[data-olcham=katta] .musiqa-qator[data-uzun] i:nth-child(n+50){display:none}
+
+/* ---------- O‘rta (340×164) ---------- */
+.musiqa[data-olcham=orta] .musiqa-tugmalar{left:10px;top:10px;bottom:10px;width:52px;flex-direction:column}
+.musiqa[data-olcham=orta] .musiqa-tugma{height:40px;border-radius:17px}
+.musiqa[data-olcham=orta] .musiqa-ijro{height:54px;border-radius:19px}
+.musiqa[data-olcham=orta] .musiqa-karta{left:68px;top:10px;right:10px;bottom:10px}
+.musiqa[data-olcham=orta] .musiqa-rasm{right:8px;top:8px;width:80px;height:80px;border-radius:16px}
+.musiqa[data-olcham=orta] .musiqa-matn-joy{left:12px;right:96px;top:12px;height:48px}
+.musiqa[data-olcham=orta] .musiqa-albom{left:12px;right:96px;top:69px}
+.musiqa[data-olcham=orta] .musiqa-qator{left:10px;right:10px;bottom:7px}
+.musiqa[data-olcham=orta]:not([data-holat=bor]) .musiqa-rasm{display:none}
+.musiqa[data-olcham=orta]:not([data-holat=bor]) .musiqa-matn-joy{right:12px;top:18px}
+.musiqa[data-olcham=orta]:not([data-holat=bor]) .musiqa-qator{left:14px;right:14px;gap:0}
+.musiqa:not([data-holat=bor]) .musiqa-vaqt{display:none}
+
+/* ---------- Katta (340×340) ---------- */
+.musiqa[data-olcham=katta] .musiqa-karta{left:10px;top:10px;right:10px;height:254px}
+.musiqa[data-olcham=katta] .musiqa-rasm{left:8px;right:8px;top:8px;height:146px;border-radius:17px}
+.musiqa[data-olcham=katta] .musiqa-harf{font-size:60px}
+.musiqa[data-olcham=katta] .musiqa-muqova{object-position:50% 35%}
+.musiqa[data-olcham=katta] .musiqa-matn-joy{left:16px;right:16px;top:163px;height:41px}
+.musiqa[data-olcham=katta] .musiqa-nom{font-size:18px;line-height:23px}
+.musiqa[data-olcham=katta] .musiqa-ijrochi{font-size:13.5px}
+.musiqa[data-olcham=katta]:not([data-holat=bor]) .musiqa-matn-joy{height:66px;text-align:center}
+.musiqa[data-olcham=katta]:not([data-holat=bor]) .musiqa-nom{font-size:16px}
+.musiqa[data-olcham=katta]:not([data-holat=bor]) .musiqa-ijrochi{font-size:12.5px}
+.musiqa[data-olcham=katta] .musiqa-albom{display:none}
+.musiqa[data-olcham=katta] .musiqa-qator{left:13px;right:13px;bottom:5px}
+.musiqa[data-olcham=katta]:not([data-holat=bor]) .musiqa-qator{display:none}
+.musiqa[data-olcham=katta] .musiqa-tugmalar{left:10px;right:10px;bottom:10px;height:58px;gap:7px}
+.musiqa[data-olcham=katta] .musiqa-tugma{flex:1;border-radius:22px}
+.musiqa[data-olcham=katta] .musiqa-ijro{flex:1.4}
+.musiqa[data-olcham=katta] .musiqa-doira{width:40px;height:40px}
+.musiqa[data-olcham=katta] .musiqa-ijro .musiqa-doira{width:46px;height:46px}
+
+/* ---------- Kichik (164×164): butun fon muqova ---------- */
+.musiqa[data-olcham=kichik] .musiqa-karta{inset:0;border-radius:inherit}
+.musiqa[data-olcham=kichik]{border-radius:34px}
+.musiqa[data-olcham=kichik] .musiqa-rasm{inset:0}
+.musiqa[data-olcham=kichik] .musiqa-harf{font-size:64px;padding-bottom:30px}
+/* Muqova ustidagi ranglar mavzuga bog‘liq emas: matn doim rasm ustida turadi. */
+.musiqa[data-olcham=kichik][data-holat=bor] .musiqa-rasm::after{content:"";position:absolute;inset:0;z-index:1;
+background:linear-gradient(transparent 36%,rgba(0,0,0,.42) 62%,rgba(0,0,0,.82))}
+.musiqa[data-olcham=kichik] .musiqa-matn-joy{left:15px;right:15px;bottom:14px;height:37px}
+.musiqa[data-olcham=kichik] .musiqa-nom{font-size:14px;line-height:19px}
+.musiqa[data-olcham=kichik] .musiqa-ijrochi{font-size:12px;line-height:16px}
+.musiqa[data-olcham=kichik][data-holat=bor] .musiqa-nom{color:#fff}
+.musiqa[data-olcham=kichik][data-holat=bor] .musiqa-ijrochi{color:rgba(255,255,255,.74)}
+.musiqa[data-olcham=kichik] .musiqa-ijro{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%}
+.musiqa[data-olcham=kichik] .musiqa-ijro .musiqa-doira{width:34px;height:34px}
+.musiqa[data-olcham=kichik] .musiqa-ijro .musiqa-belgi{width:21px;height:21px}
+.musiqa[data-olcham=kichik]:not([data-holat=bor]) .musiqa-rasm{inset:14px auto auto 14px;width:38px;height:38px;border-radius:50%}
+.musiqa[data-olcham=kichik]:not([data-holat=bor]) .musiqa-harf{padding:0}
+.musiqa[data-olcham=kichik]:not([data-holat=bor]) .musiqa-harf .musiqa-belgi{width:18px;height:18px;min-width:0}
+.musiqa[data-olcham=kichik]:not([data-holat=bor]) .musiqa-matn-joy{top:64px;bottom:8px;height:auto}
+.musiqa[data-olcham=kichik]:not([data-holat=bor]) .musiqa-matn{top:auto;bottom:4px}
+.musiqa[data-olcham=kichik]:not([data-holat=bor]) .musiqa-nom{font-size:13px;line-height:16px}
+.musiqa[data-olcham=kichik]:not([data-holat=bor]) .musiqa-ijrochi{margin-top:3px;font-size:10.5px;line-height:13px}
+
+@media (prefers-reduced-motion:reduce){
+.musiqa-tugma:not(:disabled):active{transform:none}
+.musiqa-ijro .musiqa-belgi{transition:opacity 140ms ease}
+.musiqa-ijro .musiqa-belgi-pauza,.musiqa-ijro[data-ijroda] .musiqa-belgi-ijro{transform:none;filter:none}
+}

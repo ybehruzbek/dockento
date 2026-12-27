@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Yangi varaq: yorug‘ panel",
+  "description": "Chrome panellari yangi varaqning och foniga qo‘shilib ketadigan ranglarda.",
+  "version": "0.2.0",
+  "theme": {
+    "colors": {
+      "frame": [233, 233, 231],
+      "frame_inactive": [238, 238, 236],
+      "background_tab": [233, 233, 231],
+      "background_tab_inactive": [238, 238, 236],
+      "toolbar": [246, 246, 245],
+      "tab_text": [21, 21, 21],
+      "tab_background_text": [84, 84, 84],
+      "tab_background_text_inactive": [100, 100, 100],
+      "bookmark_text": [60, 60, 60],
+      "toolbar_button_icon": [76, 76, 76],
+      "omnibox_background": [255, 255, 255],
+      "omnibox_text": [21, 21, 21],
+      "ntp_background": [246, 246, 245],
+      "ntp_text": [21, 21, 21]
+    }
+  }
+}

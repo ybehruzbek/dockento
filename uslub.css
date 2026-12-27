@@ -1,0 +1,172 @@
+/* Ish stoli: fon rasmi, burchaklarda shisha vidjetlar, o‘rtada soat, pastda ikki qatorli Dock. Sahifa kuniga o‘nlab marta
+   ochiladi, shuning uchun kirish animatsiyasi yo‘q; harakat faqat foydalanuvchi ishiga javob va soat raqamlarida. */
+@font-face{font-family:"DM Sans";src:url(shrift/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:block}
+:root{color-scheme:light dark;
+--ink:light-dark(#16161A,#FFFFFF);
+--soft:light-dark(rgba(22,22,26,.74),rgba(255,255,255,.82));
+--muted:light-dark(rgba(22,22,26,.62),rgba(255,255,255,.64));
+--shisha:light-dark(rgba(255,255,255,.46),rgba(28,28,34,.42));
+--zich:light-dark(rgba(250,250,252,.92),rgba(38,38,44,.92));
+--chet:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.13));
+--chiziq:light-dark(rgba(0,0,0,.12),rgba(255,255,255,.16));
+--tanlov:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.12));
+--asosiy:light-dark(#0A66D6,#2F8BFF);
+--xavf:light-dark(#C4281C,#FF7A70);
+--soya:0 1px 1px rgba(0,0,0,.05),0 22px 50px -20px rgba(0,0,0,.42);
+--ease:cubic-bezier(.23,1,.32,1)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;display:grid;grid-template-rows:1fr auto;color:var(--ink);background:light-dark(#E9E4E1,#16161C) 50% 60%/cover;font:14px/1.45 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+h2,p{margin:0}
+h2{font-size:14px;font-weight:600;letter-spacing:-.005em}
+/* Vidjetlar o‘z chizmasini o‘zi bo‘yaydi: chiziqli belgi uslubi ularga o‘tmasin. */
+.chizgi,svg:not(.vidjet-ichi svg){fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2.5px solid var(--asosiy);outline-offset:2px}
+.yashirin{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Fon mavzuga qarab tanlanadi: url() light-dark() ichida ishlamaydi. */
+[data-fon=shafaq]{--kun:url(fon/shafaq-kun.webp);--tun:url(fon/shafaq-tun.webp)}
+[data-fon=okean]{--kun:url(fon/okean-kun.webp);--tun:url(fon/okean-tun.webp)}
+[data-fon=qum]{--kun:url(fon/qum-kun.webp);--tun:url(fon/qum-tun.webp)}
+body{background-image:var(--kun)}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) body{background-image:var(--tun)}}
+html[data-theme=dark] body{background-image:var(--tun)}
+html.almashish::view-transition-old(root),html.almashish::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
+/* Soat */
+main{position:relative;align-self:center;justify-self:center;padding-top:14px;text-align:center;pointer-events:none}
+#sana{font-size:clamp(17px,2.9vh,23px);font-weight:600;letter-spacing:-.012em;color:var(--soft)}
+#soat{display:flex;align-items:baseline;justify-content:center;margin-top:2px;font-size:clamp(92px,23vh,190px);font-weight:600;line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+#soat i{font-style:normal;width:.29em;letter-spacing:0;text-align:center;transform:translateY(-.07em)}
+/* Shrift faylida bir xil enli raqamlar yo‘q: “1” tor, “4” keng. Joy qat’iy bo‘lmasa har soniyada butun soat siljiydi. */
+#soat .r{display:inline-grid;grid-template-columns:.62em;justify-items:center;width:.62em;letter-spacing:0}
+#soat .r b{grid-area:1/1;font-weight:inherit}
+#soat .soniya{margin-left:.24em;font-size:.36em;font-weight:500;letter-spacing:-.03em;color:var(--muted)}
+
+/* Ish stoli va vidjetlar (ko‘rinishi vidjetlar/asos.css da) */
+#maydon{position:fixed;inset:0}
+.vidjet-qobiq{cursor:grab;outline-offset:3px}
+.vidjet-qobiq[data-sudralmoqda]{z-index:5;box-shadow:0 0 0 .5px var(--chiziq),0 44px 80px -24px rgba(0,0,0,.7)}
+.vidjet-xato{display:grid;place-items:center;height:100%;color:var(--v-muted)}
+.joy-soyasi{position:absolute;left:0;top:0;border-radius:34px;background:light-dark(rgba(255,255,255,.28),rgba(255,255,255,.1));box-shadow:inset 0 0 0 1.5px light-dark(rgba(255,255,255,.7),rgba(255,255,255,.28))}
+
+/* Dock */
+#dock{position:relative;z-index:2;grid-row:2;justify-self:center;margin:0 24px 16px;--t:54px}
+.dock-fon{position:absolute;inset:0;border-radius:32px;background:var(--v-tashqi);box-shadow:0 0 0 .5px var(--v-chiziq),0 26px 54px -20px rgba(0,0,0,.6)}
+.ichi{position:relative;display:flex;align-items:stretch;width:max-content;gap:8px;padding:9px}
+.ichi>*{flex-shrink:0}
+#dock[data-tor] .ichi{width:auto;max-width:calc(100vw - 136px);overflow-x:auto;scrollbar-width:none;border-radius:30px}
+.guruh{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:8px 12px 12px;border-radius:23px;background:var(--v-ichki);color:var(--v-ink)}
+.nomi{max-width:132px;margin-left:-4px;padding:1px 6px;border-radius:8px;font-size:12px;font-weight:600;color:var(--v-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color 140ms ease}
+.nomi:hover{background:var(--v-chiziq);color:var(--v-ink)}
+.katak{display:grid;grid-template-rows:repeat(2,var(--t));grid-auto-flow:column;grid-auto-columns:var(--t);gap:10px;min-width:var(--t)}
+.katak:empty{border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--chiziq)}
+.ilova{position:relative;display:block;width:var(--t);height:var(--t);border-radius:26%;color:inherit;text-decoration:none;-webkit-user-drag:none}
+.plitka{display:grid;place-items:center;width:100%;height:100%;border-radius:26%;background:linear-gradient(#FFFFFF,#EDEDF0);color:#222;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1),inset 0 1px 0 #fff,0 3px 8px -3px rgba(0,0,0,.4);will-change:transform}
+.plitka :is(img,b){width:58%;height:58%;object-fit:contain;text-align:center;font-size:20px;pointer-events:none}
+.ilova:active .plitka{filter:brightness(.78)}
+.ilova[data-bosh]{opacity:0}
+.sudralmoqda{position:fixed;z-index:20;left:0;top:0;pointer-events:none;box-shadow:0 18px 34px -10px rgba(0,0,0,.5)}
+body[data-sudrash],body[data-sudrash] *{cursor:grabbing!important}
+/* Nom ikkala qatorda ham Dock ustida chiqadi: yuqoridagi belgini to‘smasin. */
+.yorliq{position:absolute;z-index:3;bottom:calc(100% + 46px);left:50%;max-width:220px;padding:4px 11px;border-radius:9px;background:var(--zich);box-shadow:0 0 0 .5px var(--chiziq),0 8px 20px -8px rgba(0,0,0,.4);font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translate(-50%,3px);pointer-events:none;transition:opacity 90ms ease,transform 90ms var(--ease)}
+.ilova:nth-child(even) .yorliq{bottom:calc(200% + 56px)}
+.ilova:focus-visible .yorliq{opacity:1;transform:translate(-50%,0)}
+@media(hover:hover) and (pointer:fine){.ilova:hover .yorliq{opacity:1;transform:translate(-50%,0);transition-duration:140ms}}
+body[data-sudrash] .yorliq{opacity:0!important}
+.qoshish{display:grid;place-items:center;width:max(40px,calc(var(--t)*.8));border-radius:23px;color:var(--v-muted);background:var(--v-ichki);transition:background-color 140ms ease,scale 200ms var(--ease)}
+.qoshish svg{width:22px;height:22px}
+.qoshish:hover,.qoshish[data-nishon]{color:var(--v-aksent)}
+.qoshish[data-nishon]{scale:1.06}
+.qoshish:active{scale:.96}
+
+/* Suzuvchi oynachalar: bosilgan joydan o‘sib chiqadi, chiqishi kirishidan tez */
+.suzuvchi{position:fixed;inset:auto;margin:0;border:0;color:var(--ink);background:var(--zich);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 0 0 .5px var(--chiziq),0 24px 60px -16px rgba(0,0,0,.5);opacity:0;transform:scale(.94);transition:opacity 100ms ease,transform 100ms var(--ease),display 100ms allow-discrete,overlay 100ms allow-discrete}
+.suzuvchi:popover-open{opacity:1;transform:none;transition-duration:200ms}
+@starting-style{.suzuvchi:popover-open{opacity:0;transform:scale(.94)}}
+#menyu{min-width:200px;padding:5px;border-radius:13px}
+#menyu button{display:block;width:100%;padding:6px 11px;border-radius:8px;text-align:left;font-size:13.5px;font-weight:500}
+#menyu button:is(:hover,:focus-visible){background:var(--asosiy);color:#fff;outline:0}
+#menyu .xavfli{color:var(--xavf)}
+#menyu hr{height:1px;margin:5px 10px;border:0;background:var(--chiziq)}
+.sozla{position:fixed;z-index:3;right:20px;bottom:20px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--soft);transition:background-color 140ms ease,transform 140ms var(--ease)}
+.sozla:hover{background:var(--shisha);color:var(--ink)}
+.sozla:active{transform:scale(.92)}
+.sozla svg{width:19px;height:19px}
+#sozlama{right:20px;bottom:64px;padding:16px;border-radius:22px;transform-origin:calc(100% - 18px) 100%}
+#sozlama h2:not(:first-child){margin-top:16px}
+#fonlar{display:flex;gap:11px;margin-top:10px}
+#fonlar button{width:78px;height:52px;border-radius:12px;background:var(--tanlov) 50%/cover;box-shadow:0 0 0 1px var(--chiziq);transition:transform 160ms var(--ease)}
+#fonlar button:active{transform:scale(.95)}
+#fonlar button[aria-checked=true]{box-shadow:0 0 0 2.5px var(--zich),0 0 0 5px var(--asosiy)}
+#mavzular,.tanlov{display:flex;gap:4px;margin-top:10px;padding:4px;border-radius:12px;background:var(--tanlov)}
+:is(#mavzular,.tanlov) button{flex:1;height:30px;padding:0 13px;border-radius:9px;font-size:13px;font-weight:500;color:var(--soft);white-space:nowrap}
+:is(#mavzular,.tanlov) button[aria-checked=true]{background:light-dark(#fff,rgba(255,255,255,.22));color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.16)}
+
+.ochirgich,.keng{width:100%;margin-top:14px;font-weight:600}
+.ochirgich{display:flex;align-items:center;justify-content:space-between}
+.ochirgich i{width:42px;height:25px;padding:2.5px;border-radius:99px;background:var(--tanlov);transition:background-color 180ms ease}
+.ochirgich i::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform 220ms var(--ease)}
+.ochirgich[aria-checked=true] i{background:light-dark(#1E9E46,#30B958)}
+.ochirgich[aria-checked=true] i::before{transform:translateX(17px)}
+.keng{height:36px;border-radius:12px;background:var(--tanlov)}
+.keng:active{transform:scale(.98)}
+#menyu [role=menuitemradio]::before{content:"";display:inline-block;width:6px;height:6px;margin-right:9px;border-radius:50%;vertical-align:2px}
+#menyu [role=menuitemradio][aria-checked=true]::before{background:currentColor}
+
+/* Galereya */
+#galereya{width:min(1010px,calc(100vw - 40px));max-height:calc(100vh - 48px);padding:0;border:0;border-radius:32px;color:var(--ink);background:light-dark(rgba(236,236,240,.9),rgba(44,44,50,.86));backdrop-filter:blur(44px) saturate(180%);box-shadow:0 0 0 .5px var(--chiziq),0 50px 110px -20px rgba(0,0,0,.65);opacity:0;transform:translateY(18px) scale(.97);transition:opacity 130ms ease,transform 130ms var(--ease),display 130ms allow-discrete,overlay 130ms allow-discrete;overflow:auto;scrollbar-width:none}
+#galereya[open]{opacity:1;transform:none;transition-duration:300ms}
+#galereya::backdrop{background:rgba(10,10,16,.32)}
+@starting-style{#galereya[open]{opacity:0;transform:translateY(18px) scale(.97)}}
+#galereya header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:20px 20px 12px 26px;background:linear-gradient(light-dark(#ECECF0,#303036) 60%,transparent)}
+#galereya h2{font-size:20px;letter-spacing:-.02em}
+#galereya header button{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tanlov)}
+#galereya header svg{width:17px;height:17px}
+.galereya-xabar{position:sticky;top:66px;z-index:2;margin:0 26px 14px;padding:9px 15px;border-radius:13px;background:light-dark(#FFE9D6,#5A3A1E);font-weight:500}
+.galereya-xabar:empty{display:none}
+.namunalar{display:flex;flex-wrap:wrap;gap:22px 20px;padding:6px 26px 30px}
+.namuna{--m:.74;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:9px;font-weight:600;border-radius:26px;transition:transform 180ms var(--ease)}
+.namuna:active{transform:scale(.97)}
+.namuna .vidjet-qobiq{position:relative;zoom:var(--m);cursor:pointer}
+@media(hover:hover){.namuna:hover{transform:translateY(-3px)}}
+.namuna span{padding-left:6px}
+.namuna small{margin-left:7px;font-size:12.5px;font-weight:500;color:var(--muted)}
+
+/* Sayt va guruh oynasi */
+#oyna{width:min(400px,calc(100vw - 32px));padding:22px;border:0;border-radius:26px;color:var(--ink);background:var(--zich);backdrop-filter:blur(40px) saturate(180%);box-shadow:0 0 0 .5px var(--chiziq),0 40px 90px -20px rgba(0,0,0,.6);opacity:0;transform:scale(.95) translateY(8px);transition:opacity 120ms ease,transform 120ms var(--ease),display 120ms allow-discrete,overlay 120ms allow-discrete}
+#oyna[open]{opacity:1;transform:none;transition-duration:240ms}
+#oyna::backdrop{background:rgba(10,10,16,.28)}
+@starting-style{#oyna[open]{opacity:0;transform:scale(.95) translateY(8px)}}
+#oyna h2{margin-bottom:14px;font-size:18px;letter-spacing:-.02em}
+.maydon{display:block;margin-top:12px}
+.maydon>span,.taklif>span{display:block;margin-bottom:5px;font-size:13px;font-weight:500;color:var(--soft)}
+.maydon input{width:100%;height:40px;padding:0 13px;border:0;border-radius:11px;background:var(--tanlov);font-size:15px;outline-offset:0;user-select:text}
+::placeholder{color:var(--muted);opacity:1}
+#xato{margin-top:6px;font-size:13px;color:var(--xavf)}
+#xato:empty{display:none}
+.tanlov button{flex:none}
+.tanlov{flex-wrap:wrap;margin-top:0;max-height:112px;overflow:auto;scrollbar-width:none}
+.taklif{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.taklif:empty{display:none}
+.taklif>span{flex-basis:100%;margin:0}
+.taklif button{display:flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 8px;border-radius:999px;background:var(--tanlov);font-size:13px;font-weight:500}
+.taklif img{width:16px;height:16px}
+.tugmalar{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
+.tugmalar button{height:36px;padding:0 17px;border-radius:999px;background:var(--tanlov);font-weight:600;transition:transform 140ms var(--ease)}
+.tugmalar .asosiy{background:light-dark(#0A66D6,#1D72E8);color:#fff}
+.tugmalar button:active{transform:scale(.96)}
+
+#xabar{position:fixed;z-index:9;top:20px;left:50%;display:flex;align-items:center;gap:14px;min-height:42px;padding:6px 7px 6px 18px;border-radius:999px;background:var(--zich);backdrop-filter:blur(30px);box-shadow:0 0 0 .5px var(--chiziq),0 18px 44px -18px rgba(0,0,0,.5);font-weight:500;opacity:0;visibility:hidden;transform:translate(-50%,-14px) scale(.96);transition:opacity 120ms ease,transform 120ms var(--ease),visibility 0s 120ms}
+#xabar:not(:has(button)){padding-right:18px}
+#xabar[data-ochiq]{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity 180ms ease,transform 260ms var(--ease)}
+#xabar button{height:30px;padding:0 13px;border-radius:999px;background:var(--tanlov);font-size:13px;font-weight:600}
+
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition-property:opacity,background-color,visibility,display,overlay!important}}
+@media(prefers-reduced-transparency:reduce){:root{--shisha:var(--zich)}}
+@media(prefers-contrast:more){:root{--shisha:var(--zich);--muted:var(--ink);--soft:var(--ink)}}

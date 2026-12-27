@@ -1,0 +1,21 @@
+/* Vidjetlarning umumiy ranglari va qobig‘i. Qoida: QOIDA.md */
+:root{
+--v-tashqi:light-dark(#FFFFFF,#0E0E0F);
+--v-ichki:linear-gradient(light-dark(#F8F8F9,#2C2C2E),light-dark(#ECECEE,#353537));
+--v-ink:light-dark(#161618,#FFFFFF);
+--v-soft:light-dark(#4B4B50,#C9C9CE);
+--v-muted:light-dark(#6C6C72,#98989F);
+--v-chiziq:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.1));
+--v-tugma:linear-gradient(light-dark(#FFFFFF,#1C1C1E),light-dark(#E6E6E9,#313134));
+--v-tugma-teskari:linear-gradient(light-dark(#1F1F21,#FFFFFF),light-dark(#3D3D40,#DCDCDF));
+--v-teskari-ink:light-dark(#FFFFFF,#161618);
+--v-aksent:light-dark(#E86A00,#FF8A1E);
+--v-yashil:light-dark(#1E8E3E,#43D65C)}
+
+.vidjet-qobiq{position:absolute;border-radius:34px;background:var(--v-tashqi);color:var(--v-ink);
+box-shadow:0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12)),0 26px 54px -24px rgba(0,0,0,.55);
+font:14px/1.35 "DM Sans",system-ui,sans-serif}
+.vidjet-qobiq[data-olcham=kichik]{width:164px;height:164px}
+.vidjet-qobiq[data-olcham=orta]{width:340px;height:164px}
+.vidjet-qobiq[data-olcham=katta]{width:340px;height:340px}
+.vidjet-ichi{position:absolute;inset:0;overflow:hidden;border-radius:inherit}

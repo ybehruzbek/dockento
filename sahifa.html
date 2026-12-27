@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="uz" data-fon="shafaq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yangi varaq</title>
+<link rel="icon" href="ikonka/belgi.svg">
+<script src="boshlash.js"></script>
+<link rel="stylesheet" href="uslub.css">
+<link rel="stylesheet" href="vidjetlar/asos.css">
+<link rel="stylesheet" href="vidjetlar/musiqa.css">
+<link rel="stylesheet" href="vidjetlar/ob-havo.css">
+<link rel="stylesheet" href="vidjetlar/soat.css">
+<link rel="stylesheet" href="vidjetlar/kalendar.css">
+<link rel="stylesheet" href="vidjetlar/tezlik.css">
+<script type="module" src="sahifa.js"></script>
+</head>
+<body>
+<div id="maydon"></div>
+
+<main>
+  <p id="sana"></p>
+  <time id="vaqt" class="yashirin"></time>
+  <div id="soat" aria-hidden="true"><span class="r"></span><span class="r"></span><i>:</i><span class="r"></span><span class="r"></span><span class="soniya"><span class="r"></span><span class="r"></span></span></div>
+</main>
+
+<nav id="dock" aria-label="Saytlar" hidden><div class="dock-fon" data-chozilsin></div><div class="ichi"></div></nav>
+
+<button class="sozla" type="button" popovertarget="sozlama" aria-label="Ko‘rinishni sozlash">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+</button>
+<div id="sozlama" class="suzuvchi" popover role="dialog" aria-label="Ko‘rinish">
+  <h2 id="fon-nomi">Fon</h2>
+  <div id="fonlar" role="radiogroup" aria-labelledby="fon-nomi"></div>
+  <h2 id="mavzu-nomi">Mavzu</h2>
+  <div id="mavzular" role="radiogroup" aria-labelledby="mavzu-nomi"></div>
+  <button id="katta-soat" class="ochirgich" type="button" role="switch">Katta soat <i></i></button>
+  <button id="vidjet-qoshish" class="keng" type="button">Vidjet qo‘shish</button>
+</div>
+
+<div id="menyu" class="suzuvchi" popover role="menu"></div>
+<dialog id="galereya" aria-labelledby="galereya-nomi"></dialog>
+<dialog id="oyna" aria-labelledby="oyna-nomi"></dialog>
+<div id="xabar" role="status"></div>
+</body>
+</html>
