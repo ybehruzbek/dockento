@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { ruxsatliNusxa } from './nusxa.mjs'
 // Chrome’da haqiqiy sinov: node sinov/<nom>.mjs <suratlar uchun bo‘sh papka>
 const papka = resolve(process.argv[2]), t0 = Date.now(), L = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ...a)
 const c = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'yv-sinov-'))}`, '--no-first-run', '--window-size=1536,800', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] })
@@ -11,7 +12,7 @@ const yubor = (method, params = {}, sessionId) => new Promise((a, b) => { kut.se
 const uxla = (ms) => new Promise((r) => setTimeout(r, ms))
 setTimeout(() => { L('VAQT TUGADI', xato); c.kill(); process.exit(1) }, 55000)
 try {
-  L('id', (await yubor('Extensions.loadUnpacked', { path: resolve(import.meta.dirname, '..') })).id)
+  L('id', (await yubor('Extensions.loadUnpacked', { path: ruxsatliNusxa() })).id)
   const { targetId } = await yubor('Target.createTarget', { url: 'chrome://newtab/' })
   const { sessionId: s } = await yubor('Target.attachToTarget', { targetId, flatten: true })
   for (const m of ['Page', 'Runtime', 'Log']) await yubor(m + '.enable', {}, s)
@@ -27,7 +28,7 @@ try {
   const ustma=()=>js('(()=>{const r=[...document.querySelectorAll("#maydon .vidjet-qobiq:not([hidden])")].map(e=>e.getBoundingClientRect());r.push(document.querySelector("#dock").getBoundingClientRect());if(!document.querySelector("main").hidden)r.push(document.querySelector("main").getBoundingClientRect());return r.some((a,i)=>r.some((b,k)=>k>i&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1))})()')
   await olcham(1536,696); await mavzu('dark'); await uxla(600)
   await js(`(async()=>{const q=(p,x)=>chrome.bookmarks.create({parentId:p,...x});for(const [n,r] of [['Server',['dokploy.com','dash.cloudflare.com','github.com']],['Ish',['upwork.com','eskiz.uz','play.google.com','behance.net']],['Dam olish',['music.yandex.com','pinterest.com']]]){const f=await q('1',{title:n});for(const u of r)await q(f.id,{title:'',url:'https://'+u+'/'})}localStorage.removeItem('yv-guruhlar')})()`)
-  await yubor('Page.reload',{},s); await uxla(3000)
+  await yubor('Page.reload',{},s); await uxla(900); await js("document.querySelector('#oyna form').requestSubmit()"); await uxla(2500)
   L(await V()); L('ustma-ust:', await ustma(),'| ms', await js('Math.round(performance.getEntriesByType("navigation")[0].loadEventEnd)')); await rasm('w1-tun')
   let [x,y]=JSON.parse(await js('(()=>{const e=[...document.querySelectorAll("#maydon .vidjet-qobiq")][2].getBoundingClientRect();return JSON.stringify([e.x+20,e.y+12])})()'))
   await sich('mousePressed',x,y,'left',1); for(let i=1;i<=14;i++){await sich('mouseMoved',x-1150*i/14,y+20,'left',1);await uxla(16)} await uxla(200); await rasm('w2-sudrash'); await sich('mouseReleased',x-1150,y+20); await uxla(700); L('sudralgach:', await V()); L('ustma-ust:', await ustma(), 'soya:', await js('document.querySelector(".joy-soyasi").hidden'))

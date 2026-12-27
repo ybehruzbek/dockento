@@ -1,24 +1,26 @@
 {
   "manifest_version": 3,
   "name": "Dockento",
-  "description": "Dockento, yangi varaq sahifasi: jonli vidjetlar, katta soat va guruhlangan saytlarning ikki qatorli paneli.",
-  "version": "0.4.0",
+  "description": "__MSG_tavsif__",
+  "default_locale": "en",
+  "version": "0.5.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAs431K9W5l9rNAXlJYzqJ9O1UJFV56ReAXNTbfxpzm9lCrMZNMLKbfPP1a+Ddt+77FeUPvvQ48gFzd7sTOQGAG/erPqqX9WaEiN3C3S7me/YNy7DG/6ymlYY/8vMMo/c9sZYONBkYaeRNlhgL9Arflp7ccncPd8HXZN2NKTPnfL2npTlowPVsNEgHFzvCNGTHjMwpxipUv+GTsYbvaj+bx2ia0xbeoYzofi+Uoy0X5pz7ZgqPIH+dW/JHgsdVxjRtQr8XeyKgY0AqoXbk3sRimpmmnAaPIZ9vDVWHSO+j1RqfqAm01WeGM/ISRLW5rbs7Km6gwM1tdW3bg2SYTLF32wIDAQAB",
   "minimum_chrome_version": "123",
   "icons": {
+    "16": "ikonka/16.png",
+    "32": "ikonka/32.png",
+    "48": "ikonka/48.png",
     "128": "ikonka/128.png"
   },
   "chrome_url_overrides": {
     "newtab": "sahifa.html"
   },
   "permissions": [
-    "bookmarks",
-    "topSites",
     "favicon",
     "nativeMessaging"
   ],
-  "host_permissions": [
-    "https://api.open-meteo.com/*",
-    "https://geocoding-api.open-meteo.com/*"
+  "optional_permissions": [
+    "bookmarks",
+    "topSites"
   ]
 }

@@ -2,17 +2,19 @@ import { harakatsiz, JONLI, siljit } from './harakat.js'
 import { bogla, hajm, joylashtir, qadamla, yaroqliVidjetlar } from './joylash.js'
 import { buyruq, kuzat } from './manba.js'
 import { menyuNuqtasi, menyuOch, menyuYop } from './oynalar.js'
+import { t } from './til.js'
 import { $, chizgi, oqi, saqla, xabarBer, xabarYop, yarat } from './umumiy.js'
 import { VIDJETLAR } from './vidjetlar/royxat.js'
 
-const KALIT = 'yv-vidjetlar', NOMI = { kichik: 'Kichik', orta: 'O‘rta', katta: 'Katta' }
-const TURLAR = Object.fromEntries(Object.values(VIDJETLAR).map((v) => [v.id, v.olchamlar]))
+const KALIT = 'yv-vidjetlar', NOMI = { kichik: t('Kichik'), orta: t('O‘rta'), katta: t('Katta') }
+export const TURLAR = Object.fromEntries(Object.values(VIDJETLAR).map((v) => [v.id, v.olchamlar]))
 const maydon = $('#maydon'), soya = yarat('div', { class: 'joy-soyasi', hidden: true })
 const ishlayotgan = new Map() // id → { el, toxtat, kalit }
 let royxat = []
 
+// Do‘kon versiyasida musiqa va tezlik yo‘q: ob-havo tepaga chiqadi.
 const BOSHLANGICH = [
-  ['musiqa', 'orta', 'chap', 0, 0], ['ob-havo', 'orta', 'chap', 0, 2],
+  ['musiqa', 'orta', 'chap', 0, 0], ['ob-havo', 'orta', 'chap', 0, VIDJETLAR.musiqa ? 2 : 0],
   ['kalendar', 'kichik', 'ong', 0, 0], ['soat', 'kichik', 'ong', 2, 0], ['tezlik', 'kichik', 'ong', 0, 2],
 ]
 const yangi = (tur, olcham, chet, u, q) => ({ id: crypto.randomUUID(), tur, olcham, chet, u, q, sozlama: {} })
@@ -22,7 +24,7 @@ function boshla(v, joy, muhit) {
   // Bitta vidjet yiqilsa ish stoli yiqilmasin.
   try { return VIDJETLAR[v.tur].boshla(joy, { olcham: v.olcham, sozlama: v.sozlama, kuzat, buyruq, sozlamaQoy: () => {}, ...muhit }) ?? (() => {}) } catch (e) {
     console.error(v.tur, e)
-    joy.replaceChildren(yarat('p', { class: 'vidjet-xato' }, 'Vidjet ochilmadi'))
+    joy.replaceChildren(yarat('p', { class: 'vidjet-xato' }, t('Vidjet ochilmadi')))
     return () => {}
   }
 }
@@ -34,7 +36,7 @@ function vidjetOl(v) {
   const el = eski?.el ?? yarat('section', { class: 'vidjet-qobiq', tabindex: '0', 'data-id': v.id })
   eski?.toxtat()
   el.dataset.olcham = v.olcham
-  el.setAttribute('aria-label', `${VIDJETLAR[v.tur].nom} vidjeti`)
+  el.setAttribute('aria-label', t('{0} vidjeti', VIDJETLAR[v.tur].nom))
   const ichi = yarat('div', { class: 'vidjet-ichi' })
   el.replaceChildren(ichi)
   const yozuv = { el, toxtat: () => {}, kalit: kalitOl(v) }
@@ -175,7 +177,7 @@ function ochir(id) {
   if (!v) return
   const fokusda = ishlayotgan.get(id).el.contains(document.activeElement)
   yoz(royxat.toSpliced(joy, 1))
-  xabarBer(`“${VIDJETLAR[v.tur].nom}” olib tashlandi`, 'Qaytarish', () => { yoz(royxat.toSpliced(joy, 0, v)); ishlayotgan.get(id).el.focus({ preventScroll: true }) })
+  xabarBer(t('“{0}” olib tashlandi', VIDJETLAR[v.tur].nom), t('Qaytarish'), () => { yoz(royxat.toSpliced(joy, 0, v)); ishlayotgan.get(id).el.focus({ preventScroll: true }) })
   // Klaviaturada ishlayotgan odam fokusni yo‘qotmasin: qaytarish shu zahoti qo‘l ostida.
   if (fokusda) $('#xabar button').focus()
 }
@@ -183,13 +185,13 @@ function ochir(id) {
 maydon.addEventListener('contextmenu', (e) => {
   e.preventDefault()
   const el = e.target.closest('.vidjet-qobiq')
-  if (!el) { menyuOch([{ nom: 'Vidjet qo‘shish', ish: galereyaOch }, { nom: 'Ko‘rinish', ish: () => $('#sozlama').showPopover() }], e.clientX, e.clientY); return }
+  if (!el) { menyuOch([{ nom: t('Vidjet qo‘shish'), ish: galereyaOch }, { nom: t('Ko‘rinish'), ish: () => $('#sozlama').showPopover() }], e.clientX, e.clientY); return }
   const v = royxat.find((x) => x.id === el.dataset.id), olchamlar = TURLAR[v.tur]
   menyuOch([
     ...(olchamlar.length > 1 ? Object.keys(NOMI).filter((o) => olchamlar.includes(o)).map((o) => ({ nom: NOMI[o], belgilangan: o === v.olcham, ish: () => yoz(oldinga(v.id, { olcham: o })) })) : []),
     '-',
-    { nom: 'Vidjet qo‘shish', ish: galereyaOch },
-    { nom: 'Olib tashlash', xavfli: true, ish: () => ochir(v.id) },
+    { nom: t('Vidjet qo‘shish'), ish: galereyaOch },
+    { nom: t('Olib tashlash'), xavfli: true, ish: () => ochir(v.id) },
   ], ...menyuNuqtasi(e, el))
 })
 
@@ -211,7 +213,7 @@ export function galereyaOch() {
     qator.push([m, olcham, yarat('button', { type: 'button', class: 'namuna', 'data-olcham': olcham, onclick: () => qosh(m.id, olcham) }, qobiq, yarat('span', {}, m.nom, yarat('small', {}, NOMI[olcham]))), ichi])
   }
   galereya.replaceChildren(
-    yarat('header', {}, yarat('h2', { id: 'galereya-nomi' }, 'Vidjet qo‘shish'), yarat('button', { type: 'button', 'aria-label': 'Yopish', onclick: () => galereya.close() }, chizgi('M6 6l12 12M18 6L6 18'))),
+    yarat('header', {}, yarat('h2', { id: 'galereya-nomi' }, t('Vidjet qo‘shish')), yarat('button', { type: 'button', 'aria-label': t('Yopish'), onclick: () => galereya.close() }, chizgi('M6 6l12 12M18 6L6 18'))),
     yarat('p', { class: 'galereya-xabar', role: 'status' }), yarat('div', { class: 'namunalar' }, ...qator.map((q) => q[2])))
   galereya.showModal()
   // Namunalar haqiqiy vidjetlar; faqat tomosha uchun, buyruq yubormaydi.
@@ -220,7 +222,7 @@ export function galereyaOch() {
 
 function qosh(tur, olcham) {
   const v = yangi(tur, olcham, 'chap', 0, 0)
-  if (!joylashtir([...royxat, v], chegara()).get(v.id)) { $('.galereya-xabar').textContent = `${VIDJETLAR[tur].nom} (${NOMI[olcham].toLowerCase()}) uchun joy qolmagan. Kichikrog‘ini tanlang yoki bitta vidjetni olib tashlang.`; return }
+  if (!joylashtir([...royxat, v], chegara()).get(v.id)) { $('.galereya-xabar').textContent = t('{0} ({1}) uchun joy qolmagan. Kichikrog‘ini tanlang yoki bitta vidjetni olib tashlang.', VIDJETLAR[tur].nom, NOMI[olcham].toLowerCase()); return }
   galereya.close()
   yoz([...royxat, v])
   ishlayotgan.get(v.id).el.focus({ preventScroll: true })

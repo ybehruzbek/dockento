@@ -1,12 +1,29 @@
 // Ob-havo vidjeti. Ma’lumot mantiqi ob-havo-manba.js da; bu yerda faqat ko‘rinish, kesh va qidiruv.
-import { yarat, chizgi } from '../umumiy.js'
+import { t } from '../til.js'
+import { yarat, chizgi, oqi, saqla } from '../umumiy.js'
 import {
-  ajrat, bugungi, daraja, eskirgan, haftaKuni, holat, joySoati, keshKaliti, keshOqi, keyingiKunlar,
-  keyingiSoatlar, prognozURL, qanchaOldin, qidiruvURL, shaharYaroqli, shaharlar,
+  ajrat, bugungi, daraja as darajaMatni, eskirgan, haftaKuni, holat, joySoati, keshKaliti, keshOqi, keyingiKunlar,
+  keyingiSoatlar, mahalliyShahar, prognozURL, qanchaOldin, qidiruvURL, shaharYaroqli, shaharlar, standartBirlik,
+  zonadagiShahar, zonaShahri,
 } from './ob-havo-manba.js'
 
 // Xatodan keyin har soniyada urinib, tarmoqni band qilmaslik uchun.
 const QAYTA_MS = 2 * 60_000
+
+const ZONA = Intl.DateTimeFormat().resolvedOptions().timeZone
+export const haroratBirligi = () => localStorage.getItem('yv-birlik') ?? standartBirlik(ZONA)
+
+/** Shahar hali tanlanmagan bo‘lsa: vaqt mintaqasining bosh shahri. Bir marta qidiriladi, keyin xotiradan olinadi. */
+const saqlanganStandart = () => { const s = oqi('yv-standart-shahar', null); return s ? shaharYaroqli(s) : mahalliyShahar(ZONA) }
+let aniqlanmoqda = null
+function standartniTop() {
+  const nom = zonaShahri(ZONA)
+  if (!nom) return Promise.resolve(null)
+  aniqlanmoqda ??= fetch(qidiruvURL(nom), { signal: AbortSignal.timeout(10_000), credentials: 'omit', referrerPolicy: 'no-referrer' })
+    .then((r) => (r.ok ? r.json() : null)).then((x) => zonadagiShahar(x, ZONA)).catch(() => null)
+    .then((s) => { if (s) saqla('yv-standart-shahar', s); else aniqlanmoqda = null; return s })
+  return aniqlanmoqda
+}
 
 /* ---------- Belgilar ---------- */
 
@@ -76,11 +93,14 @@ const b = (sinf, ...ichi) => yarat('div', { class: sinf }, ...ichi)
 
 const obHavo = {
   id: 'ob-havo',
-  nom: 'Ob-havo',
+  nom: t('Ob-havo'),
   olchamlar: ['orta', 'kichik', 'katta'],
   boshla(joy, muhit) {
     const { olcham } = muhit
-    let shahar = shaharYaroqli(muhit.sozlama?.shahar)
+    let shahar = muhit.sozlama?.shahar ? shaharYaroqli(muhit.sozlama.shahar) : saqlanganStandart()
+    let tugadi = false
+    let birlik = haroratBirligi()
+    const daraja = (n) => darajaMatni(n, birlik)
     let kesh = null
     let xato = false
     let urinish = 0
@@ -98,14 +118,14 @@ const obHavo = {
     }
 
     const shaharTugma = () =>
-      yarat('button', { type: 'button', class: 'ob-havo-shahar', 'aria-label': `${shahar.nom}. Shaharni almashtirish`, 'aria-haspopup': 'dialog', onclick: qidiruvOch },
-        yarat('span', {}, shahar.nom), chizgi('M8 10l4 4 4-4'))
+      yarat('button', { type: 'button', class: 'ob-havo-shahar', 'aria-label': shahar ? t('{0}. Shaharni almashtirish', t(shahar.nom)) : t('Shahar tanlang'), 'aria-haspopup': 'dialog', onclick: qidiruvOch },
+        yarat('span', {}, shahar ? t(shahar.nom) : t('Shahar tanlang')), chizgi('M8 10l4 4 4-4'))
 
     // Ma’lumot yangi bo‘lsa yozuv yo‘q: faqat yangilab bo‘lmaganda xira eslatma chiqadi.
     function eskiMatni() {
       const yosh = Date.now() - kesh.vaqt
       if (!xato || yosh < 60_000) return ''
-      return olcham === 'kichik' ? qanchaOldin(yosh) : `yangilangan: ${qanchaOldin(yosh)}`
+      return olcham === 'kichik' ? qanchaOldin(yosh) : t('yangilangan: {0}', qanchaOldin(yosh))
     }
 
     function chiz() {
@@ -116,8 +136,8 @@ const obHavo = {
         chizilganSoat = ''
         karta.replaceChildren(b('ob-havo-bosh',
           belgi({ belgi: 'bulut' }),
-          yarat('p', { class: 'ob-havo-xabar', role: 'status' }, xato ? 'Ob-havo olinmadi' : 'Yuklanmoqda…'),
-          xato ? yarat('button', { type: 'button', class: 'ob-havo-qayta', onclick: () => yangila(true) }, 'Qayta urinish') : null,
+          yarat('p', { class: 'ob-havo-xabar', role: 'status' }, xato ? t('Ob-havo olinmadi') : t('Yuklanmoqda…')),
+          xato && shahar ? yarat('button', { type: 'button', class: 'ob-havo-qayta', onclick: () => yangila(true) }, t('Qayta urinish')) : null,
           shaharTugma()))
       } else {
         const m = kesh.malumot
@@ -128,7 +148,7 @@ const obHavo = {
         const asosiy = holatBelgisi(m.hozir.kod, m.hozir.kun, { jonli: true })
         const harorat = p('ob-havo-harorat', daraja(m.hozir.harorat))
         eskiYozuv = p('ob-havo-eski', eskiMatni())
-        const chegara = () => bugun && yarat('p', { class: 'ob-havo-chegara', 'aria-label': `Eng yuqori ${daraja(bugun.maks)}, eng past ${daraja(bugun.min)}` },
+        const chegara = () => bugun && yarat('p', { class: 'ob-havo-chegara', 'aria-label': t('Eng yuqori {0}, eng past {1}', daraja(bugun.maks), daraja(bugun.min)) },
           yarat('b', {}, daraja(bugun.maks)), yarat('span', {}, daraja(bugun.min)))
 
         if (olcham === 'kichik') {
@@ -138,7 +158,7 @@ const obHavo = {
         } else if (olcham === 'orta') {
           karta.replaceChildren(
             b('ob-havo-hozir', b('ob-havo-qator', harorat, asosiy), p('ob-havo-nom', h.nom), shaharTugma(), eskiYozuv),
-            yarat('ul', { class: 'ob-havo-kunlar', 'aria-label': 'Keyingi kunlar' }, ...keyingiKunlar(m, hozir, 4).map((k) =>
+            yarat('ul', { class: 'ob-havo-kunlar', 'aria-label': t('Keyingi kunlar') }, ...keyingiKunlar(m, hozir, 4).map((k) =>
               yarat('li', {},
                 yarat('span', { class: 'ob-havo-kun' }, haftaKuni(k.sana)),
                 holatBelgisi(k.kod, true, { nom: holat(k.kod).nom }),
@@ -152,22 +172,22 @@ const obHavo = {
           const foiz = (n) => ((eng - n) / Math.max(1, eng - past)) * 100
           karta.replaceChildren(
             b('ob-havo-hozir',
-              b('', harorat, p('ob-havo-nom', h.nom, m.hozir.his === null ? null : yarat('span', {}, ` · his ${daraja(m.hozir.his)}`)), shaharTugma(), eskiYozuv),
+              b('', harorat, p('ob-havo-nom', h.nom, m.hozir.his === null ? null : yarat('span', {}, t(' · his {0}', daraja(m.hozir.his)))), shaharTugma(), eskiYozuv),
               b('ob-havo-ong', asosiy, chegara())),
-            yarat('ul', { class: 'ob-havo-soatlar', 'aria-label': 'Soatlik prognoz' }, ...soatlar.map((s, i) => {
+            yarat('ul', { class: 'ob-havo-soatlar', 'aria-label': t('Soatlik prognoz') }, ...soatlar.map((s, i) => {
               // Birinchi ustun tepadagi raqam bilan bir xil bo‘lsin; kesh eski bo‘lsa esa prognozning o‘zi aniqroq.
               const joriy = i === 0 && !eskirgan(kesh.vaqt, hozir) ? m.hozir : s
               return yarat('li', {},
-                yarat('span', { class: 'ob-havo-kun' }, i === 0 ? 'Hozir' : s.vaqt.slice(11, 16)),
+                yarat('span', { class: 'ob-havo-kun' }, i === 0 ? t('Hozir') : s.vaqt.slice(11, 16)),
                 holatBelgisi(joriy.kod, joriy.kun, { nom: holat(joriy.kod, joriy.kun).nom }),
                 yarat('b', {}, daraja(joriy.harorat)))
             })),
-            yarat('ul', { class: 'ob-havo-besh', 'aria-label': 'Kunlik prognoz' }, ...kunlar.map((k) => {
+            yarat('ul', { class: 'ob-havo-besh', 'aria-label': t('Kunlik prognoz') }, ...kunlar.map((k) => {
               const yolak = yarat('i', {})
               yolak.style.top = `${foiz(k.maks)}%`
               yolak.style.bottom = `${100 - foiz(k.min)}%`
               return yarat('li', {},
-                yarat('span', { class: 'ob-havo-kun' }, k.sana === chizilganSoat.slice(0, 10) ? 'Bugun' : haftaKuni(k.sana)),
+                yarat('span', { class: 'ob-havo-kun' }, k.sana === chizilganSoat.slice(0, 10) ? t('Bugun') : haftaKuni(k.sana)),
                 holatBelgisi(k.kod, true, { nom: holat(k.kod).nom }),
                 yarat('b', {}, daraja(k.maks)),
                 yarat('span', { class: 'ob-havo-yolak', 'aria-hidden': 'true' }, yolak),
@@ -179,7 +199,7 @@ const obHavo = {
     }
 
     async function yangila(majburiy = false) {
-      if (sorov) return
+      if (sorov || !shahar) return
       if (!majburiy && xato && Date.now() - urinish < QAYTA_MS) return
       // Boshqa nusxa yoki boshqa varaq yangilab qo‘ygan bo‘lishi mumkin: avval keshga qaraladi.
       const saqlangan = oqiKesh()
@@ -223,13 +243,13 @@ const obHavo = {
       const raqami = ++raqam
       const royxatId = `ob-havo-royxat${raqami}`
       const maydon = yarat('input', {
-        type: 'text', class: 'ob-havo-maydon', placeholder: 'Shahar nomi', 'aria-label': 'Shahar nomi', role: 'combobox',
+        type: 'text', class: 'ob-havo-maydon', placeholder: t('Shahar nomi'), 'aria-label': t('Shahar nomi'), role: 'combobox',
         'aria-expanded': 'false', 'aria-controls': royxatId, 'aria-autocomplete': 'list', autocomplete: 'off', spellcheck: 'false', maxlength: '60',
       })
-      const royxat = yarat('ul', { id: royxatId, class: 'ob-havo-royxat', role: 'listbox', 'aria-label': 'Topilgan shaharlar' })
+      const royxat = yarat('ul', { id: royxatId, class: 'ob-havo-royxat', role: 'listbox', 'aria-label': t('Topilgan shaharlar') })
       const holati = yarat('p', { class: 'ob-havo-holati', role: 'status' })
-      const yop = yarat('button', { type: 'button', class: 'ob-havo-yop', 'aria-label': 'Yopish', onclick: (ev) => qidiruvYop(true, ev.detail === 0) }, chizgi('M7 7l10 10M17 7L7 17'))
-      const panel = yarat('div', { class: 'ob-havo-qidiruv', role: 'dialog', tabindex: '-1', 'aria-label': 'Shaharni tanlash' },
+      const yop = yarat('button', { type: 'button', class: 'ob-havo-yop', 'aria-label': t('Yopish'), onclick: (ev) => qidiruvYop(true, ev.detail === 0) }, chizgi('M7 7l10 10M17 7L7 17'))
+      const panel = yarat('div', { class: 'ob-havo-qidiruv', role: 'dialog', tabindex: '-1', 'aria-label': t('Shaharni tanlash') },
         b('ob-havo-izlash', maydon, yop), royxat, holati)
       // Klaviaturadan ochilsa animatsiyasiz: takrorlanadigan amal kutdirmasin.
       if (e.detail === 0) panel.dataset.birdan = ''
@@ -238,7 +258,7 @@ const obHavo = {
         holati.textContent = matn
         holati.hidden = !matn
       }
-      const boshIzoh = () => yozuv(olcham === 'kichik' ? 'Open-Meteo' : 'Nomini yozing. Manba: Open-Meteo')
+      const boshIzoh = () => yozuv(olcham === 'kichik' ? 'Open-Meteo' : t('Nomini yozing. Manba: Open-Meteo'))
 
       const belgila = (i) => {
         faol = i
@@ -286,11 +306,11 @@ const obHavo = {
           const topildi = shaharlar(await r.json())
           if (bu.signal.aborted) return
           korsat(topildi)
-          yozuv(topildi.length ? '' : 'Topilmadi')
+          yozuv(topildi.length ? '' : t('Topilmadi'))
         } catch {
           if (bu.signal.aborted) return
           korsat([])
-          yozuv('Qidirib bo‘lmadi')
+          yozuv(t('Qidirib bo‘lmadi'))
         }
       }
 
@@ -308,7 +328,7 @@ const obHavo = {
           return boshIzoh()
         }
         korsat([])
-        yozuv('Qidirilmoqda…')
+        yozuv(t('Qidirilmoqda…'))
         taymer = setTimeout(izla, 300, nom)
       })
 
@@ -353,9 +373,19 @@ const obHavo = {
     /* ---------- Hayot sikli ---------- */
 
     const korinish = () => ildiz.toggleAttribute('data-yashirin', document.hidden)
+    async function shaharniAniqla() {
+      if (shahar || document.hidden) return
+      const s = await standartniTop()
+      if (tugadi || shahar) return // javob kelguncha o‘zi tanlab qo‘ydi
+      shahar = s
+      xato = !s
+      kesh = oqiKesh()
+      chiz()
+      yangila()
+    }
     const internet = () => {
       urinish = 0
-      if (!document.hidden) yangila()
+      if (!document.hidden) { yangila(); shaharniAniqla() }
     }
     document.addEventListener('visibilitychange', korinish)
     addEventListener('online', internet)
@@ -364,6 +394,8 @@ const obHavo = {
     kesh = oqiKesh()
     chiz()
     if (!document.hidden) yangila()
+    shaharniAniqla()
+    const birlikBekor = muhit.kuzat('birlik', (x) => { if (x !== birlik) { birlik = x; chiz() } })
 
     // 'soniya' faqat varaq ko‘rinib turganda keladi: alohida taymer shart emas.
     const bekorQil = muhit.kuzat('soniya', () => {
@@ -378,6 +410,8 @@ const obHavo = {
     })
 
     return () => {
+      tugadi = true
+      birlikBekor()
       bekorQil()
       sorov?.abort()
       sorov = null

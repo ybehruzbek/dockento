@@ -1,9 +1,8 @@
 import { harakatsiz, JONLI } from './harakat.js'
 import { kuzat } from './manba.js'
+import { sanaMatni } from './til.js'
 import { $, yarat } from './umumiy.js'
 
-const KUNLAR = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba']
-const OYLAR = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
 const ikki = (n) => String(n).padStart(2, '0')
 
 /** Raqam almashganda eskisi yuqoriga xiralashib chiqadi, yangisi pastdan prujina bilan keladi. */
@@ -28,6 +27,6 @@ export function soatniBoshla() {
     oldingi = d.getTime()
     joylar.forEach((j, i) => raqamQoy(j, matn[i], jonli))
     $('#vaqt').textContent = `${matn.slice(0, 2)}:${matn.slice(2, 4)}`
-    $('#sana').textContent = `${KUNLAR[d.getDay()]}, ${d.getDate()}-${OYLAR[d.getMonth()]}`
+    $('#sana').textContent = sanaMatni(d)
   })
 }

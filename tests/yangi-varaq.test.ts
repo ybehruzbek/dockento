@@ -3,8 +3,10 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
 import { egri, qadam } from '../harakat.js'
 import { bogla, hajm, joylashtir, qadamla, yaroqliVidjetlar } from '../joylash.js'
-import { boshlangich, guruhSur, saytManzili, saytNomi, saytOchir, saytQoy, saytSur, saytTop, yaroqli } from '../saytlar.js'
+import { boshlangich, tayyorGuruhlar, yangilari, guruhSur, saytManzili, saytNomi, saytOchir, saytQoy, saytSur, saytTop, yaroqli } from '../saytlar.js'
 import { silliqYol, tezlikMatni } from '../tezlik.js'
+import { EN, t as tarjima } from '../til.js'
+import { zaxiraOqi, zaxiraYasa } from '../zaxira.js'
 
 const ILDIZ = new URL('../', import.meta.url)
 type Guruh = { nom: string; saytlar: { nom: string; url: string }[] }
@@ -124,9 +126,50 @@ test('yangi varaq: kerakli fayllar bor, matnda kirill va ASCII apostrof yo‘q',
   const m = JSON.parse(readFileSync(new URL('manifest.json', ILDIZ), 'utf8'))
   const fonlar = ['shafaq', 'okean', 'qum'].flatMap((f) => ['kun', 'tun'].flatMap((v) => [`fon/${f}-${v}.webp`, `fon/${f}-${v}-kichik.webp`]))
   for (const f of [m.chrome_url_overrides.newtab, ...Object.values<string>(m.icons), 'shrift/dm-sans.woff2', ...fonlar]) assert.ok(existsSync(new URL(f, ILDIZ)), f)
-  for (const f of readdirSync(ILDIZ, { recursive: true }).map(String).filter((n) => !/^(yordamchi|sinov|tests|node_modules|\.git)\b/.test(n)).filter((n) => /\.(html|js|json|css|md)$/.test(n))) {
+  for (const f of readdirSync(ILDIZ, { recursive: true }).map(String).filter((n) => !/^(yordamchi|sinov|tests|dokon|node_modules|\.git)\b/.test(n)).filter((n) => /\.(html|js|json|css|md)$/.test(n))) {
     const t = readFileSync(new URL(f, ILDIZ), 'utf8')
     assert.doesNotMatch(t, /[\u0400-\u04FF]/, `${f}: kirill`)
     assert.doesNotMatch(t, /[oOgG]'[a-z]/, `${f}: ASCII apostrof`)
   }
+})
+
+test('til: koddagi va sahifadagi har matnning inglizchasi bor', () => {
+  const kodlar = [...readdirSync(ILDIZ), ...readdirSync(new URL('vidjetlar/', ILDIZ)).map((n) => `vidjetlar/${n}`)].filter((n) => n.endsWith('.js') && n !== 'til.js')
+  const matnlar = kodlar.flatMap((f) => [...readFileSync(new URL(f, ILDIZ), 'utf8').matchAll(/\bt\('([^']+)'/g)].map((m) => m[1]))
+  const html = readFileSync(new URL('sahifa.html', ILDIZ), 'utf8')
+  matnlar.push(...[...html.matchAll(/aria-label="([^"]+)"/g), ...html.matchAll(/>([^<>\n]*[a-z]{2}[^<>\n]*)</g)].map((m) => m[1].trim()))
+  assert.ok(matnlar.length > 100, String(matnlar.length))
+  assert.deepEqual([...new Set(matnlar)].filter((x) => !(x in EN)), [])
+  // Qiymat o‘rinlari ikkala tilda bir xil.
+  for (const [uz, en] of Object.entries(EN)) assert.deepEqual(en.match(/\{\d\}/g)?.sort() ?? [], uz.match(/\{\d\}/g)?.sort() ?? [], uz)
+  assert.equal(tarjima('“{0}” o‘chirildi', 'A$&'), '“A$&” o‘chirildi')
+})
+
+test('zaxira: qaytib o‘qiladi, begona va xavfli yozuvlar tushib qoladi', () => {
+  const T = { soat: ['kichik'] }
+  const xotira: Record<string, string> = { 'yv-guruhlar': JSON.stringify([{ id: 'g', nom: 'G', saytlar: [{ id: '1', nom: 'a', url: 'https://a.uz/' }, { id: '2', nom: 'x', url: 'javascript:1' }] }]), 'yv-vidjetlar': '[{"id":"1","tur":"soat","olcham":"kichik","chet":"ong","u":1,"q":0,"sozlama":{}}]', 'yv-fon': 'qum', 'yv-ob-havo:1,2': 'kesh' }
+  const matn = zaxiraYasa((k) => xotira[k] ?? null, new Date(0))
+  assert.doesNotMatch(matn, /kesh/)
+  const z = zaxiraOqi(matn, T)!
+  assert.deepEqual([z.guruhSoni, z.saytSoni, Object.keys(z.yozuvlar)], [1, 1, ['yv-guruhlar', 'yv-vidjetlar', 'yv-fon']])
+  assert.doesNotMatch(z.yozuvlar['yv-guruhlar'], /javascript/)
+  assert.equal(zaxiraOqi(JSON.stringify(xotira), T)!.saytSoni, 1, 'eski, o‘ramsiz nusxa ham o‘qiladi')
+  assert.equal(zaxiraOqi(JSON.stringify({ ...xotira, 'yv-fon': 'x', 'yv-til': 5, boshqa: '1' }), T)!.yozuvlar['yv-fon'], undefined)
+  for (const m of ['', 'salom', 'null', '[]', '{}', '{"yv-guruhlar":"5"}', '{"dastur":"dockento"}']) assert.equal(zaxiraOqi(m, T), null, m)
+})
+
+test('xatcho‘plar: Dock’da bori ikkinchi marta qo‘shilmaydi', () => {
+  const s = (url: string) => ({ id: url, nom: url, url })
+  const bor = [{ id: 'A', nom: 'A', saytlar: [s('https://a.uz/')] }]
+  assert.deepEqual(yangilari(bor, [{ id: 'B', nom: 'B', saytlar: [s('https://a.uz/'), s('https://b.uz/')] }, { id: 'C', nom: 'C', saytlar: [s('https://a.uz/')] }]).map((g) => [g.id, g.saytlar.length]), [['B', 1]])
+  const tayyor = tayyorGuruhlar()
+  assert.deepEqual(yaroqli(tayyor), tayyor)
+})
+
+test('do‘kon: o‘rnatishda faqat belgi ruxsati, qolgani so‘raladi', () => {
+  const m = JSON.parse(readFileSync(new URL('manifest.json', ILDIZ), 'utf8'))
+  assert.deepEqual(m.permissions, ['favicon', 'nativeMessaging'])
+  assert.deepEqual(m.optional_permissions, ['bookmarks', 'topSites'])
+  assert.equal(m.host_permissions, undefined)
+  for (const til of ['en', 'uz']) assert.ok(JSON.parse(readFileSync(new URL(`_locales/${til}/messages.json`, ILDIZ), 'utf8')).tavsif.message.length <= 132)
 })

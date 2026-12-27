@@ -1,5 +1,6 @@
 import { harakatsiz, qadam } from '../harakat.js'
 import { silliqYol, tezlikMatni } from '../tezlik.js'
+import { t } from '../til.js'
 import { chizgi, yarat } from '../umumiy.js'
 import { raqamYoz } from './soat.js'
 
@@ -95,12 +96,12 @@ function grafikYasa() {
 
 const tezlikVidjeti = {
   id: 'tezlik',
-  nom: 'Internet tezligi',
+  nom: t('Internet tezligi'),
   olchamlar: ['kichik', 'orta'],
   boshla(joy, muhit) {
     const orta = muhit.olcham === 'orta'
-    const past = yozuv('tezlik-past', 'Yuklab olish', orta ? PASTGA : null)
-    const yuqori = yozuv('tezlik-yuqori', 'Yuborish', YUQORIGA)
+    const past = yozuv('tezlik-past', t('Yuklab olish'), orta ? PASTGA : null)
+    const yuqori = yozuv('tezlik-yuqori', t('Yuborish'), YUQORIGA)
     const halqa = orta ? null : halqaYasa()
     const grafik = orta ? grafikYasa() : null
     const choqqiMatn = yarat('span', { class: 'tezlik-choqqi' })
@@ -119,8 +120,8 @@ const tezlikVidjeti = {
       const h = yordamchi === 'yoq' ? 'yoq' : !ulangan ? 'uzilgan' : 'bor'
       if (karta.dataset.holat === h) return
       karta.dataset.holat = h
-      sarlavha.textContent = h === 'yoq' ? 'Dastur yo‘q' : h === 'uzilgan' ? 'Internet yo‘q' : ''
-      izoh.textContent = h === 'yoq' ? 'Tezlik uchun yordamchi dasturni o‘rnating' : h === 'uzilgan' ? 'Ulanishni tekshiring' : ''
+      sarlavha.textContent = h === 'yoq' ? t('Dastur yo‘q') : h === 'uzilgan' ? t('Internet yo‘q') : ''
+      izoh.textContent = h === 'yoq' ? t('Tezlik uchun yordamchi dasturni o‘rnating') : h === 'uzilgan' ? t('Ulanishni tekshiring') : ''
     }
 
     const obunalar = [
@@ -137,7 +138,7 @@ const tezlikVidjeti = {
         yuqori.qoy(x.yuqori)
         halqa?.toldir(x.ulangan ? x.past / choqqi : 0)
         grafik?.qosh(x.past)
-        if (orta) raqamYoz(choqqiMatn, `eng yuqori ${tezlikMatni(Math.max(...namunalar.map((n) => n[1]))).join(' ')}`)
+        if (orta) raqamYoz(choqqiMatn, t('eng yuqori {0}', tezlikMatni(Math.max(...namunalar.map((n) => n[1]))).join(' ')))
       }),
     ]
 

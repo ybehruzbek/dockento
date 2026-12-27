@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   STANDART_SHAHAR, ajrat, bugungi, daraja, eskirgan, haftaKuni, holat, joySoati, keshKaliti, keshOqi, keyingiKunlar,
   keyingiSoatlar, prognozURL, qanchaOldin, qidiruvURL, shaharYaroqli, shaharlar,
+  mahalliyShahar, standartBirlik, zonadagiShahar, zonaShahri,
 } from '../vidjetlar/ob-havo-manba.js'
 
 // 2026-12-27 haqiqiy javobidan qisqartirilgan (Toshkent, UTC+5); soatlar yarim tun atrofida olingan.
@@ -101,4 +102,19 @@ test('ob-havo: shahar qidiruvi javobi, hafta kuni va eskirish', () => {
   assert.deepEqual(['2026-12-27', '2026-12-28', '2027-01-02'].map(haftaKuni), ['Ya', 'Du', 'Sh'])
   assert.deepEqual([0, 5 * 60e3, 2 * 3600e3, 50 * 3600e3].map(qanchaOldin), ['hozirgina', '5 daqiqa oldin', '2 soat oldin', '2 kun oldin'])
   assert.deepEqual([0, 19 * 60e3, 20 * 60e3, -1].map((d) => eskirgan(1000, 1000 + d)), [false, false, true, true])
+})
+
+test('ob-havo: shahar va birlik vaqt mintaqasidan', () => {
+  assert.deepEqual(['America/New_York', 'Asia/Tashkent', 'America/Argentina/Buenos_Aires', 'UTC', 'Etc/GMT+5', undefined].map(zonaShahri), ['New York', 'Tashkent', 'Buenos Aires', null, null, null])
+  assert.deepEqual(['America/New_York', 'America/Indiana/Knox', 'Pacific/Honolulu', 'Europe/London', 'America/Toronto', 'Asia/Tashkent', undefined].map(standartBirlik), ['f', 'f', 'f', 'c', 'c', 'c', 'c'])
+  assert.equal(mahalliyShahar('Asia/Samarkand'), STANDART_SHAHAR)
+  assert.equal(mahalliyShahar('Europe/Paris'), null)
+  const r = (timezone: string, latitude: number) => ({ name: 'Paris', latitude, longitude: 2, timezone })
+  assert.equal(zonadagiShahar({ results: [r('America/Chicago', 33), r('Europe/Paris', 48)] }, 'Europe/Paris')!.lat, 48)
+  assert.equal(zonadagiShahar({ results: [r('America/Chicago', 33)] }, 'Europe/Paris')!.lat, 33)
+  assert.equal(zonadagiShahar({}, 'Europe/Paris'), null)
+})
+
+test('ob-havo: Farengeyt', () => {
+  assert.deepEqual([0, -40, 43, -18, null].map((n) => daraja(n, 'f')), ['32°', '−40°', '109°', '0°', '–'])
 })

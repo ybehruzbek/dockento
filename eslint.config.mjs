@@ -4,7 +4,7 @@ import globals from 'globals'
 import ts from 'typescript-eslint'
 
 export default ts.config(
-  globalIgnores(['sinov/natija/']),
+  globalIgnores(['sinov/natija/', 'dokon/']),
   js.configs.recommended,
   ts.configs.recommended,
   // Portfolio’dagi (eslint-config-next) daraja saqlangan: bular ogohlantirish, xato emas.

@@ -21,7 +21,9 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 - **Dock:** ikki qator, guruhlar, kattalashish, sudrash, “+” ustiga tashlab yangi guruh, tahrirlash. 60 saytgacha sinalgan.
 - **Ko‘rinish:** 3 fon (Shafaq, Okean, Qum; kun va tun), yorug‘/qorong‘i/avto, katta soatni yashirish.
 - **Yordamchi dastur** (`yordamchi/`, C#, 16 KB): tezlik va musiqani beradi. Behro‘zning kompyuterida o‘rnatilgan (HKCU yozuvi).
-- Oxirgi tekshiruv: 68 test, tsc va eslint xatosiz (`sinov/` da 8 ta ogohlantirish); Chrome’dagi sinovlar xatosiz; mustaqil ko‘rikdagi 12 topilma tuzatilgan.
+- **0.5.0, bepul versiyaning 1-bosqichi (2026-12-27):** inglizcha va o‘zbekcha til, °C/°F, shahar vaqt mintaqasidan, birinchi ochilish oynasi,
+  zaxira olish va tiklash, xatcho‘p ruxsati faqat kerakda, `node dokon.mjs` bilan do‘kon versiyasi (musiqa va tezliksiz).
+- Oxirgi tekshiruv: 25 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi 5 sinov xatosiz.
 
 ## Fayllar
 
@@ -31,13 +33,16 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 | `maydon.js`, `joylash.js` | Vidjetlar ish stoli va joylash hisobi (DOM’siz, testli) |
 | `manba.js` | Jonli ma’lumot: soniya, tezlik, musiqa, yordamchi holati; buyruqlar |
 | `dock.js`, `saytlar.js` | Dock va guruhlar mantiqi (DOM’siz qismi testli) |
+| `til.js`, `_locales/` | Tarjimalar (`t()`), do‘kondagi tavsif |
+| `zaxira.js`, `dokon.mjs` | Zaxira fayli; do‘kon versiyasini yig‘ish |
 | `soat.js`, `tezlik.js`, `harakat.js`, `oynalar.js`, `umumiy.js` | Katta soat, tezlik matni, prujina va FLIP, menyu va oyna, yordamchilar |
 | `vidjetlar/` | Har vidjet `.js` + `.css`; ro‘yxati `royxat.js`, ranglari `asos.css` |
 | `yordamchi/` | `Tezlik.cs`, `Musiqa.cs`; `yig.ps1` yig‘adi, `ornat.ps1` Chrome’ga ulaydi |
 | `mavzu/` | Chrome paneli uchun ixtiyoriy yorug‘ mavzu |
 | `sinov/` | Haqiqiy Chrome’da sinov skriptlari |
 
-Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-mavzu`, `yv-katta-soat`, `yv-ob-havo:<lat>,<lon>`.
+Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-mavzu`, `yv-katta-soat`, `yv-til`, `yv-birlik`, `yv-standart-shahar`, `yv-salom`
+(birinchi oyna hali yopilmagan), `yv-ob-havo:<lat>,<lon>`.
 
 ## Sinash
 
@@ -45,6 +50,7 @@ Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-ma
 cd /e/dockento
 npm test && npx tsc && npx eslint .
 node sinov/vidjetlar.mjs sinov/natija   # yana: dock, holatlar, soat
+node dokon.mjs && node sinov/dokon.mjs sinov/natija/dokon   # do‘kon versiyasi, AQSh foydalanuvchisi ko‘zi bilan
 ```
 
 Sinov skriptlari vaqtinchalik Chrome profilida ishlaydi va suratlarni ko‘rsatilgan papkaga yozadi. Behro‘zning Chrome profiliga tegilmaydi.
@@ -74,7 +80,7 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
 
 - Musiqa vidjetining pauza va o‘tkazish tugmalari Behro‘zning haqiqiy pleyerida bosib ko‘rilmagan (sinov pleyerida oldingi ko‘rinishi ishlagan;
   keyin pauza “almashtir”dan aniq “ijro/pauza” buyrug‘iga o‘zgartirildi).
-- `sinov/dock.mjs` yarmida yiqiladi: vidjetga aylantirilgan `#tezlik` elementini qidiradi (ko‘chirishdan oldin ham shunday edi).
+- Chrome’ning xatcho‘p ruxsati oynasi haqiqiy bosish bilan sinalmagan: headless Chrome’da bosib bo‘lmaydi, sinovlar ruxsati bor nusxada yuradi.
 - Sensorli ekran va ekran o‘quvchi bilan sinalmagan.
 - Dock surilib ketadigan darajada to‘lsa, sayt nomi ustida chiqmaydi.
 - Hyper-V tashqi kommutatori yoki PPPoE’da yordamchi “Internet yo‘q” deyishi mumkin.
@@ -89,14 +95,28 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
   xizmati O‘zbekistondan mumkin emas. MSIX yo‘li tekshirilmagan.
 - **Litsenziya:** Open-Meteo’ning bepul tarifi pulli mahsulotda mumkin emas (muqobil: WeatherAPI yoki pullik tarif). DM Sans mumkin, litsenziya
   matni ilova qilinadi. Nom va reklamada “macOS”, “Apple” ishlatilmaydi.
-- **Tavsiya etilgan yo‘l:** 1) Behro‘z bir hafta o‘zi ishlatadi; 2) tezlik va musiqasiz bepul versiya; 3) talab bo‘lsa pullisi.
+- **Tavsiya etilgan yo‘l:** **qaror (Behro‘z, 2026-12-27):** bir qismi bepul, keyin pulli qismi (Pro) ham bo‘ladi.
+  Avval musiqa va tezliksiz bepul versiya; Pro’ga musiqa, tezlik, qo‘shimcha fonlar taklif qilingan, hali tasdiqlanmagan.
+
+## Kelishilgan qarorlar (premium reja)
+
+- 2026-12-27: asosiy xaridor chet elliklar: inglizcha, dollarda. O‘zbekcha til qo‘shimcha bo‘lib qoladi.
+- 2026-12-27: Dockento ham chiroyli ish stoli, ham ichida yashaydigan jonli yordamchi (ikkalasi teng).
+- 2026-12-27: qahramon va logo: **Chiroqdum**, “sirli” varianti (C). Dumidagi oy-chiroq holatini bildiradi. Fayllar: `logo/v6-sirli-*.svg`,
+  jonli namuna: `logo/jonli.html`. Shakli tasdiqlangan. Logo: `logo/logo.svg` (48 px dan katta), `logo/logo-kichik.svg` (16 va 32 px),
+  `logo/logo-dokon.svg` (atrofi bo‘sh, 128 px). Kengaytma ikonkalari `ikonka/` da shulardan chiqarilgan. Bulut, plitka va hayvon variantlari rad etilgan. Foydalanuvchi rangi va qismlarini o‘zgartira olsin.
+- Yordamchi rejasi: avval yangi varaqda AI’siz buyruqlar (ob-havo, musiqa, sayt ochish), keyin ixtiyoriy ruxsat bilan hamma saytlarda, erkin
+  suhbat Pro’da. Harakat, ovoz va buyruq mantig‘i `E:\portfolio` dagi Numbo’dan olinadi (`components/NumboPet.tsx`, `lib/numbo*.ts`).
+- Hali ochiq: Pro tarkibi, narx, nom (tovar belgisi), Chiroqdumning ismi.
 
 ## Keyingi qadamlar
 
 1. **Ko‘chirishning oxiri:** eski papka va portfolio’dagi qoldiqlar 2026-12-27 da o‘chirildi. Behro‘z `sinov/natija/kochirish.html` dagi tugmani
    bosib, guruhlari qaytganini tasdiqlagach, `sinov/natija/` dagi zaxira va ko‘chirish sahifasi o‘chiriladi. Ungacha zaxira yagona nusxa.
 2. Behro‘z ishlatib topgan kamchiliklar.
-3. Chiqarishdan oldin: domen va tovar belgisi, inglizcha tarjima, maxfiylik sahifasi, yordamchisiz rejim (tezlik va musiqa bo‘lmasa ham chiroyli ko‘rinishi).
+3. Bepul versiyaning 2-bosqichi: maxfiylik sahifasi, do‘kon tavsifi va rasmlari, ZIP, DM Sans litsenziya matni.
+4. Behro‘zdan: domen, tovar belgisi, do‘kon hisobi.
+5. Pro: to‘lov (Paddle yoki Polar), litsenziya kaliti, yordamchiga imzo, pullik ob-havo manbasi.
 
 ## Shu suhbatdagi boshqa loyiha
 

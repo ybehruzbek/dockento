@@ -24,12 +24,12 @@ Fayl o‘zgarsa, yangi varaqni qayta ochish kifoya; `manifest.json` o‘zgarsa, 
 - Vidjetni sudrang: boshqalari chetlanadi. O‘ng tugma: o‘lchami yoki olib tashlash. Bo‘sh joyda o‘ng tugma: vidjet qo‘shish.
 - Klaviatura: vidjet fokusda bo‘lsa Alt + strelkalar suradi, Delete olib tashlaydi.
 - Musiqa vidjeti Windows’da ijro etilayotgan pleyerni (Spotify, YouTube va boshqalar) ko‘rsatadi va boshqaradi.
-- Ob-havo: shahar nomini bosib almashtiriladi. Open-Meteo’ga faqat tanlangan shahar koordinatasi yuboriladi.
+- Ob-havo: shahar nomini bosib almashtiriladi. Open-Meteo’ga faqat shahar koordinatasi yoki qidirilgan nom yuboriladi. Shahar tanlanmagan bo‘lsa, vaqt mintaqasidagi shahar olinadi.
 - Belgini sudrang: guruh ichida yoki guruhlar orasida ko‘chadi. “+” ustiga tashlansa, yangi guruh ochiladi. Esc bekor qiladi.
 - Belgida o‘ng tugma: tahrirlash, o‘chirish. Guruh nomini bosing: nomini o‘zgartirish, surish, o‘chirish.
-- Birinchi ochilishda guruhlar xatcho‘plar paneli (papkalar alohida guruh) va ko‘p kiriladigan saytlardan yig‘iladi. Keyin
-  xatcho‘plarga bog‘liq emas.
-- Fon va mavzu: o‘ng pastdagi tugma.
+- Birinchi ochilishda tanlaysiz: tayyor saytlar yoki xatcho‘plar paneli (papkalar alohida guruh) va ko‘p kiriladigan saytlar. Chrome
+  ruxsatni faqat ikkinchisida so‘raydi. Keyin ham sozlamadan olish mumkin: Dock’da bori takrorlanmaydi.
+- Fon, mavzu, til (inglizcha, o‘zbekcha), °C/°F, zaxira olish va tiklash: o‘ng pastdagi tugma.
 
 ## Tuzilishi
 
@@ -38,6 +38,9 @@ Fayl o‘zgarsa, yangi varaqni qayta ochish kifoya; `manifest.json` o‘zgarsa, 
 - `saytlar.js`: manzil va guruh mantiqi (testlari `tests/yangi-varaq.test.ts`).
 - `yordamchi/`: tarmoq hisoblagichi va ijro etilayotgan musiqani o‘qiydigan kichik Windows dasturi (kodi o‘zgarsa `yig.ps1`). Kengaytmaning o‘zi buni qila olmaydi. Faqat varaq
   ko‘rinib turganda ishlaydi, internetga so‘rov yubormaydi.
+- `til.js`: tarjimalar. Kodda o‘zbekcha matn kalit bo‘ladi: `t('Saqlash')`; inglizchasi `EN` ga qo‘shilmasa test yiqiladi.
+- `zaxira.js`: zaxira faylini yasash va tekshirib o‘qish.
+- `dokon.mjs`: `node dokon.mjs` do‘kon versiyasini `dokon/` ga yig‘adi (`key`, yordamchi, musiqa va tezliksiz).
 - `mavzu/`: Chrome panellari uchun ixtiyoriy yorug‘ mavzu, xuddi shunday yuklanadi.
 
-Guruhlar va vidjetlar shu kompyuterda, kengaytmaning o‘z xotirasida turadi. Kengaytma o‘chirilsa, ular ham o‘chadi.
+Guruhlar va vidjetlar shu kompyuterda, kengaytmaning o‘z xotirasida turadi. Kengaytma o‘chirilsa, ular ham o‘chadi: oldin sozlamadan zaxira oling.

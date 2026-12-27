@@ -25,7 +25,7 @@ try {
 
   const V=()=>js('JSON.stringify([...document.querySelectorAll("#maydon .vidjet-qobiq")].map(e=>[e.ariaLabel.split(" ")[0],e.dataset.olcham[0],e.hidden?"-":e.offsetLeft+","+e.offsetTop].join(" ")))')
   const kl=async(key,vk,modifiers=0)=>{await yubor('Input.dispatchKeyEvent',{type:'keyDown',key,code:key,windowsVirtualKeyCode:vk,modifiers},s);await yubor('Input.dispatchKeyEvent',{type:'keyUp',key,code:key,windowsVirtualKeyCode:vk,modifiers},s)}
-  await olcham(1536,696); await mavzu('dark'); await uxla(3000); L(await V()); await rasm('v1')
+  await olcham(1536,696); await mavzu('dark'); await uxla(3000); await js('document.querySelector("#oyna").close()'); await uxla(300); L(await V()); await rasm('v1')
   // Klaviatura: kalendarni chapga o‘tkazish
   await js('document.querySelector("[aria-label^=Kalendar]").focus()'); for(let i=0;i<9;i++){await kl('ArrowLeft',37,1);await uxla(60)} await uxla(500); L('klaviatura:', await V(), '| fokus', await js('document.activeElement.ariaLabel'))
   await kl('Delete',46); await uxla(300); L('Delete:', await V(), '| fokus', await js('document.activeElement.textContent')); await js('document.activeElement.click()'); await uxla(500); L('qaytdi:', await V(), '| fokus', await js('document.activeElement.ariaLabel'))

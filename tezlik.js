@@ -1,9 +1,11 @@
+import { til } from './til.js'
+
 /** Bayt/s → [son, birlik]. Kichik oqim KB’da: “0,0 MB/s” hech narsa demaydi. */
 export function tezlikMatni(b) {
   const kb = b / 1024
   if (kb < 1000) return [String(Math.round(kb)), 'KB/s']
   const mb = kb / 1024
-  return [mb.toFixed(mb < 100 ? 1 : 0).replace('.', ','), 'MB/s']
+  return [mb.toFixed(mb < 100 ? 1 : 0).replace('.', til === 'en' ? '.' : ','), 'MB/s']
 }
 
 /** Nuqtalardan silliq chiziq (qo‘shni nuqtalar o‘rtasidan o‘tadi, shuning uchun oshib ketmaydi). */

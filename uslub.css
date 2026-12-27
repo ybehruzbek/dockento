@@ -99,7 +99,13 @@ body[data-sudrash] .yorliq{opacity:0!important}
 .sozla:active{transform:scale(.92)}
 .sozla svg{width:19px;height:19px}
 #sozlama{right:20px;bottom:64px;padding:16px;border-radius:22px;transform-origin:calc(100% - 18px) 100%}
-#sozlama h2:not(:first-child){margin-top:16px}
+#sozlama{max-height:calc(100vh - 80px);overflow:auto;scrollbar-width:none}
+#sozlama h2:not(:first-child),.juft h2{margin-top:16px}
+#sozlama .tanlov{margin-top:10px;flex-wrap:nowrap}
+.juft{display:flex;gap:10px}
+.juft>*{flex:1 1 auto}
+.juft .keng{margin-top:8px}
+#sozlama h2+.keng{margin-top:10px}
 #fonlar{display:flex;gap:11px;margin-top:10px}
 #fonlar button{width:78px;height:52px;border-radius:12px;background:var(--tanlov) 50%/cover;box-shadow:0 0 0 1px var(--chiziq);transition:transform 160ms var(--ease)}
 #fonlar button:active{transform:scale(.95)}
@@ -148,6 +154,8 @@ body[data-sudrash] .yorliq{opacity:0!important}
 .maydon>span,.taklif>span{display:block;margin-bottom:5px;font-size:13px;font-weight:500;color:var(--soft)}
 .maydon input{width:100%;height:40px;padding:0 13px;border:0;border-radius:11px;background:var(--tanlov);font-size:15px;outline-offset:0;user-select:text}
 ::placeholder{color:var(--muted);opacity:1}
+#oyna p:not(#xato){color:var(--soft)}
+#oyna .izoh{margin-top:14px;font-size:13px}
 #xato{margin-top:6px;font-size:13px;color:var(--xavf)}
 #xato:empty{display:none}
 .tanlov button{flex:none}
@@ -156,6 +164,8 @@ body[data-sudrash] .yorliq{opacity:0!important}
 .taklif:empty{display:none}
 .taklif>span{flex-basis:100%;margin:0}
 .taklif button{display:flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 8px;border-radius:999px;background:var(--tanlov);font-size:13px;font-weight:500}
+.taklif button.oddiy{padding:0 13px}
+.taklif b{font-weight:700}
 .taklif img{width:16px;height:16px}
 .tugmalar{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
 .tugmalar button{height:36px;padding:0 17px;border-radius:999px;background:var(--tanlov);font-weight:600;transition:transform 140ms var(--ease)}

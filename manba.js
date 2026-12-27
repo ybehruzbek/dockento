@@ -3,7 +3,7 @@ import { kengaytma } from './umumiy.js'
 // Vidjetlar ma’lumotni shu yerdan oladi: bitta ulanish va bitta soat hammaga xizmat qiladi, vidjet soni ortsa ham yuk ortmaydi.
 const obunalar = new Map(), oxirgi = new Map()
 
-function tarqat(manba, qiymat) {
+export function tarqat(manba, qiymat) {
   oxirgi.set(manba, qiymat)
   for (const fn of obunalar.get(manba) ?? []) {
     // Bitta vidjetdagi xato qolganlarini to‘xtatmasin.

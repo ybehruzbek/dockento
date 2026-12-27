@@ -30,6 +30,12 @@ export const oqi = (kalit, standart) => {
 }
 export const saqla = (kalit, qiymat) => localStorage.setItem(kalit, JSON.stringify(qiymat))
 
+/** Ixtiyoriy ruxsatlar; berilmasa yoki oyna yopilsa false. Faqat bosish hodisasi ichida chaqiriladi. */
+export async function ruxsatOl(...permissions) {
+  if (kengaytma && permissions.every((r) => kengaytma[r])) return true // allaqachon berilgan
+  try { return Boolean(await kengaytma?.permissions.request({ permissions })) } catch { return false }
+}
+
 let xabarVaqti = 0
 
 /** Tepadagi qisqa xabar; tugma berilsa (masalan “Qaytarish”) bosilganda ishni bajaradi. */

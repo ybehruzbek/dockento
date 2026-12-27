@@ -1,4 +1,5 @@
 import { harakatsiz } from '../harakat.js'
+import { t } from '../til.js'
 import { yarat } from '../umumiy.js'
 
 const NS = 'http://www.w3.org/2000/svg'
@@ -105,7 +106,7 @@ function kichik(joy, muhit) {
       const yopilgan = Math.abs(X - 72 - kx) < 50 && (pastda ? Y > 102 : Y < 42)
       if (kesilgan || yopilgan) el.style.opacity = '0'
     }
-    karta.setAttribute('aria-label', `Soat ${s}:${String(m).padStart(2, '0')}`)
+    karta.setAttribute('aria-label', t('Soat {0}', `${s}:${String(m).padStart(2, '0')}`))
     if (!harakatsiz()) chiroq.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)', offset: 0.3 }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' })
   })
 }
@@ -147,14 +148,14 @@ function katta(joy, muhit) {
     s = ys
     daqiqaMil.style.transform = `rotate(${m.toFixed(3)}deg)`
     soatMil.style.transform = `rotate(${s.toFixed(3)}deg)`
-    karta.setAttribute('aria-label', `Soat ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`)
+    karta.setAttribute('aria-label', t('Soat {0}', `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`))
   })
   return () => { obuna(); aylanish?.cancel() }
 }
 
 const soatVidjeti = {
   id: 'soat',
-  nom: 'Soat',
+  nom: t('Soat'),
   olchamlar: ['kichik', 'katta'],
   boshla(joy, muhit) {
     const toxtat = (muhit.olcham === 'katta' ? katta : kichik)(joy, muhit)

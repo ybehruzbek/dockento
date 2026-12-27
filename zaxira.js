@@ -1,0 +1,37 @@
+// Zaxira fayli: DOM’siz, Node testida ham ishlaydi. Ob-havo keshi va yordamchi yozuvlar kirmaydi.
+import { yaroqliVidjetlar } from './joylash.js'
+import { yaroqli } from './saytlar.js'
+
+const TANLOV = {
+  'yv-fon': ['shafaq', 'okean', 'qum'], 'yv-mavzu': ['auto', 'light', 'dark'], 'yv-katta-soat': ['0', '1'],
+  'yv-til': ['uz', 'en'], 'yv-birlik': ['c', 'f'],
+}
+
+/** @param {(kalit: string) => string | null} ol */
+export function zaxiraYasa(ol, sana) {
+  const malumot = Object.fromEntries(['yv-guruhlar', 'yv-vidjetlar', ...Object.keys(TANLOV)].map((k) => [k, ol(k)]).filter(([, q]) => q !== null))
+  return JSON.stringify({ dastur: 'dockento', versiya: 1, sana: sana.toISOString(), malumot }, null, 2)
+}
+
+/**
+ * Fayl matni → tozalangan yozuvlar va soni; Dockento zaxirasi bo‘lmasa null. Fayl begona bo‘lishi mumkin: faqat tanish kalitlar
+ * va tekshirilgan qiymatlar o‘tadi (javascript: manzillar ham shu yerda tushib qoladi).
+ */
+export function zaxiraOqi(matn, turlar) {
+  try {
+    const x = JSON.parse(matn)
+    const m = x?.dastur === 'dockento' ? x.malumot : x // eski nusxada yozuvlar o‘ramsiz turadi
+    const guruhlar = yaroqli(JSON.parse(m['yv-guruhlar']))
+    if (!guruhlar) return null
+    /** @type {Record<string, string>} */
+    const yozuvlar = { 'yv-guruhlar': JSON.stringify(guruhlar) }
+    if (typeof m['yv-vidjetlar'] === 'string') {
+      const v = yaroqliVidjetlar(JSON.parse(m['yv-vidjetlar']), turlar)
+      if (v) yozuvlar['yv-vidjetlar'] = JSON.stringify(v)
+    }
+    for (const [k, mumkin] of Object.entries(TANLOV)) if (mumkin.includes(m[k])) yozuvlar[k] = m[k]
+    return { yozuvlar, guruhSoni: guruhlar.length, saytSoni: guruhlar.reduce((n, g) => n + g.saytlar.length, 0) }
+  } catch {
+    return null
+  }
+}

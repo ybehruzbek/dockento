@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { ruxsatliNusxa } from './nusxa.mjs'
 // Chrome’da haqiqiy sinov: node sinov/<nom>.mjs <suratlar uchun bo‘sh papka>
 const papka = resolve(process.argv[2]), t0 = Date.now(), L = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ...a)
 const c = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'yv-sinov-'))}`, '--no-first-run', '--window-size=1536,800', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] })
@@ -11,7 +12,7 @@ const yubor = (method, params = {}, sessionId) => new Promise((a, b) => { kut.se
 const uxla = (ms) => new Promise((r) => setTimeout(r, ms))
 setTimeout(() => { L('VAQT TUGADI', xato); c.kill(); process.exit(1) }, 55000)
 try {
-  L('id', (await yubor('Extensions.loadUnpacked', { path: resolve(import.meta.dirname, '..') })).id)
+  L('id', (await yubor('Extensions.loadUnpacked', { path: ruxsatliNusxa() })).id)
   const { targetId } = await yubor('Target.createTarget', { url: 'chrome://newtab/' })
   const { sessionId: s } = await yubor('Target.attachToTarget', { targetId, flatten: true })
   for (const m of ['Page', 'Runtime', 'Log']) await yubor(m + '.enable', {}, s)
@@ -27,7 +28,8 @@ try {
    for(const [n,r] of [['Server',[['Dokploy','https://dokploy.com/'],['Cloudflare','https://dash.cloudflare.com/']]],['Ish',[['Upwork','https://upwork.com/'],['Eskiz','https://eskiz.uz/'],['Google Play','https://play.google.com/'],['JTTE','https://example.com/jtte'],['SIMPAT','https://example.org/simpat']]],['Dam olish',[['Yandex Music','https://music.yandex.com/'],['Pinterest','https://pinterest.com/'],['YouTube','https://youtube.com/']]]]){const f=await q('1',{title:n});for(const [title,url] of r)await q(f.id,{title,url})}
    localStorage.removeItem('yv-guruhlar')})()`)
   await yubor('Page.reload', {}, s); await uxla(900)
-  L('birinchi ochilish:', await tartib()); L('yuklanish ms', await js("Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd)"), 'tezlik holati', await js("document.querySelector('#tezlik').dataset.holat"))
+  L('salom oynasi:', await js("document.querySelector('#oyna').open+' '+document.querySelector('#oyna h2').textContent")); await js("document.querySelector('#oyna form').requestSubmit()"); await uxla(900)
+  L('birinchi ochilish:', await tartib()); L('yuklanish ms', await js("Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd)"), 'tezlik holati', await js("document.querySelector('.tezlik-karta').dataset.holat"))
   await rasm('d1-tun')
   // Kattalashish
   let [x, y] = await markaz('.guruh:nth-child(3) .ilova:nth-child(4)')
@@ -48,7 +50,7 @@ try {
   await js("[...document.querySelectorAll('#menyu button')].at(-1).click()"); await uxla(500); L('o‘chirildi:', await tartib(), '|', await js("document.querySelector('#xabar').innerText.replace(/\\n/g,' ')")); await js("document.querySelector('#xabar button').click()"); await uxla(500); L('qaytdi:', await tartib())
   await js("document.querySelector('.qoshish').click()"); await uxla(350); await js("document.querySelectorAll('#oyna input')[0].value='javascript:alert(1)';document.querySelector('#oyna form').requestSubmit()"); L('noto‘g‘ri manzil:', await js("document.querySelector('#xato').textContent+' '+document.querySelector('#oyna').open")); await rasm('d5-oyna')
   await js("document.querySelectorAll('#oyna input')[0].value='numbo.uz';document.querySelector('#oyna form').requestSubmit()"); await uxla(500); L('qo‘shildi:', await tartib())
-  await js("document.querySelector('[aria-label=\"Keyingi oy\"]').click()"); await uxla(500); L('oy:', await js("document.querySelector('#kalendar h2').textContent"));
+  await js("document.querySelector('#vidjet-qoshish').click()"); await uxla(400); await js("[...document.querySelectorAll('.namuna[data-olcham=katta]')].find(b=>b.textContent.includes('Kalendar')).click()"); await uxla(500); const oy0 = await js("document.querySelector('.kalendar-boshi h2')?.textContent"); await js("document.querySelector('[aria-label=\"Keyingi oy\"]').click()"); await uxla(500); L('oy:', oy0, '->', await js("document.querySelector('.kalendar-boshi h2')?.textContent"))
   await yubor('Page.reload', {}, s); await uxla(800); L('saqlangan:', (await tartib()).length > 50)
   const v1 = await js("[...document.querySelectorAll('#soat .r')].map(r=>r.lastElementChild.textContent).join('')"); await uxla(1100 - Date.now() % 1000); await rasm('d6-raqam'); await uxla(1200); L('soat', v1, '->', await js("[...document.querySelectorAll('#soat .r')].map(r=>r.textContent).join('')"))
   await mavzu('light'); await uxla(300); await js("document.querySelector('.sozla').click()"); await uxla(400); await rasm('d7-kun')

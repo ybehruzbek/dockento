@@ -1,5 +1,6 @@
 // Musiqa vidjeti: kompyuterda ijro etilayotgan qo‘shiq. Ma’lumot Windows yordamchi dasturidan keladi (QOIDA.md).
 import { JONLI, SILLIQ, harakatsiz } from '../harakat.js'
+import { t } from '../til.js'
 import { yarat } from '../umumiy.js'
 
 const TASDIQ_MUDDATI = 1500
@@ -41,9 +42,9 @@ function balandliklar(kalit, soni) {
   let a = urug(kalit)
   const tasodif = () => {
     a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+    let x = Math.imul(a ^ (a >>> 15), 1 | a)
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296
   }
   return Array.from({ length: soni }, (_, i) => {
     const toliq = 0.62 + 0.38 * Math.abs(Math.sin((i / soni) * Math.PI * 3.3 + 0.7))
@@ -64,7 +65,7 @@ function muqova(m) {
 
 const musiqa = {
   id: 'musiqa',
-  nom: 'Musiqa',
+  nom: t('Musiqa'),
   olchamlar: ['orta', 'kichik', 'katta'],
   boshla(joy, muhit) {
     const olcham = muhit.olcham
@@ -89,9 +90,9 @@ const musiqa = {
       yonalish = { ishora, vaqt: Date.now() }
       muhit.buyruq(tomon)
     }
-    const keyingi = kichik ? null : tugma('keyingi', 'musiqa-keyingi', 'Keyingi qo‘shiq', almashtir('keyingi', 1))
-    const oldingi = kichik ? null : tugma('oldingi', 'musiqa-oldingi', 'Oldingi qo‘shiq', almashtir('oldingi', -1))
-    const ijro = tugma('ijro', 'musiqa-ijro', 'Ijro etish', (e) => {
+    const keyingi = kichik ? null : tugma('keyingi', 'musiqa-keyingi', t('Keyingi qo‘shiq'), almashtir('keyingi', 1))
+    const oldingi = kichik ? null : tugma('oldingi', 'musiqa-oldingi', t('Oldingi qo‘shiq'), almashtir('oldingi', -1))
+    const ijro = tugma('ijro', 'musiqa-ijro', t('Ijro etish'), (e) => {
       const m = korinish()
       if (!m) return
       // Klaviaturadan bosilganda belgi animatsiyasiz almashadi: takroriy ish kutib turmasin.
@@ -110,7 +111,7 @@ const musiqa = {
     const otgan = yarat('div', { class: 'musiqa-ustunlar', 'aria-hidden': 'true' })
     const qolgan = yarat('div', { class: 'musiqa-nuqtalar', 'aria-hidden': 'true' })
     const kursor = yarat('div', { class: 'musiqa-kursor', 'aria-hidden': 'true' }, yarat('i'))
-    const slayder = yarat('div', { class: 'musiqa-slayder', role: 'slider', 'aria-label': 'Qo‘shiq vaqti', 'aria-valuemin': '0' }, otgan, qolgan, kursor)
+    const slayder = yarat('div', { class: 'musiqa-slayder', role: 'slider', 'aria-label': t('Qo‘shiq vaqti'), 'aria-valuemin': '0' }, otgan, qolgan, kursor)
     const joriyVaqt = yarat('span', { class: 'musiqa-vaqt' })
     const jamiVaqt = yarat('span', { class: 'musiqa-vaqt musiqa-jami' })
     const qator = kichik ? null : yarat('div', { class: 'musiqa-qator' }, joriyVaqt, slayder, jamiVaqt)
@@ -159,7 +160,7 @@ const musiqa = {
       if (jamiVaqt.textContent !== jami) jamiVaqt.textContent = jami
       qator.toggleAttribute('data-uzun', davomi >= 3600)
       // Ekran o‘quvchi har kadrda emas, soniya almashganda xabar olsin.
-      const qiymat = davomi ? `${matn} / ${jami}` : 'Vaqt noma’lum'
+      const qiymat = davomi ? `${matn} / ${jami}` : t('Vaqt noma’lum')
       if (slayder.getAttribute('aria-valuetext') !== qiymat) {
         slayder.setAttribute('aria-valuetext', qiymat)
         slayder.setAttribute('aria-valuenow', String(Math.floor(s)))
@@ -219,9 +220,9 @@ const musiqa = {
 
     function chizQoshiq(m) {
       const holat = m ? 'bor' : yordamchi === 'yoq' ? 'ulanmagan' : 'bosh'
-      const [nom, izoh] = m ? [m.nom || 'Nomsiz', m.ijrochi || '']
-        : holat === 'ulanmagan' ? ['Tezlik dasturi ulanmagan', 'Musiqani ko‘rish uchun Windows dasturini o‘rnating']
-          : ['Hech narsa ijro etilmayapti', 'Spotify, YouTube yoki boshqa pleyerda musiqa qo‘ying']
+      const [nom, izoh] = m ? [m.nom || t('Nomsiz'), m.ijrochi || '']
+        : holat === 'ulanmagan' ? [t('Tezlik dasturi ulanmagan'), t('Musiqani ko‘rish uchun Windows dasturini o‘rnating')]
+          : [t('Hech narsa ijro etilmayapti'), t('Spotify, YouTube yoki boshqa pleyerda musiqa qo‘ying')]
       const yangiKalit = JSON.stringify([holat, nom, izoh])
       const yangiRasm = JSON.stringify([yangiKalit, m?.rasm ?? null])
       const birinchi = kalit === null
@@ -263,7 +264,7 @@ const musiqa = {
       chizQoshiq(m)
       ijro.disabled = !m
       ijro.toggleAttribute('data-ijroda', Boolean(m?.ijroda))
-      ijro.setAttribute('aria-label', m?.ijroda ? 'Pauza' : 'Ijro etish')
+      ijro.setAttribute('aria-label', m?.ijroda ? t('Pauza') : t('Ijro etish'))
       if (!kichik) {
         keyingi.disabled = !m?.mumkin?.keyingi
         oldingi.disabled = !m?.mumkin?.oldingi

@@ -1,5 +1,7 @@
 // Saytlar va guruhlar mantiqi: DOM’siz, Node testida ham ishlaydi.
 
+import { t } from './til.js'
+
 const ENG_KOP_PAPKA = 5
 const DOKON = ['chromewebstore.google.com', 'chrome.google.com'] // Chrome buni yangi profilga o‘zi qo‘shadi
 const http = (u) => /^https?:/i.test(u ?? '')
@@ -45,7 +47,7 @@ export const saytOchir = (guruhlar, id) => guruhlar.map((g) => ({ ...g, saytlar:
 /** Saytni guruhning shu joyiga qo‘yadi (avvalgi joyidan olinadi, ikkilanmaydi). Guruh yo‘q bo‘lsa oxirgisiga. */
 export function saytQoy(guruhlar, sayt, guruhId, joy = Infinity) {
   const toza = saytOchir(guruhlar, sayt.id)
-  if (!toza.length) return [{ id: yangiId(), nom: 'Saytlarim', saytlar: [sayt] }]
+  if (!toza.length) return [{ id: yangiId(), nom: t('Saytlarim'), saytlar: [sayt] }]
   const i = Math.max(toza.findIndex((g) => g.id === guruhId), -1)
   const g = toza.at(i)
   return toza.with(i, { ...g, saytlar: g.saytlar.toSpliced(Math.min(joy, g.saytlar.length), 0, sayt) })
@@ -92,11 +94,32 @@ export function boshlangich(panel, kop) {
     if (s.length) guruhlar.push({ id: yangiId(), nom, saytlar: s })
   }
   const yoy = (t) => (t.children ? t.children.flatMap(yoy) : [t])
-  qosh('Xatcho‘plar', panel.filter((t) => t.url), 12)
+  qosh(t('Xatcho‘plar'), panel.filter((t) => t.url), 12)
   // Papkasi juda ko‘p odamda Dock ekranga sig‘may qolmasin; qolganini o‘zi qo‘shadi.
-  for (const t of panel.filter((x) => x.children?.length).slice(0, ENG_KOP_PAPKA)) qosh(t.title || 'Papka', yoy(t), 10)
+  for (const x of panel.filter((y) => y.children?.length).slice(0, ENG_KOP_PAPKA)) qosh(x.title || t('Papka'), yoy(x), 10)
   // Panelda bor saytning bosh sahifasi ikkinchi marta chiqmasin.
   const xostlar = new Set(guruhlar.flatMap((g) => g.saytlar.map((s) => xost(s.url))))
-  qosh('Ko‘p kiriladigan', kop.filter((t) => http(t.url) && !xostlar.has(xost(t.url)) && !DOKON.includes(xost(t.url))), 8)
-  return guruhlar.length ? guruhlar : [{ id: yangiId(), nom: 'Saytlarim', saytlar: [] }]
+  qosh(t('Ko‘p kiriladigan'), kop.filter((t) => http(t.url) && !xostlar.has(xost(t.url)) && !DOKON.includes(xost(t.url))), 8)
+  return guruhlar.length ? guruhlar : [{ id: yangiId(), nom: t('Saytlarim'), saytlar: [] }]
+}
+
+/** Ruxsatsiz birinchi ochilish: hammaga tanish saytlar, Dock bo‘sh turmasin. */
+export function tayyorGuruhlar() {
+  const guruh = (nom, ...saytlar) => ({ id: yangiId(), nom, saytlar: saytlar.map(([n, url]) => ({ id: yangiId(), nom: n, url })) })
+  return [
+    guruh(t('Kundalik'), ['Gmail', 'https://mail.google.com/'], ['Calendar', 'https://calendar.google.com/'], ['Drive', 'https://drive.google.com/'], ['Maps', 'https://www.google.com/maps']),
+    guruh(t('Dam olish'), ['YouTube', 'https://www.youtube.com/'], ['Spotify', 'https://open.spotify.com/'], ['Reddit', 'https://www.reddit.com/'], ['Wikipedia', 'https://www.wikipedia.org/']),
+  ]
+}
+
+/**
+ * Qo‘shilayotgan guruhlardan Dock’da bor manzillarni chiqarib tashlaydi; bo‘shab qolgan guruh ham tushadi.
+ * @typedef {{ id: string, nom: string, saytlar: { id: string, nom: string, url: string }[] }} Guruh
+ * @param {Guruh[]} bor
+ * @param {Guruh[]} qoshiladigan
+ * @returns {Guruh[]}
+ */
+export function yangilari(bor, qoshiladigan) {
+  const manzillar = new Set(bor.flatMap((g) => g.saytlar.map((s) => s.url)))
+  return qoshiladigan.map((g) => ({ ...g, saytlar: g.saytlar.filter((s) => !manzillar.has(s.url)) })).filter((g) => g.saytlar.length)
 }

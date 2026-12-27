@@ -1,10 +1,9 @@
 import { harakatsiz, SILLIQ } from '../harakat.js'
+import { KUNLAR, OYLAR, QISQA_KUNLAR, t } from '../til.js'
 import { chizgi, yarat } from '../umumiy.js'
 import { raqamYoz } from './soat.js'
 
-const KUNLAR = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba']
-const OYLAR = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr']
-const HAFTA = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya']
+const HAFTA = [...QISQA_KUNLAR.slice(1), QISQA_KUNLAR[0]]
 
 /** Oy setkasi: dushanbadan boshlanadigan 42 kun — oy almashganda balandlik sakramaydi. */
 export function oyKunlari(yil, oy) {
@@ -33,9 +32,9 @@ function katta(joy, muhit) {
 
   const nom = yarat('b'), yil = yarat('span')
   const sarlavha = yarat('h2', { 'aria-live': 'polite' }, nom, yil)
-  const qaytish = yarat('button', { type: 'button', class: 'kalendar-qaytish', hidden: true }, 'Bugun')
-  const oldingi = yarat('button', { type: 'button', class: 'kalendar-tugma', 'aria-label': 'Oldingi oy' }, chizgi('M14 7l-5 5 5 5'))
-  const keyingi = yarat('button', { type: 'button', class: 'kalendar-tugma', 'aria-label': 'Keyingi oy' }, chizgi('M10 7l5 5-5 5'))
+  const qaytish = yarat('button', { type: 'button', class: 'kalendar-qaytish', hidden: true }, t('Bugun'))
+  const oldingi = yarat('button', { type: 'button', class: 'kalendar-tugma', 'aria-label': t('Oldingi oy') }, chizgi('M14 7l-5 5 5 5'))
+  const keyingi = yarat('button', { type: 'button', class: 'kalendar-tugma', 'aria-label': t('Keyingi oy') }, chizgi('M10 7l5 5-5 5'))
   const oyna = yarat('div', { class: 'kalendar-oyna' })
   joy.append(yarat('div', { class: 'kalendar-karta kalendar-oylik' },
     yarat('div', { class: 'kalendar-boshi' }, sarlavha, qaytish, oldingi, keyingi),
@@ -97,7 +96,7 @@ function katta(joy, muhit) {
 
 const kalendarVidjeti = {
   id: 'kalendar',
-  nom: 'Kalendar',
+  nom: t('Kalendar'),
   olchamlar: ['katta', 'kichik'],
   boshla(joy, muhit) {
     const toxtat = (muhit.olcham === 'kichik' ? kichik : katta)(joy, muhit)

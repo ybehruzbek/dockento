@@ -3,3 +3,6 @@ Cached Theme.pak
 
 sinov/natija/
 node_modules/
+
+# node dokon.mjs yaratadi
+dokon/
