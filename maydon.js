@@ -58,6 +58,8 @@ function vidjetOl(v) {
 function chegara() {
   // Dock, katta soat va sozlama tugmasi — band joylar; Dock’ning ikki yoni esa vidjetga ochiq.
   const tosiq = ['#dock', 'main', '.sozla'].map((s) => $(s)).filter((e) => !e.hidden).map((e) => e.getBoundingClientRect())
+  // Chiroqdum Dock ustida yuradi: vidjet uning yo‘lini to‘smasin.
+  if ($('#chiroqdum:not([hidden])')) { const d = tosiq[0]; tosiq.push(new DOMRect(d.x, d.y - 100, d.width, 100)) }
   return { eni: innerWidth, boyi: innerHeight - 16, tosiq: tosiq.map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })) }
 }
 

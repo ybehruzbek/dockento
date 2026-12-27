@@ -1,10 +1,12 @@
 // Zaxira fayli: DOM’siz, Node testida ham ishlaydi. Ob-havo keshi va yordamchi yozuvlar kirmaydi.
+import { CHIROQLAR, TANALAR } from './chiroqdum/ranglar.js'
 import { yaroqliVidjetlar } from './joylash.js'
 import { yaroqli } from './saytlar.js'
 
 const TANLOV = {
   'yv-fon': ['shafaq', 'okean', 'qum'], 'yv-mavzu': ['auto', 'light', 'dark'], 'yv-katta-soat': ['0', '1'],
   'yv-til': ['uz', 'en'], 'yv-birlik': ['c', 'f'],
+  'yv-cd': ['0', '1'], 'yv-cd-tana': Object.keys(TANALAR), 'yv-cd-chiroq': Object.keys(CHIROQLAR),
 }
 
 /** @param {(kalit: string) => string | null} ol */

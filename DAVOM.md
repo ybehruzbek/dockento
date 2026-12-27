@@ -23,7 +23,9 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 - **Yordamchi dastur** (`yordamchi/`, C#, 16 KB): tezlik va musiqani beradi. Behro‘zning kompyuterida o‘rnatilgan (HKCU yozuvi).
 - **0.5.0, bepul versiyaning 1-bosqichi (2026-12-27):** inglizcha va o‘zbekcha til, °C/°F, shahar vaqt mintaqasidan, birinchi ochilish oynasi,
   zaxira olish va tiklash, xatcho‘p ruxsati faqat kerakda, `node dokon.mjs` bilan do‘kon versiyasi (musiqa va tezliksiz).
-- Oxirgi tekshiruv: 25 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi 5 sinov xatosiz.
+- **0.6.0 (2026-12-27):** Chiroqdum yangi varaqda: yuradi, uxlaydi, silansa kuladi, yozma buyruqlarni bajaradi (AI’siz, ikki tilda), rangi
+  almashadi, sozlamadan yashiriladi. Ovoz va mikrofon hali yo‘q.
+- Oxirgi tekshiruv: 29 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi 6 sinov xatosiz.
 
 ## Fayllar
 
@@ -33,6 +35,7 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 | `maydon.js`, `joylash.js` | Vidjetlar ish stoli va joylash hisobi (DOM’siz, testli) |
 | `manba.js` | Jonli ma’lumot: soniya, tezlik, musiqa, yordamchi holati; buyruqlar |
 | `dock.js`, `saytlar.js` | Dock va guruhlar mantiqi (DOM’siz qismi testli) |
+| `chiroqdum/` | Yordamchi: buyruq, tana, xulq, ranglar |
 | `til.js`, `_locales/` | Tarjimalar (`t()`), do‘kondagi tavsif |
 | `zaxira.js`, `dokon.mjs` | Zaxira fayli; do‘kon versiyasini yig‘ish |
 | `soat.js`, `tezlik.js`, `harakat.js`, `oynalar.js`, `umumiy.js` | Katta soat, tezlik matni, prujina va FLIP, menyu va oyna, yordamchilar |
@@ -42,6 +45,7 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 | `sinov/` | Haqiqiy Chrome’da sinov skriptlari |
 
 Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-mavzu`, `yv-katta-soat`, `yv-til`, `yv-birlik`, `yv-standart-shahar`, `yv-salom`
+`yv-cd`, `yv-cd-tana`, `yv-cd-chiroq` (Chiroqdum),
 (birinchi oyna hali yopilmagan), `yv-ob-havo:<lat>,<lon>`.
 
 ## Sinash
@@ -49,7 +53,7 @@ Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-ma
 ```bash
 cd /e/dockento
 npm test && npx tsc && npx eslint .
-node sinov/vidjetlar.mjs sinov/natija   # yana: dock, holatlar, soat
+node sinov/vidjetlar.mjs sinov/natija   # yana: dock, holatlar, soat, chiroqdum
 node dokon.mjs && node sinov/dokon.mjs sinov/natija/dokon   # do‘kon versiyasi, AQSh foydalanuvchisi ko‘zi bilan
 ```
 
@@ -73,6 +77,7 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
   tashlanishi kerak bo‘lishi mumkin (tekshirilmagan).
 - .NET SDK yo‘q: C# faqat Windows ichidagi `csc.exe` bilan, C# 5 sintaksisida. Yordamchi kodi o‘zgarsa `yig.ps1` alohida yurgiziladi.
 - `ornat.ps1` Claude ilovasining ichki qobig‘ida emas, Terminal panelida ishga tushirilsin: ichkarida registr va BLE virtual.
+- Chiroqdumning tanasi SVG emas, SVG’dan chizilgan rasm qatlamlari: SVG filtrlari har kadrda qayta hisoblanib, protsessorni band qilardi.
 - `document.hidden` da vidjet, soat va yordamchi dastur to‘xtaydi: fondagi varaqda sinab bo‘lmaydi.
 - Open-Meteo shahar qidiruvi: “Farg‘ona” topiladi, tutuq belgisisiz yozilsa topilmaydi.
 

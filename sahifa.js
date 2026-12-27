@@ -1,3 +1,4 @@
+import { chiroqdumniBoshla } from './chiroqdum/chiroqdum.js'
 import { dockniBoshla, xatchoplarniOl } from './dock.js'
 import { harakatsiz } from './harakat.js'
 import { manbalarniBoshla, tarqat } from './manba.js'
@@ -88,6 +89,14 @@ addEventListener('storage', (e) => {
   if (e.key === 'yv-mavzu') { mavzuQoy(e.newValue); mavzuYangila() }
   if (e.key === 'yv-birlik') { birlikYangila(); tarqat('birlik', haroratBirligi()) }
   if (e.key === 'yv-til' && e.newValue !== til) location.reload()
+})
+
+/* ---------- Chiroqdum ---------- */
+chiroqdumniBoshla({
+  mavzu(m) { mavzuQoy(m); localStorage.setItem('yv-mavzu', m); mavzuYangila() },
+  fon(f) { ildiz.dataset.fon = f; localStorage.setItem('yv-fon', f); fonYangila() },
+  vidjet: galereyaOch,
+  qaytaJoyla,
 })
 
 /* ---------- Til va birlik ---------- */

@@ -25,6 +25,32 @@ function standartniTop() {
   return aniqlanmoqda
 }
 
+/** Prognozni olib, keshga yozadi. Javob yaroqsiz bo‘lsa xato tashlaydi. */
+async function prognozOl(shahar, signal) {
+  const r = await fetch(prognozURL(shahar), { signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+  const javob = r.ok ? await r.json() : null, malumot = ajrat(javob)
+  if (!malumot) throw new Error('javob yaroqsiz')
+  const vaqt = Date.now()
+  if (!signal.aborted) try { localStorage.setItem(keshKaliti(shahar), JSON.stringify({ vaqt, javob })) } catch { /* joy tugagan bo‘lsa keshsiz ishlaydi */ }
+  return { vaqt, javob, malumot }
+}
+
+/** Chiroqdum uchun: birinchi ob-havo vidjetining shahri, vidjet bo‘lmasa standart shahar. Shahar noma’lum bo‘lsa 'shahar', olinmasa null. */
+export async function hozirgiHavo() {
+  const tanlangan = [oqi('yv-vidjetlar', [])].flat().find((v) => v?.tur === 'ob-havo' && v.sozlama?.shahar)?.sozlama.shahar
+  const shahar = tanlangan ? shaharYaroqli(tanlangan) : saqlanganStandart() ?? await standartniTop()
+  if (!shahar) return 'shahar'
+  let kesh = keshOqi(localStorage.getItem(keshKaliti(shahar)))
+  const hozir = Date.now()
+  if (!kesh || eskirgan(kesh.vaqt, hozir)) kesh = await prognozOl(shahar, AbortSignal.timeout(10_000)).catch(() => null)
+  if (!kesh) return null
+  const { malumot: m } = kesh, d = (n) => darajaMatni(n, haroratBirligi()), h = holat(m.hozir.kod, m.hozir.kun), [e] = keyingiKunlar(m, hozir, 1)
+  return {
+    shahar: t(shahar.nom), harorat: d(m.hozir.harorat), nom: h.nom.toLowerCase(), yomgir: ['yomgir', 'jala', 'momaqaldiroq'].includes(h.belgi), sovuq: m.hozir.harorat <= 0,
+    ertaga: e ? { nom: holat(e.kod).nom.toLowerCase(), min: d(e.min), maks: d(e.maks) } : null,
+  }
+}
+
 /* ---------- Belgilar ---------- */
 
 let raqam = 0
@@ -218,14 +244,10 @@ const obHavo = {
         chiz()
       }
       try {
-        const r = await fetch(prognozURL(uchun), { signal: AbortSignal.any([bu.signal, AbortSignal.timeout(10_000)]), credentials: 'omit', referrerPolicy: 'no-referrer' })
-        const javob = r.ok ? await r.json() : null
-        const malumot = ajrat(javob)
-        if (!malumot) throw new Error('javob yaroqsiz')
+        const yangi = await prognozOl(uchun, AbortSignal.any([bu.signal, AbortSignal.timeout(10_000)]))
         if (bu.signal.aborted) return
-        kesh = { vaqt: Date.now(), javob, malumot }
+        kesh = yangi
         xato = false
-        try { localStorage.setItem(keshKaliti(uchun), JSON.stringify({ vaqt: kesh.vaqt, javob })) } catch { /* joy tugagan bo‘lsa keshsiz ishlaydi */ }
       } catch {
         if (bu.signal.aborted) return
         xato = true

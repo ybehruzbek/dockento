@@ -8,6 +8,9 @@ const KALIT = 'yv-guruhlar', ORALIQ = 10, RADIUS = 118
 const dock = $('#dock'), ichi = $('#dock .ichi')
 let guruhlar = []
 
+/** Chiroqdum buyruqlari uchun: hozir Dock’da turgan hamma saytlar. */
+export const saytlarRoyxati = () => guruhlar.flatMap((g) => g.saytlar)
+
 const guruhTop = (id) => guruhlar.find((g) => g.id === id)
 
 function belgi(url, nom = saytNomi(url)) {
