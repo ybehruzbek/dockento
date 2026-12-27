@@ -59,6 +59,28 @@ export function qadamla(id, [dx, dy], royxat, ekran) {
   return null
 }
 
+/* ---------- Ob-havo va xarita joyi bitta ---------- */
+const JUFTI = { xarita: 'ob-havo', 'ob-havo': 'xarita' }
+const taxminan = (n) => +n.toFixed(2)
+const birJoy = (a, b) => (a && b ? taxminan(a.lat) === taxminan(b.lat) && taxminan(a.lon) === taxminan(b.lon) : !a === !b)
+/** Ob-havoga aniq nuqta emas, taxminan 1 km li joy beriladi: koordinata prognoz xizmatiga yuboriladi. */
+const joyli = (v, j) => ({ ...v, sozlama: { ...v.sozlama, shahar: v.tur === 'ob-havo' && j?.aniq ? { nom: j.nom, lat: taxminan(j.lat), lon: taxminan(j.lon) } : j } })
+const turdagi = (royxat, tur) => royxat.filter((v) => v.tur === tur)
+const yagonami = (royxat) => turdagi(royxat, 'xarita').length === 1 && turdagi(royxat, 'ob-havo').length === 1
+
+/** Vidjetga yangi joy beradi, jufti ham ergashadi. Bir turdan bir nechta bo‘lsa, faqat avval shu joyda turganlari: boshqa shahar ataylab tanlangan. */
+export function joyTarqat(royxat, id, shahar) {
+  const manba = royxat.find((v) => v.id === id), yagona = yagonami(royxat)
+  return royxat.map((v) => (v === manba || (v.tur === JUFTI[manba?.tur] && (yagona || birJoy(v.sozlama.shahar, manba.sozlama.shahar))) ? joyli(v, shahar) : v))
+}
+
+/** Avval har xil joyda qolgan yoki endi qo‘shilgan juft: xaritadagi joy ustun, u tanlanmagan bo‘lsa ob-havoniki. */
+export function joyTengla(royxat) {
+  if (!yagonami(royxat)) return royxat
+  const [x] = turdagi(royxat, 'xarita'), [o] = turdagi(royxat, 'ob-havo'), shahar = x.sozlama.shahar ?? o.sozlama.shahar
+  return birJoy(x.sozlama.shahar, o.sozlama.shahar) ? royxat : royxat.map((v) => (v === x || v === o ? joyli(v, shahar) : v))
+}
+
 /** Xotiradan o‘qilgan ro‘yxat; notanish vidjet, noto‘g‘ri o‘lcham yoki takror id tashlanadi. Ro‘yxat bo‘lmasa null. */
 export function yaroqliVidjetlar(x, turlar) {
   if (!Array.isArray(x)) return null

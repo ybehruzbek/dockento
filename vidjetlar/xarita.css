@@ -29,6 +29,11 @@ background:light-dark(#EEF3F1,#1A1E27) center/340px auto no-repeat border-box;ba
 [data-toq]>.xarita-manba{background:rgba(16,19,26,.7);color:rgba(255,255,255,.8)}
 .xarita-xabar{position:absolute;left:12px;right:12px;top:42%;margin:0;text-align:center;font-size:12.5px;font-weight:600}
 .xarita-xabar:empty{display:none}
+/* Tugmalar xaritani to‘smaydi: sichqoncha ustiga kelganda yoki klaviatura fokusida chiqadi. Sensorli ekranda doim turadi. */
+@media(hover:hover) and (pointer:fine){
+:is(.xarita-ulash,.xarita-topish){opacity:0;transition:opacity 160ms ease-out,transform 140ms cubic-bezier(.23,1,.32,1)}
+.vidjet-qobiq:is(:hover,:focus-visible,:has(:focus-visible)) :is(.xarita-ulash,.xarita-topish),.xarita-topish[aria-busy=true]{opacity:1}
+}
 /* O‘rta: yozuv chapda, joy belgisi o‘ngda */
 [data-olcham=orta]>.xarita-yozuv{right:172px;bottom:12px}
 [data-olcham=orta]>.xarita-ulash{left:12px;right:auto;top:18px;bottom:auto;width:36px;height:36px;border-radius:12px}

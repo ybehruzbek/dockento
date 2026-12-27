@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
 import { egri, qadam } from '../harakat.js'
-import { bogla, hajm, joylashtir, qadamla, yaroqliVidjetlar } from '../joylash.js'
+import { bogla, hajm, joylashtir, joyTarqat, joyTengla, qadamla, yaroqliVidjetlar } from '../joylash.js'
 import { boshlangich, tayyorGuruhlar, yangilari, guruhSur, saytManzili, saytNomi, saytOchir, saytQoy, saytSur, saytTop, yaroqli } from '../saytlar.js'
 import { silliqYol, tezlikMatni } from '../tezlik.js'
 import { EN, t as tarjima } from '../til.js'
@@ -172,4 +172,24 @@ test('do‘kon: o‘rnatishda faqat belgi ruxsati, qolgani so‘raladi', () => {
   assert.deepEqual(m.optional_permissions, ['bookmarks', 'topSites'])
   assert.equal(m.host_permissions, undefined)
   for (const til of ['en', 'uz']) assert.ok(JSON.parse(readFileSync(new URL(`_locales/${til}/messages.json`, ILDIZ), 'utf8')).tavsif.message.length <= 132)
+})
+
+test('ob-havo va xarita joyi bitta: biri o‘zgarsa jufti ergashadi, ataylab boshqa shahar tanlangani qoladi', () => {
+  type J = { nom: string, lat: number, lon: number, aniq?: boolean } | null
+  const v = (id: string, tur: string, shahar: J = null) => ({ id, tur, olcham: 'orta', chet: 'chap', u: 0, q: 0, sozlama: { rang: 'kok', shahar } })
+  const nomlar = (r: { sozlama: { shahar: J } }[]) => r.map((x) => x.sozlama.shahar?.nom ?? null)
+  const T = { nom: 'Toshkent', lat: 41.2995, lon: 69.2401 }, L = { nom: 'London', lat: 51.5, lon: -0.12 }, K = { nom: 'Kattaqo‘rg‘on', lat: 39.8912, lon: 66.2688, aniq: true }
+  const r = joyTarqat([v('o', 'ob-havo', T), v('x', 'xarita'), v('s', 'soat')], 'x', K)
+  assert.deepEqual(r.map((x: { sozlama: unknown }) => x.sozlama), [{ rang: 'kok', shahar: { nom: K.nom, lat: 39.89, lon: 66.27 } }, { rang: 'kok', shahar: K }, { rang: 'kok', shahar: null }], 'ob-havoga aniq nuqta berilmaydi')
+  assert.equal(joyTengla(r), r, 'yaxlitlangani ham shu joy')
+  assert.deepEqual(nomlar(joyTarqat(r, 'o', L)), ['London', 'London', null])
+  assert.deepEqual(nomlar(joyTarqat([v('s', 'soat', T), v('x', 'xarita', T)], 's', L)), ['London', 'Toshkent'], 'soat shahri alohida')
+  // Avval har xil saqlangan yoki yangi qo‘shilgan juft
+  assert.deepEqual(nomlar(joyTengla([v('o', 'ob-havo', T), v('x', 'xarita', K)])), [K.nom, K.nom])
+  assert.deepEqual(nomlar(joyTengla([v('o', 'ob-havo', L), v('x', 'xarita')])), ['London', 'London'])
+  // Ikki ob-havo: faqat xarita bilan bir joyda turgani ergashadi
+  const ikki = [v('o', 'ob-havo', T), v('o2', 'ob-havo', L), v('x', 'xarita', T)]
+  assert.equal(joyTengla(ikki), ikki)
+  assert.deepEqual(nomlar(joyTarqat(ikki, 'x', K)), [K.nom, 'London', K.nom])
+  assert.deepEqual(nomlar(joyTarqat(ikki, 'o2', K)), ['Toshkent', K.nom, 'Toshkent'])
 })

@@ -1,6 +1,6 @@
 import { galereyaYasa } from './galereya.js'
 import { harakatsiz, JONLI, siljit } from './harakat.js'
-import { bogla, hajm, joylashtir, qadamla, yaroqliVidjetlar } from './joylash.js'
+import { bogla, hajm, joylashtir, joyTarqat, joyTengla, qadamla, yaroqliVidjetlar } from './joylash.js'
 import { buyruq, kuzat } from './manba.js'
 import { menyuNuqtasi, menyuOch, menyuYop } from './menyu.js'
 import { SOAT_KALITI, soatKorsat, soatniSigdir, soatOl, soatQoy } from './soat.js'
@@ -64,9 +64,11 @@ function vidjetOl(v) {
     sozlamaQoy(k, q) {
       const h = royxat.find((x) => x.id === v.id)
       if (!h) return
-      h.sozlama = { ...h.sozlama, [k]: q }
+      if (k === 'shahar') joyTarqat(royxat, v.id, q).forEach((y, i) => { royxat[i].sozlama = y.sozlama })
+      else h.sozlama = { ...h.sozlama, [k]: q }
       yozuv.kalit = kalitOl(h) // o‘zi o‘zgartirgani uchun qayta boshlanmaydi
       saqla(KALIT, royxat)
+      royxat.forEach(vidjetOl) // joyi birga o‘zgargan jufti qayta boshlanadi
       sozlagich?.yangila()
     },
   })
@@ -119,7 +121,7 @@ const eslab = (holat = royxat) => { tarix.push({ royxat: structuredClone(holat),
 
 function yoz(x, eslansin = true) {
   if (eslansin) eslab()
-  royxat = x
+  royxat = joyTengla(x)
   saqla(KALIT, royxat)
   xabarYop()
   chiz()
@@ -384,12 +386,14 @@ export function maydonniBoshla(amallar) {
   maydon.append(soya, parda)
   sozlagich = sozlagichYasa({
     soat: { ol: soatOl, jonli: soatJonli, yoz: soatYoz }, ol: topilsin, el: (id) => (id === KATTA_SOAT ? soat : ishlayotgan.get(id)?.el), hammasiga,
-    ozgartir: (id, k, x) => yoz(almashtir(id, { ...topilsin(id).sozlama, [k]: x })),
+    ozgartir: (id, k, x) => yoz(k === 'shahar' ? joyTarqat(royxat, id, x) : almashtir(id, { ...topilsin(id).sozlama, [k]: x })),
     olcham: (id, o) => yoz(oldinga(id, { olcham: o })),
     // Shahar tanlovi qoladi: “asliga” ko‘rinishga tegishli, odamning shahriga emas.
     asl: (id) => { const { shahar } = topilsin(id).sozlama; yoz(almashtir(id, shahar ? { shahar } : {})) },
   })
-  royxat = yaroqliVidjetlar(oqi(KALIT, null), TURLAR) ?? boshlangichlar()
+  const saqlangan = yaroqliVidjetlar(oqi(KALIT, null), TURLAR) ?? boshlangichlar()
+  royxat = joyTengla(saqlangan)
+  if (royxat !== saqlangan) saqla(KALIT, royxat)
   chiz(false)
   // Dock balandligi va soat o‘lchami oyna bilan birga o‘zgaradi.
   new ResizeObserver(() => { if (!sudrash) qoy() }).observe($('#dock'))
