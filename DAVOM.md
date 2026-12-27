@@ -9,6 +9,7 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 
 - Joyi: `E:\yangi-varaq`, repo: `ybehruzbek/yangi-varaq` (yopiq). 2026-12-27 da portfolio papkasidan ko‘chirilgan.
 - Testlari: `tests/`.
+- Commit va push `behruzbuilds` hisobidan (shu papkaning git sozlamasida; gh’da u eski `Behruzbek007` nomi bilan turadi).
 
 ## Hozir ishlayotgani
 
