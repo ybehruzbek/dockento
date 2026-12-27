@@ -7,7 +7,10 @@ Yangi chatda shu faylni o‘qishdan boshlang. Keyin kerak bo‘lsa: `README.md` 
 Chrome’ning yangi varaq sahifasi o‘rniga ochiladigan kengaytma: jonli vidjetlar, sekundli katta soat, saytlarning guruhlangan ikki
 qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozlash, keyin hammaga pulli mahsulot qilib chiqarish.**
 
-- Joyi: `E:\yangi-varaq`, repo: `ybehruzbek/yangi-varaq` (yopiq). 2026-12-27 da portfolio papkasidan ko‘chirilgan.
+- Nomi: **Dockento** (Dock + bento; Behro‘z 2026-12-27 da tanlagan). Oldingi ish nomi “Yangi varaq”: testlar, `yv-` kalitlari va
+  `uz.numbo.tezlik` eski nomda qoldi, chunki kalit o‘zgarsa saqlangan guruhlar ko‘rinmay qoladi.
+- `dockento.com` va `dockento.app` 2026-12-27 da ro‘yxatda yo‘q edi, hali olinmagan. Tovar belgisi tekshirilmagan (“Docker”ga o‘xshashligi ham).
+- Joyi: `E:\dockento`, repo: `ybehruzbek/dockento` (yopiq). 2026-12-27 da portfolio papkasidan ko‘chirilgan.
 - Testlari: `tests/`.
 - Commit va push `behruzbuilds` hisobidan (shu papkaning git sozlamasida; gh’da u eski `Behruzbek007` nomi bilan turadi).
 
@@ -39,7 +42,7 @@ Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-ma
 ## Sinash
 
 ```bash
-cd /e/yangi-varaq
+cd /e/dockento
 npm test && npx tsc && npx eslint .
 node sinov/vidjetlar.mjs sinov/natija   # yana: dock, holatlar, soat
 ```
@@ -93,7 +96,7 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
 1. **Ko‘chirishning oxiri:** Behro‘z yangi papkani Chrome’ga yuklab, guruhlari joyidaligini tasdiqlagach, eski `E:\portfolio\yangi-varaq`,
    portfolio’dagi ikki test, `.dockerignore` qatori va shu yerdagi `sinov/natija/` (ko‘chirish sahifasi va zaxira) o‘chiriladi.
 2. Behro‘z ishlatib topgan kamchiliklar.
-3. Chiqarishdan oldin: nom, inglizcha tarjima, maxfiylik sahifasi, yordamchisiz rejim (tezlik va musiqa bo‘lmasa ham chiroyli ko‘rinishi).
+3. Chiqarishdan oldin: domen va tovar belgisi, inglizcha tarjima, maxfiylik sahifasi, yordamchisiz rejim (tezlik va musiqa bo‘lmasa ham chiroyli ko‘rinishi).
 
 ## Shu suhbatdagi boshqa loyiha
 

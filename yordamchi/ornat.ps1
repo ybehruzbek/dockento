@@ -35,7 +35,7 @@ $manifestYoli = Join-Path $PSScriptRoot 'dist\uz.numbo.tezlik.json'
 $manifest = @"
 {
   "name": "uz.numbo.tezlik",
-  "description": "Yangi varaq uchun tarmoq tezligi yordamchisi",
+  "description": "Dockento uchun tarmoq tezligi yordamchisi",
   "path": $(Json-Matn $exe),
   "type": "stdio",
   "allowed_origins": ["chrome-extension://$id/"]

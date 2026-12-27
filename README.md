@@ -1,4 +1,4 @@
-# Yangi varaq
+# Dockento
 
 Chrome’ning yangi varaq sahifasi o‘rniga ochiladigan shaxsiy kengaytma: katta soat, kalendar, internet tezligi va guruhlangan
 saytlarning ikki qatorli Dock’i. Yig‘ish kerak emas: papka Chrome’ga to‘g‘ridan-to‘g‘ri yuklanadi.
@@ -7,12 +7,12 @@ saytlarning ikki qatorli Dock’i. Yig‘ish kerak emas: papka Chrome’ga to‘
 
 1. Chrome’da `chrome://extensions` ni oching.
 2. O‘ng tepadagi ishlab chiquvchi rejimini (Developer mode) yoqing.
-3. Chapda chiqqan birinchi tugmani (Load unpacked) bosib, shu `yangi-varaq` papkasini tanlang.
+3. Chapda chiqqan birinchi tugmani (Load unpacked) bosib, shu `dockento` papkasini tanlang.
 4. Yangi varaq ochilganda Chrome so‘rasa, o‘zgarishni saqlashni tanlang.
 5. Internet tezligi uchun bir marta:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File E:\yangi-varaq\yordamchi\ornat.ps1
+powershell -ExecutionPolicy Bypass -File E:\dockento\yordamchi\ornat.ps1
 ```
 
 ID `manifest.json` dagi `key` dan chiqadi: papka ko‘chsa ham guruhlar saqlanadi, faqat `ornat.ps1` ni qayta ishga tushiring. Olib tashlash: `olib-tashla.ps1`.
