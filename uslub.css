@@ -114,7 +114,7 @@ main[data-tanlangan] [data-q][data-faol]{box-shadow:0 0 0 1.5px var(--fok)}
 :is(.plitka,.pochta-plitka) img[data-och=kulrang],[data-kt=light] :is(.sz-pochtalar,.taklif) img[data-och]{filter:grayscale(1) invert(1)}
 :is(.plitka,.pochta-plitka):has(img[data-och=rangli]){background:linear-gradient(#3A3A3E,#1E1E21);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),0 3px 8px -3px rgba(0,0,0,.4)}
 .plitka img[data-mayda]{width:48%;height:48%}
-.ilova:active .plitka{filter:brightness(.78)}
+.ilova:active .plitka{filter:brightness(.78)!important}
 .ilova[data-bosh]{opacity:0}
 .sudralmoqda{position:fixed;z-index:20;left:0;top:0;pointer-events:none;box-shadow:0 18px 34px -10px rgba(0,0,0,.5)}
 body[data-sudrash],body[data-sudrash] *{cursor:grabbing!important}

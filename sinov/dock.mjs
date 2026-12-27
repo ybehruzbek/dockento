@@ -31,6 +31,10 @@ try {
   L('salom oynasi:', await js("document.querySelector('#oyna').open+' '+document.querySelector('#oyna h2').textContent")); await js("document.querySelector('#oyna form').requestSubmit()"); await uxla(900)
   L('birinchi ochilish:', await tartib()); L('yuklanish ms', await js("Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd)"), 'tezlik holati', await js("document.querySelector('.tezlik-karta').dataset.holat"))
   await rasm('d1-tun')
+  // Sokin hover (standart): hech biri qimirlamaydi, faqat ustidagisining hoshiyasi chiqadi
+  { const [x, y] = await markaz('.guruh:nth-child(3) .ilova:nth-child(4)'); await sich('mouseMoved', x - 60, y); await sich('mouseMoved', x, y); await uxla(450); await rasm('d1-hover')
+    const h = await js("(()=>{const e=[...document.querySelectorAll('#dock .ilova')];return [e.filter(x=>x.firstElementChild.style.transform).length,e.filter(x=>getComputedStyle(x,'::before').opacity==='1').length]})()"); L('sokin hover', h, await js("(()=>{const y=document.querySelector('.ilova:hover .yorliq'),c=getComputedStyle(y),r=y.getBoundingClientRect(),d=document.querySelector('#dock').getBoundingClientRect();return [y.textContent,c.opacity,c.display,r.bottom<=d.top,document.elementsFromPoint(r.x+5,r.y+5).slice(0,3).map(e=>e.id||e.className)]})()")); if (h.join() !== '0,1') xato.push('sokin hover')
+    await js("localStorage['yv-dock-kattalash']='1'"); await yubor('Page.reload', {}, s); await uxla(900) }
   // Kattalashish
   let [x, y] = await markaz('.guruh:nth-child(3) .ilova:nth-child(4)')
   for (let i = 0; i <= 8; i++) { await sich('mouseMoved', x - 200 + i * 25, y); await uxla(16) } await uxla(450); await rasm('d2-katta')

@@ -11,6 +11,9 @@
 .sz-shahar input:hover{background:var(--tan)}
 .ochirgich:hover i{filter:brightness(1.12)}
 .sz-ranglar button:hover,.kr button:hover .kr-rasm>*,.sz-materiallar button:hover i{filter:brightness(1.1)}
-#dock[data-tekis] .ilova:hover .plitka{filter:brightness(.92)}
+/* Dock belgisi joyidan qimirlamaydi: plitka orqasida yumshoq yorug‘ hoshiya chiqadi, o‘zi sal yorug‘lashadi. */
+#dock[data-tekis] .ilova::before{content:"";position:absolute;inset:-5px;border-radius:30%;background:light-dark(rgba(20,20,28,.075),rgba(255,255,255,.18));opacity:0;transition:opacity 160ms ease-out}
+#dock[data-tekis] .plitka{position:relative;transition:filter 160ms ease-out}
+@media(hover:hover) and (pointer:fine){#dock[data-tekis] .ilova:hover::before{opacity:1}#dock[data-tekis] .ilova:hover .plitka:not(:active){filter:brightness(1.05)}}
 #oyna .tugmalar .asosiy:hover,.cd-qator button:hover{background:light-dark(#33333A,#E2E2E7)!important}
 .taklif button:hover,.maydon input:hover,.cd-qator input:hover{background:var(--tan)}

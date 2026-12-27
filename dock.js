@@ -85,11 +85,13 @@ function yoz(yangi) {
   chiz()
 }
 
+/** macOS’dagidek kattalashish: standart o‘chiq (hover “Sokin”), Sozlamalar → Dock’dan yoqiladi. */
+const kattalashadimi = () => localStorage.getItem('yv-dock-kattalash') === '1'
 /** Dock chegarasi: vidjetlardagi uchta sozlamaning o‘zi, faqat Dock’niki alohida saqlanadi. */
 export const DOCK_CHEGARA = CHEGARA.map((x) => ({ ...x, nomi: `dock-${x.kalit}`, k: `yv-dock-${x.kalit}` }))
 function atributlar() {
   dock.toggleAttribute('data-nomsiz', localStorage.getItem('yv-dock-nomlar') === '0')
-  dock.toggleAttribute('data-tekis', localStorage.getItem('yv-dock-kattalash') === '0')
+  dock.toggleAttribute('data-tekis', !kattalashadimi())
   for (const x of DOCK_CHEGARA) dock.setAttribute(`data-s-${x.kalit}`, localStorage.getItem(x.k) ?? Object.keys(x.v)[0])
 }
 /** Sozlama o‘zgarganda: belgilar o‘lchami va nomlari. */
@@ -141,7 +143,7 @@ function uygot() { if (!kadr) { oxirgi = performance.now(); kadr = requestAnimat
 
 const nozik = matchMedia('(hover: hover) and (pointer: fine)')
 dock.addEventListener('pointermove', (e) => {
-  if (localStorage.getItem('yv-dock-kattalash') === '0' || sudrash?.boshlandi || harakatsiz() || !nozik.matches || e.pointerType !== 'mouse') return
+  if (!kattalashadimi() || sudrash?.boshlandi || harakatsiz() || !nozik.matches || e.pointerType !== 'mouse') return
   const r = dock.getBoundingClientRect()
   if (!markazlar.length) markazlarniOl()
   kursor = [e.clientX - r.x + ichi.scrollLeft, e.clientY - r.y]

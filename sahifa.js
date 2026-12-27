@@ -87,7 +87,7 @@ const SOZLAMALAR = {
   soat: { k: 'yv-katta-soat', bul: true, qoll: (x) => { $('main').hidden = !x; qaytaJoyla() } },
   dock: { k: 'yv-dock', ol: () => localStorage.getItem('yv-dock') ?? 'orta', qoll: dockSozla },
   ...Object.fromEntries(DOCK_CHEGARA.map((x) => [x.nomi, { k: x.k, ol: () => localStorage.getItem(x.k) ?? Object.keys(x.v)[0], qoll: dockSozla }])),
-  kattalash: { k: 'yv-dock-kattalash', bul: true, qoll: dockSozla },
+  kattalash: { k: 'yv-dock-kattalash', bul: true, ol: () => localStorage.getItem('yv-dock-kattalash') === '1', qoll: dockSozla },
   nomlar: { k: 'yv-dock-nomlar', bul: true, qoll: dockSozla },
   cd: { k: 'yv-cd', bul: true, qoll: () => chiroqdum.yangila() },
   cdTana: { k: 'yv-cd-tana', ol: () => localStorage.getItem('yv-cd-tana') ?? 'tun', qoll: () => chiroqdum.rangQoy() },
@@ -98,7 +98,7 @@ const SOZLAMALAR = {
   format: { ol: () => umumiyQiymat('format'), qoll: (x) => umumiyniQoy('format', x) },
   hafta: { ol: () => umumiyQiymat('boshi'), qoll: (x) => umumiyniQoy('boshi', x) },
 }
-const sozlamaOl = (n) => { const s = SOZLAMALAR[n]; return s.bul ? yoqilgan(s.k) : s.ol() }
+const sozlamaOl = (n) => { const s = SOZLAMALAR[n]; return s.ol ? s.ol() : yoqilgan(s.k) }
 function sozlamaQoy(n, x, e = null, yangila = () => sozlamalar.yangila()) {
   const s = SOZLAMALAR[n]
   if (s.k) localStorage.setItem(s.k, s.bul ? (x ? '1' : '0') : x)

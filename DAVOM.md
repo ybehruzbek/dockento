@@ -154,6 +154,7 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
 - 2026-12-27: ob-havo va xarita joyi bitta: biri o‘zgarsa ikkinchisi ergashadi (`joylash.js`, `joyTarqat`). Bir turdan bir nechta bo‘lsa, faqat avval shu joyda
   turganlari. Ob-havoga aniq nuqta emas, ~1 km ga yaxlitlangani beriladi. Xaritadagi ikki tugma faqat sichqoncha ustiga kelganda ko‘rinadi.
 - 2026-12-27: pochta Behro‘zga kichik, burchakda va har biri alohida kerak; katta kartadagi bitta ikonka yoqmadi.
+- 2026-12-27: Dock’dagi macOS’cha kattalashish yoqmadi: standart hover **Sokin** (`holat.css`), kattalashish sozlamada qoldi.
 - Hali ochiq: Pro tarkibi, narx, nom (tovar belgisi), Chiroqdumning ismi.
 
 ## Keyingi qadamlar
