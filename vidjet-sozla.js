@@ -1,7 +1,9 @@
 // Vidjetni sozlash oynachasi. Qatorlari sozlama.js dagi ta’riflardan chiziladi, o‘zgarish vidjetning o‘zida darhol ko‘rinadi.
 import { harakatsiz } from './harakat.js'
 import { farqMatni, shaharQidir, zonaFarqi } from './shaharlar.js'
-import { CHEGARA, KATTA_SOAT, MATERIALLAR, RANGLAR, TARIF, toliq } from './sozlama.js'
+import { soatPanelYasa } from './soat-panel.js'
+import { KATTA_SOAT } from './soat-sozlama.js'
+import { CHEGARA, MATERIALLAR, RANGLAR, TARIF, toliq } from './sozlama.js'
 import { t } from './til.js'
 import { $, chizgi, radio, xabarBer, yarat } from './umumiy.js'
 import { mahalliyShahar } from './vidjetlar/ob-havo-manba.js'
@@ -13,13 +15,11 @@ import { koordinata, nuqtaOqi } from './vidjetlar/xarita-manba.js'
 const OLCHAM_NOMI = { kichik: t('Kichik'), orta: t('O‘rta'), katta: t('Katta') }
 
 export const rangTugmasi = (b, r) => { b.style.background = `linear-gradient(145deg,${r.r[0]},${r.r[2]})`; b.title = r.nom }
-const ODDIY = 'linear-gradient(135deg,#E2E2E7 50%,#16161A 50%)'
-const SHISHA = 'linear-gradient(135deg,rgba(255,255,255,.75),rgba(150,165,205,.28) 55%,rgba(255,255,255,.5))'
 export const materialNamunasi = (rang) => (nom, k) => [yarat('i', { 'data-m': k, style: `--r-ust:${RANGLAR[rang].r[2]};--r-past:${RANGLAR[rang].r[3]}` }), yarat('span', {}, nom)]
 
 /**
  * @param {{ ol: (id: string) => any, el: (id: string) => HTMLElement, ozgartir: (id: string, kalit: string, x: any) => void,
- *   olcham: (id: string, o: string) => void, asl: (id: string) => void, hammasiga: (ozgarish: Record<string, string>) => void }} api
+ *   soat: { ol: () => any, jonli: (s: any) => void, yoz: (s: any) => void }, olcham: (id: string, o: string) => void, asl: (id: string) => void, hammasiga: (ozgarish: Record<string, string>) => void }} api
  */
 export function sozlagichYasa(api) {
   const oynacha = yarat('div', { id: 'sozlagich', role: 'dialog', 'aria-labelledby': 'sz-sarlavha', tabindex: '-1', hidden: true })
@@ -28,6 +28,9 @@ export function sozlagichYasa(api) {
 
   const guruh = (nom, ...ichi) => yarat('div', { class: 'sz-guruh' }, yarat('span', { class: 'sz-nom' }, nom), ...ichi)
   const tanlov = (nom, v, joriy, tanla, sinf = 'tanlov', ichi) => { const j = yarat('div', { class: sinf, role: 'radiogroup', 'aria-label': nom }); radio(j, v, () => joriy, (k) => tanla(k), ichi); return j }
+
+  const bosh = (nom) => yarat('header', {}, yarat('h2', { id: 'sz-sarlavha' }, nom), yarat('button', { type: 'button', class: 'sz-yop', 'aria-label': t('Yopish'), onclick: () => yop(true) }, chizgi('M7 7l10 10M17 7L7 17')))
+  const soatPaneli = soatPanelYasa({ oynacha, bosh: () => bosh(t('Katta soat')), ol: api.soat.ol, jonli: api.soat.jonli, yoz: api.soat.yoz })
 
   /** Aniq joy faqat shu bosilganda so‘raladi. Oynacha yopilsa yoki boshqa vidjetga o‘tilsa ham javob o‘z vidjetiga tushadi. */
   function joyTugmasi() {
@@ -93,21 +96,12 @@ export function sozlagichYasa(api) {
   }
 
   function chiz() {
+    if (id === KATTA_SOAT) { soatPaneli.chiz(); return }
     const v = api.ol(id)
     if (!v) { yop(); return }
-    const s = toliq(v.tur, v.sozlama), turi = v.tur === KATTA_SOAT ? { nom: t('Katta soat'), olchamlar: [] } : VIDJETLAR[v.tur]
-    if (v.tur === KATTA_SOAT && bolim === 'chegara') bolim = 'korinish'
+    const s = toliq(v.tur, v.sozlama), turi = VIDJETLAR[v.tur]
     // Qayta chizishda klaviatura fokusi shu sozlamada, aylantirilgan joyi ham o‘zida qoladi.
     const f = document.activeElement, iz = oynacha.contains(f) ? [f.closest('[role=radiogroup]')?.ariaLabel, f.dataset.q, f.dataset.k] : null, scroll = $('.sz-ichi', oynacha)?.scrollTop ?? 0
-    /** Katta soatda bo‘limlar ham ta’rifdan: uslubi namuna bilan, rangi doiracha bilan tanlanadi. */
-    const soatBolimi = () => TARIF[KATTA_SOAT].filter((x) => x.bolim === bolim && (!x.shart || x.shart(s))).map((x) => {
-      const v = Object.fromEntries((x.tartib ?? Object.keys(x.v)).filter((k) => !x.faqat || x.faqat(k, s)).map((k) => [k, x.v[k]])), qoy = (k) => api.ozgartir(id, x.kalit, k)
-      if (x.kalit === 'uslub') return guruh(x.nom, tanlov(x.nom, v, s.uslub, qoy, 'sz-materiallar sz-uslublar', (nom, k) => [yarat('i', { 'data-u': k, 'aria-hidden': 'true' }, k === 'ustma' ? '12\n45' : '12'), yarat('span', {}, nom)]))
-      if (x.kalit !== 'rang') return guruh(x.nom, tanlov(x.nom, v, s[x.kalit], qoy))
-      const j = tanlov(x.nom, v, s.rang, qoy, 'sz-ranglar', () => [])
-      for (const b of j.children) { if (b.dataset.q in RANGLAR) rangTugmasi(b, RANGLAR[b.dataset.q]); else { b.style.background = b.dataset.q === 'shisha' ? SHISHA : ODDIY; b.title = v[b.dataset.q] } }
-      return guruh(x.nom, j)
-    })
     const korinish = () => {
       const rang = tanlov(t('Rangi'), Object.fromEntries(Object.entries(RANGLAR).map(([k, r]) => [k, r.nom])), s.rang, (k) => api.ozgartir(id, 'rang', k), 'sz-ranglar', () => [])
       for (const b of rang.children) rangTugmasi(b, RANGLAR[b.dataset.q])
@@ -117,14 +111,14 @@ export function sozlagichYasa(api) {
       ]
     }
     const chegara = () => CHEGARA.map((x) => guruh(x.nom, tanlov(x.nom, x.v, s[x.kalit], (k) => api.ozgartir(id, x.kalit, k))))
-    const hammaga = { korinish: { material: s.material, rang: s.rang }, chegara: Object.fromEntries(CHEGARA.map((x) => [x.kalit, s[x.kalit]])) }[v.tur === KATTA_SOAT ? '' : bolim]
+    const hammaga = { korinish: { material: s.material, rang: s.rang }, chegara: Object.fromEntries(CHEGARA.map((x) => [x.kalit, s[x.kalit]])) }[bolim]
     const mazmun = () => TARIF[v.tur].filter((x) => !x.shart || x.shart(s, v.olcham)).map((x) => (
       x.tur === 'ochirgich' ? yarat('button', { class: 'ochirgich', type: 'button', role: 'switch', 'data-k': x.kalit, 'aria-checked': String(s[x.kalit]), onclick: () => api.ozgartir(id, x.kalit, !s[x.kalit]) }, x.nom, yarat('i'))
         : guruh(x.nom, x.tur === 'shahar' ? shaharMaydoni(x, s, v.tur) : tanlov(x.nom, x.v, s[x.kalit], (k) => api.ozgartir(id, x.kalit, k)))))
     oynacha.replaceChildren(
-      yarat('header', {}, yarat('h2', { id: 'sz-sarlavha' }, turi.nom), yarat('button', { type: 'button', class: 'sz-yop', 'aria-label': t('Yopish'), onclick: () => yop(true) }, chizgi('M7 7l10 10M17 7L7 17'))),
-      tanlov(t('Bo‘lim'), v.tur === KATTA_SOAT ? { korinish: t('Ko‘rinishi'), mazmun: t('Mazmuni') } : { korinish: t('Ko‘rinishi'), chegara: t('Chegara'), mazmun: t('Mazmuni') }, bolim, (k) => { bolim = k; chiz(); joyla(); $('.sz-ichi', oynacha).scrollTop = 0 }, 'tanlov sz-bolim'),
-      yarat('div', { class: 'sz-ichi' }, ...(v.tur === KATTA_SOAT ? soatBolimi : { korinish, chegara, mazmun }[bolim])().filter(Boolean)),
+      bosh(turi.nom),
+      tanlov(t('Bo‘lim'), { korinish: t('Ko‘rinishi'), chegara: t('Chegara'), mazmun: t('Mazmuni') }, bolim, (k) => { bolim = k; chiz(); joyla(); $('.sz-ichi', oynacha).scrollTop = 0 }, 'tanlov sz-bolim'),
+      yarat('div', { class: 'sz-ichi' }, ...{ korinish, chegara, mazmun }[bolim]().filter(Boolean)),
       yarat('footer', {}, yarat('button', { type: 'button', disabled: !Object.keys(v.sozlama).some((k) => k !== 'shahar'), onclick: () => api.asl(id) }, t('Asliga qaytarish')),
         hammaga ? yarat('button', { type: 'button', onclick: () => api.hammasiga(hammaga) }, t('Hammasiga qo‘llash')) : null))
     $('.sz-ichi', oynacha).scrollTop = scroll
@@ -142,7 +136,7 @@ export function sozlagichYasa(api) {
     const w = oynacha.offsetWidth, h = oynacha.offsetHeight, x = e.offsetLeft + e.offsetWidth + 14 + w < innerWidth - 12 ? e.offsetLeft + e.offsetWidth + 14 : e.offsetLeft - 14 - w
     oynacha.style.left = `${Math.max(12, Math.min(innerWidth - w - 12, x))}px`
     // Katta soat har bosishda o‘lchamini o‘zgartiradi: oynacha unga ergashib sakramasin, ekran chetida tursin.
-    if (id === KATTA_SOAT) oynacha.style.left = `${e.dataset.joy === 'ong' ? 24 : innerWidth - w - 24}px`
+    if (id === KATTA_SOAT) oynacha.style.left = `${e.offsetLeft + e.offsetWidth / 2 > innerWidth * 0.6 ? 24 : innerWidth - w - 24}px`
     const tepa = id === KATTA_SOAT ? 24 : Math.max(12, Math.min(innerHeight - h - 12, e.offsetTop))
     oynacha.style.top = `${tepa}px`
     // Shaharlar ro‘yxati ochilib bo‘yi o‘ssa, ekrandan chiqmay ichi aylanadi.
@@ -152,6 +146,7 @@ export function sozlagichYasa(api) {
     if (!id) return
     const e = api.el(id)
     qidiruv?.abort()
+    if (id === KATTA_SOAT) soatPaneli.tugat()
     e?.removeAttribute('data-tanlangan')
     id = null
     oynacha.hidden = true

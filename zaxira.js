@@ -2,7 +2,8 @@
 import { CHIROQLAR, TANALAR } from './chiroqdum/ranglar.js'
 import { yaroqliVidjetlar } from './joylash.js'
 import { yaroqli } from './saytlar.js'
-import { CHEGARA, soatTozala } from './sozlama.js'
+import { soatTozala } from './soat-sozlama.js'
+import { CHEGARA } from './sozlama.js'
 
 const TANLOV = {
   'yv-fon': ['shafaq', 'okean', 'qum'], 'yv-mavzu': ['auto', 'light', 'dark'], 'yv-katta-soat': ['0', '1'],

@@ -43,46 +43,48 @@ html[data-parda] body::after{background:light-dark(rgba(255,255,255,.28),rgba(0,
 html[data-tashlash]::after{content:"";position:fixed;inset:10px;z-index:99;border:2.5px dashed var(--fok);border-radius:26px;pointer-events:none}
 html.almashish::view-transition-old(root),html.almashish::view-transition-new(root){animation:none;mix-blend-mode:normal}
 
-/* Soat */
-main{position:relative;align-self:center;justify-self:center;display:flex;flex-direction:column;padding-top:14px;text-align:center;border-radius:28px;cursor:default;--olcham:1;--sig:1;--en:.62em;--vazn:600}
+/* Soat. Har qismning (data-q) qiymatlarini soat.js yozadi: --v qalinlik, --k o‘lcham, --rang, --rang2, --ch chiziq, --loyqa, --sh shaffoflik, --en raqam joyi. */
+main{position:relative;align-self:center;justify-self:center;display:flex;flex-direction:column;align-items:center;padding-top:14px;text-align:center;border-radius:28px;cursor:default;--sig:1}
 main:focus-visible{outline-offset:8px}
-#sana{font-size:clamp(17px,2.9vh,23px);font-weight:600;letter-spacing:-.012em;color:var(--soft)}
-#soat{display:flex;align-items:baseline;justify-content:center;margin-top:2px;font-size:calc(clamp(92px,23vh,190px)*var(--olcham)*var(--sig));font-weight:var(--vazn);line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
-#soat i{font-style:normal;width:.29em;letter-spacing:0;text-align:center;transform:translateY(-.07em)}
+#sana{font-size:calc(clamp(17px,2.9vh,23px)*var(--k)/100);letter-spacing:-.012em;margin-bottom:calc(2px + var(--sana-ora)*1px)}
+#soat{display:flex;align-items:baseline;justify-content:center;font-size:calc(clamp(92px,23vh,190px)*var(--olcham)/100*var(--sig));line-height:1;font-variant-numeric:tabular-nums}
+[data-tur]{font-weight:var(--v)}[data-tur] b{font-weight:inherit;opacity:calc(var(--sh)/100)}
+#soat>[data-q]{font-size:calc(1em*var(--k)/100)}#soat>.soniya{font-size:calc(.36em*var(--k)/100);margin-left:calc(.24em + var(--bolak)*.02em)}
+.juft,.soniya{display:flex;justify-content:center}
+#soat i{flex:none;font-style:normal;width:.29em;margin-inline:calc(var(--bolak)*.01em);text-align:center;transform:translateY(-.07em)}
+#soat :is(i b,.sn){display:block;width:.29em;text-align:center}.sn{transform:translateY(-.07em)}main:not([data-teng]) #soat .sn{display:none}
 /* Shrift faylida bir xil enli raqamlar yo‘q: “1” tor, “4” keng. Joy qat’iy bo‘lmasa har soniyada butun soat siljiydi. */
-#soat .r{display:inline-grid;grid-template-columns:var(--en);justify-items:center;width:var(--en);letter-spacing:0}
-#soat .r b{grid-area:1/1;font-weight:inherit}
-#soat .soniya{margin-left:.24em;font-size:.36em;font-weight:500;letter-spacing:-.03em;color:var(--muted)}
-#soat .juft{display:contents}
-/* Sozlamalari: sozlama.js, TARIF['katta-soat']. --en — shu qalinlikdagi eng keng raqam (sinov/katta-soat.mjs o‘lchaydi). */
-main[data-olcham=kichik]{--olcham:.66}main[data-olcham=katta]{--olcham:1.32}
-main[data-uslub=ingichka]{--vazn:200}main[data-uslub=qalin]{--vazn:900;--en:.65em}main[data-uslub=kontur]{--vazn:700;--en:.66em}
-main[data-uslub=ingichka] #soat .soniya{font-weight:300}main[data-uslub=qalin] #soat .soniya{font-weight:800}
-main[data-uslub=kontur] :is(.r,i){-webkit-text-fill-color:transparent;-webkit-text-stroke:.02em currentColor}
-main[data-uslub=kontur][data-soniya=kichik] #soat .soniya .r{-webkit-text-stroke-width:.035em}
-main[data-soniya=yoq] #soat .soniya{display:none}
-main[data-soniya=teng] #soat .soniya{margin-left:0;font-size:1em;font-weight:inherit;color:inherit}
-main[data-soniya=teng] #soat .soniya::before{content:":";display:inline-block;width:.29em;letter-spacing:0;text-align:center;transform:translateY(-.07em)}
-main[data-uslub=kontur] #soat .soniya::before{-webkit-text-fill-color:transparent;-webkit-text-stroke:.02em currentColor}
-/* Ustma-ust: kichik soniya o‘ngda turadi, chapda ham shuncha bo‘sh joy — raqamlar sana bilan bir o‘qda qoladi. */
-main[data-uslub=ustma]{--yon:.56em;--vazn:700;--en:.64em}main[data-uslub=ustma]:not([data-soniya=kichik]){--yon:0em}
-main[data-uslub=ustma] #soat{display:grid;grid-template-columns:var(--yon) auto var(--yon);line-height:.84;padding:.04em 0}
-main[data-uslub=ustma] #soat>i,main[data-uslub=ustma] #soat .soniya::before{display:none}
-main[data-uslub=ustma] #soat .juft{display:flex;justify-content:center;grid-column:2}
-main[data-uslub=ustma] #soat .soniya{grid-column:3;justify-self:start}
-main[data-uslub=ustma][data-soniya=teng] #soat .soniya{grid-column:2;justify-self:center}
+#soat .r{display:inline-grid;grid-template-columns:var(--en);justify-items:center;width:var(--en)}
+#soat .r b{grid-area:1/1}
+/* “Zich”: soat va daqiqa raqamning o‘z enida, soat faqat daqiqa almashganda siljiydi. Soniya bunda ham qat’iy. */
+main[data-eni=zich] .juft .r{grid-template-columns:auto;width:auto}
+#soat .r:not([hidden])+.r{margin-left:calc(var(--raqam)*.01em)}
+main[data-soniya=yoq] .soniya{display:none}main[data-teng] #soat>.soniya{margin-left:0}main[data-teng] .sn{margin-inline:calc(var(--bolak)*.01em)}
+/* Ustma-ust: chap va o‘ng ustun teng, raqamlar sana bilan bir o‘qda qoladi. */
+main[data-tuzilish=ustma] #soat{display:grid;grid-template-columns:1fr auto 1fr;line-height:.84;padding:.04em 0}
+main[data-tuzilish=ustma] #soat :is(i,.sn){display:none}main[data-tuzilish=ustma] .juft{grid-column:2}
+main[data-tuzilish=ustma] .daqiqa,main[data-tuzilish=ustma][data-teng] #soat>.soniya{margin-top:calc(var(--qator)*.01em)}
+main[data-tuzilish=ustma] .soniya{grid-column:3;justify-self:start;align-self:last baseline}main[data-tuzilish=ustma][data-teng] .soniya{grid-column:2;justify-self:center}
+/* To‘ldirish. Tayyor uslublarning kichik namunalari ham shu qoidalardan chiziladi. */
+[data-tur=tola] b{color:var(--rang)}
+[data-tur=oqim] b{color:transparent;background:linear-gradient(170deg,var(--rang) 18%,var(--rang2) 84%);background-clip:text}
+[data-tur=kontur] b{-webkit-text-fill-color:transparent;-webkit-text-stroke:calc(var(--ch)*.001em) var(--rang)}
+[data-tur=shisha]{--shr:var(--rang)}[data-tur=shisha][data-oddiy]{--shr:#fff}
+[data-tur=shisha] b{color:color-mix(in srgb,var(--shr) 45%,transparent);-webkit-text-stroke:calc(var(--ch)*.001em) color-mix(in srgb,var(--shr) 80%,transparent)}
 /* Shisha: fon raqam ichidan loyqalanib ko‘rinadi, niqobini soat.js yasaydi. Chizig‘ining yarmi niqobda qirqiladi, qolgani yorug‘ qirra bo‘ladi. */
-main[data-shisha][data-rang-joyi=hamma] #soat :is(b,i),
-main[data-shisha][data-rang-joyi=daqiqa] #soat .daqiqa b,
-main[data-shisha][data-rang-joyi=soniya] #soat .soniya b,
-main[data-shisha][data-soniya=teng]:not([data-rang-joyi=daqiqa]) #soat .soniya::before{mask:var(--m) 50% 50%/100% 100% no-repeat;-webkit-text-fill-color:transparent;-webkit-text-stroke:max(1.6px,.016em) light-dark(rgba(255,255,255,.8),rgba(255,255,255,.78));
-background:linear-gradient(160deg,light-dark(rgba(255,255,255,.26),rgba(255,255,255,.62)),light-dark(rgba(255,255,255,.04),rgba(255,255,255,.3)) 55%,light-dark(rgba(255,255,255,.18),rgba(255,255,255,.5)));backdrop-filter:blur(12px) saturate(180%) brightness(var(--sh-yorug))}
-main[data-shisha]{--sh-yorug:1.5}[data-kt=light] main[data-shisha]{--sh-yorug:.46}/* yorug‘ fonda oq shisha o‘qilmaydi: tutunli */main[data-shisha] #soat i,main[data-shisha] #soat .soniya::before{--m:var(--nuqta)}
+[data-tur=shisha][data-niqob] b{mask:var(--m) 50% 50%/100% 100% no-repeat;-webkit-text-fill-color:transparent;--s1:26%;--s2:4%;--s3:18%;--yorug:.46;
+background:linear-gradient(160deg,color-mix(in srgb,var(--shr) var(--s1),transparent),color-mix(in srgb,var(--shr) var(--s2),transparent) 55%,color-mix(in srgb,var(--shr) var(--s3),transparent));backdrop-filter:blur(calc(var(--loyqa)*1px)) saturate(180%) brightness(var(--yorug))}
+[data-tur=shisha][data-niqob]:not([data-oddiy]) b{--s1:62%;--s2:40%;--s3:55%;--yorug:.8}/* yorug‘ fonda rangsiz shisha o‘qilmaydi: tutunli */
+[data-kt=dark] [data-tur=shisha][data-niqob] b{--s1:62%;--s2:30%;--s3:50%;--yorug:1.5}
+[data-tur=shisha][data-niqob] .sn,i[data-tur=shisha][data-niqob] b{--m:var(--nuqta)}
 /* Sana yashirilganda ham ekran o‘quvchiga qoladi. */
-main[data-sana=pastda] #sana{order:1;margin-top:6px}main[data-sana=yoq] #sana{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main[data-sana=pastda] #sana{order:1;margin:calc(6px + var(--sana-ora)*1px) 0 0}main[data-sana=yoq] #sana{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 main[data-joy=tepa]{align-self:start;padding-top:22px}
 main[data-joy=chap]{justify-self:start;margin-left:44px}main[data-joy=ong]{justify-self:end;margin-right:44px}
-main[data-rang-joyi=hamma] #soat,main[data-rang-joyi=daqiqa] #soat .daqiqa,main:is([data-rang-joyi=hamma],[data-rang-joyi=soniya]) #soat .soniya{color:light-dark(var(--r-kun),var(--r-tun))}
+main[data-joy=erkin]{position:fixed;padding-top:6px}
+/* Paneli ochiqligida soatning o‘zini sudrab, qismini bosib tanlasa bo‘ladi. */
+main[data-tanlangan]{cursor:grab;touch-action:none}main[data-sudralmoqda]{cursor:grabbing;z-index:3}main[data-tanlangan] [data-q]{cursor:pointer;border-radius:12px}
+main[data-tanlangan] [data-q][data-faol]{box-shadow:0 0 0 1.5px var(--fok)}
 
 /* Ish stoli va vidjetlar (ko‘rinishi vidjetlar/asos.css da) */
 #maydon{position:fixed;inset:0}

@@ -1,6 +1,7 @@
 import { harakatsiz, JONLI } from './harakat.js'
 import { kuzat } from './manba.js'
-import { KATTA_SOAT, RANGLAR, soatTozala, toliq, umumiyQiymat } from './sozlama.js'
+import { QISMLAR, rangCss, raqamEni, soatTozala, TENG_CHEGARA } from './soat-sozlama.js'
+import { umumiyQiymat } from './sozlama.js'
 import { sanaMatni } from './til.js'
 import { $, oqi, saqla, yarat } from './umumiy.js'
 
@@ -19,71 +20,92 @@ function raqamQoy(joy, qiymat, jonli) {
   const yangi = yarat('b', { style: `--m:var(--n${qiymat})` }, qiymat)
   if (!eski || !jonli) { joy.replaceChildren(yangi); return }
   joy.replaceChildren(eski, yangi)
-  eski.animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'translateY(-42%) scale(.86)', filter: 'blur(6px)' }], { duration: 240, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'forwards' })
+  // Shaffofligi sozlanadi: 1 deb yozilsa almashish paytida yarqirab ketardi, shuning uchun o‘z qiymatidan boshlanadi va unga qaytadi.
+  eski.animate([{ transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'translateY(-42%) scale(.86)', filter: 'blur(6px)' }], { duration: 240, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'forwards' })
     .finished.then(() => eski.remove(), () => {})
-  yangi.animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 220, easing: 'ease-out' })
+  yangi.animate([{ opacity: 0, filter: 'blur(6px)' }, { filter: 'blur(0)' }], { duration: 220, easing: 'ease-out' })
   yangi.animate([{ transform: 'translateY(46%) scale(.86)' }, { transform: 'none' }], JONLI)
 }
 
 /* ---------- Ko‘rinishi ---------- */
 export const SOAT_KALITI = 'yv-soat'
-const quti = $('main')
-/** Faqat asldan farqi: hech narsa tanlanmagan bo‘lsa {}. */
-export const soatOl = () => soatTozala(oqi(SOAT_KALITI, {}))
+const quti = $('main'), qismlar = Object.keys(QISMLAR).map((q) => [q, $(`[data-q=${q}]`, quti)])
+export const soatOl = () => soatTozala(oqi(SOAT_KALITI, null))
 
-/** Ko‘rsatadi, lekin saqlamaydi: menyuda oldindan ko‘rish ham shu orqali. */
-export function soatKorsat(sozlama = soatOl()) {
-  const s = toliq(KATTA_SOAT, sozlama), shisha = s.rang === 'shisha', r = shisha ? ['#fff', '#fff'] : RANGLAR[s.rang]?.r
-  for (const k of ['uslub', 'olcham', 'soniya', 'sana', 'joy']) quti.dataset[k] = s[k]
-  quti.dataset.rangJoyi = r ? s.rangJoyi : 'yoq'
-  if (r) { quti.style.setProperty('--r-kun', r[1]); quti.style.setProperty('--r-tun', r[0]) }
-  shishali = shisha
-  if (!shisha) delete quti.dataset.shisha
+/** Bitta qismning ko‘rinishi. Tayyor uslublarning kichik namunalari ham shundan foydalanadi. */
+export function qismKorsat(e, s, q) {
+  const p = s.q[q]
+  e.dataset.tur = p.tur
+  e.toggleAttribute('data-oddiy', p.r === 'oddiy')
+  for (const [k, x] of Object.entries({ '--v': p.v, '--k': p.k, '--ch': p.ch, '--loyqa': p.b, '--sh': p.sh, '--rang': rangCss(p.r), '--rang2': rangCss(p.r2), '--en': `${raqamEni(p.v)}em` })) e.style.setProperty(k, String(x))
+  // Ota elementdagi filter shishaning orqasidagi fonni to‘sib qo‘yadi: shishaga nur ham, soya ham berilmaydi.
+  const nur = s.nur && `drop-shadow(0 0 ${s.nur * 0.0008}em ${rangCss(p.r)}) drop-shadow(0 0 ${s.nur * 0.0026}em ${rangCss(p.r)})`, soya = s.soya && `drop-shadow(0 ${s.soya * 0.0006}em ${s.soya * 0.0014}em rgba(0,0,0,.6))`
+  e.style.filter = p.tur === 'shisha' ? '' : [nur, soya].filter(Boolean).join(' ')
+}
+
+/** Ko‘rsatadi, lekin saqlamaydi: menyuda oldindan ko‘rish va slayder surilayotganda ham shu orqali. */
+export function soatKorsat(s = soatOl()) {
+  for (const [q, e] of qismlar) qismKorsat(e, s, q)
+  for (const k of ['tuzilish', 'eni', 'sana', 'joy']) quti.dataset[k] = s[k]
+  quti.dataset.soniya = s.soniya ? 'bor' : 'yoq'
+  quti.toggleAttribute('data-teng', s.soniya && s.q.soniya.k >= TENG_CHEGARA)
+  for (const [k, x] of Object.entries({ '--olcham': s.olcham, '--raqam': s.raqam, '--bolak': s.bolak, '--qator': s.qator, '--sana-ora': s.sanaOra })) quti.style.setProperty(k, String(x))
+  joyi = [s.x, s.y]
   soatniSigdir()
 }
-export function soatQoy(sozlama) { saqla(SOAT_KALITI, sozlama); soatKorsat(sozlama) }
+export function soatQoy(s) { saqla(SOAT_KALITI, s); soatKorsat(s) }
 
-/** Dock ustidagi joyga va ikki yondagi keng vidjetlar orasiga sig‘masa, o‘zi kichrayadi; Chiroqdumning yo‘liga tushsa, tepaga suriladi. */
+let joyi = [50, 40]
+/** Dock ustidagi joyga sig‘masa, o‘zi kichrayadi; Chiroqdumning yo‘liga tushsa, tepaga suriladi. */
 export function soatniSigdir() {
+  const erkin = quti.dataset.joy === 'erkin'
   quti.style.removeProperty('--sig')
-  quti.style.marginBottom = ''
+  Object.assign(quti.style, { marginBottom: '', left: '', top: '' })
   if (!quti.offsetHeight) return
   // Dock’ning o‘rni emas, bo‘yi olinadi: baland soat uni pastga itarib turgan bo‘lishi mumkin.
-  const dock = $('#dock').offsetHeight, joy = innerHeight - (dock ? dock + 16 : 0)
-  const past = ['orta', 'tepa'].includes(quti.dataset.joy) && $('#chiroqdum:not([hidden])') ? 100 : 20
-  const eni = Math.max(innerWidth - 744, Math.min(560, innerWidth - 40)), raqam = $('#soat').offsetHeight
+  const dock = $('#dock'), joy = innerHeight - (dock.offsetHeight ? dock.offsetHeight + 16 : 0), raqam = $('#soat').offsetHeight
+  const past = ['orta', 'tepa', 'erkin'].includes(quti.dataset.joy) && $('#chiroqdum:not([hidden])') ? 100 : 20
   // Balandlikka sana va bo‘sh joy ham kiradi, ular kichraymaydi.
-  const sig = Math.min(1, eni / quti.offsetWidth, (joy - past - 12 - quti.offsetHeight + raqam) / raqam)
-  if (sig < 1) quti.style.setProperty('--sig', String(Math.max(0.3, sig)))
-  const kam = 2 * past - (joy - quti.offsetHeight)
-  if (kam > 0 && quti.dataset.joy !== 'tepa') quti.style.marginBottom = `${kam}px`
-  if (shishali) niqobla()
+  const sig = Math.min(1, (innerWidth - 60) / quti.offsetWidth, (joy - past - 12 - quti.offsetHeight + raqam) / raqam)
+  if (sig < 1) quti.style.setProperty('--sig', String(Math.max(0.2, sig)))
+  const w = quti.offsetWidth, h = quti.offsetHeight
+  if (erkin) {
+    const chap = Math.max(12, Math.min(innerWidth - w - 12, (joyi[0] / 100) * innerWidth - w / 2))
+    // Dock’ning yonida pastgacha tushsa bo‘ladi, ustida esa undan yuqorida to‘xtaydi.
+    const ustida = chap < dock.offsetLeft + dock.offsetWidth + 12 && dock.offsetLeft - 12 < chap + w
+    quti.style.left = `${chap}px`
+    quti.style.top = `${Math.max(8, Math.min((ustida ? joy - past : innerHeight - 76) - h, (joyi[1] / 100) * innerHeight - h / 2))}px`
+  } else if (quti.dataset.joy !== 'tepa') {
+    const kam = 2 * past - (joy - h)
+    if (kam > 0) quti.style.marginBottom = `${kam}px`
+  }
+  niqobla()
 }
 
 /* ---------- Shisha raqamlar ---------- */
 // Matn ortidagi fonni loyqalab bo‘lmaydi (backdrop-filter faqat to‘rtburchakka ishlaydi), shuning uchun har raqamning o‘z shakli niqob bo‘ladi.
-let shishali = false, niqobKaliti = ''
+const niqoblar = new Map()
 async function niqobla() {
-  const joylar = [$('#soat'), $('#soat .soniya')].map((e) => { const c = getComputedStyle(e); return { e, boy: parseFloat(c.fontSize), vazn: c.fontWeight, qator: parseFloat(c.lineHeight) } })
-  const kalit = [devicePixelRatio, ...joylar.map((j) => [j.boy, j.vazn, j.qator])].join()
-  if (kalit !== niqobKaliti) {
-    niqobKaliti = kalit
-    await Promise.all(joylar.map((j) => document.fonts.load(`${j.vazn} ${j.boy}px "DM Sans"`)))
-    if (kalit !== niqobKaliti) return // kutayotganda o‘lcham yana o‘zgardi
-    const c = yarat('canvas'), g = c.getContext('2d'), k = devicePixelRatio
-    for (const { e, boy, vazn, qator } of joylar) for (const b of '0123456789:') {
-      const shrift = `${vazn} ${boy}px "DM Sans"`
+  for (const [q, e] of qismlar) {
+    if (e.dataset.tur !== 'shisha') { e.removeAttribute('data-niqob'); niqoblar.delete(q); continue }
+    const c = getComputedStyle(e), boy = parseFloat(c.fontSize), qator = parseFloat(c.lineHeight), shrift = `${c.fontWeight} ${boy}px "DM Sans"`, kalit = [shrift, qator, devicePixelRatio].join()
+    if (niqoblar.get(q) === kalit || !boy) continue
+    niqoblar.set(q, kalit)
+    if (!document.fonts.check(shrift)) await document.fonts.load(shrift)
+    if (niqoblar.get(q) !== kalit) continue // kutayotganda yana o‘zgardi
+    const g = yarat('canvas').getContext('2d'), k = devicePixelRatio
+    for (const b of q === 'nuqta' ? ':' : '0123456789:') {
       g.font = shrift
       const o = g.measureText(b), eni = b === ':' ? boy * 0.29 : o.width
-      c.width = Math.ceil(eni * k); c.height = Math.ceil(qator * k)
-      g.scale(c.width / eni, c.height / qator)
+      g.canvas.width = Math.ceil(eni * k); g.canvas.height = Math.ceil(qator * k)
+      g.scale(g.canvas.width / eni, g.canvas.height / qator)
       g.font = shrift; g.textAlign = 'center'
       g.fillText(b, eni / 2, (qator - o.fontBoundingBoxAscent - o.fontBoundingBoxDescent) / 2 + o.fontBoundingBoxAscent)
-      e.style.setProperty(b === ':' ? '--nuqta' : `--n${b}`, `url(${c.toDataURL()})`)
+      e.style.setProperty(b === ':' ? '--nuqta' : `--n${b}`, `url(${g.canvas.toDataURL()})`)
     }
+    // Niqob tayyor bo‘lmasdan yoqilsa, raqam o‘rnida loyqa to‘rtburchak ko‘rinardi.
+    e.setAttribute('data-niqob', '')
   }
-  // Niqob tayyor bo‘lmasdan yoqilsa, raqam o‘rnida loyqa to‘rtburchak ko‘rinardi.
-  if (shishali) quti.dataset.shisha = ''
 }
 
 /** Katta soat. Varaqqa qaytilganda oradagi raqamlar o‘ynatilmay, birdan to‘g‘ri vaqt turadi. */
@@ -101,6 +123,6 @@ export function soatniBoshla() {
     joylar[0].hidden = matn[0] === '0' && umumiyQiymat('format') === 'h12'
     joylar.forEach((j, i) => raqamQoy(j, matn[i], jonli))
     $('#vaqt').textContent = vaqtMatni(d)
-    $('#sana').textContent = sanaMatni(d)
+    $('#sana b').textContent = sanaMatni(d)
   })
 }

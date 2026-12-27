@@ -24,19 +24,7 @@ export const CHEGARA = [
   { kalit: 'hoshiya', nom: t('Chet chizig‘i'), tur: 'tanlov', v: { nozik: t('Nozik'), aniq: t('Aniq'), rangli: t('Rangli'), yoq: t('Yo‘q') } },
 ]
 const katta = (s, o) => o === 'katta'
-/** Katta soat ham shu ta’rif va oynacha bilan sozlanadi, lekin vidjet emas: ro‘yxatda turmaydi, `yv-soat` da saqlanadi. */
-export const KATTA_SOAT = 'katta-soat'
 export const TARIF = {
-  // bolim — oynachaning qaysi bo‘limida; faqat — shu variant hozir ma’noga egami.
-  [KATTA_SOAT]: [
-    { kalit: 'uslub', bolim: 'korinish', nom: t('Uslubi'), tur: 'tanlov', v: { klassik: t('Klassik'), ingichka: t('Ingichka'), qalin: t('Qalin'), kontur: t('Kontur'), ustma: t('Ustma-ust') } },
-    { kalit: 'olcham', bolim: 'korinish', nom: t('O‘lchami'), tur: 'tanlov', v: { orta: t('O‘rta'), kichik: t('Kichik'), katta: t('Katta') }, tartib: ['kichik', 'orta', 'katta'] },
-    { kalit: 'rang', bolim: 'korinish', nom: t('Rangi'), tur: 'tanlov', v: { oddiy: t('Oddiy'), shisha: t('Shisha'), ...Object.fromEntries(Object.entries(RANGLAR).map(([k, r]) => [k, r.nom])) } },
-    { kalit: 'rangJoyi', bolim: 'korinish', nom: t('Rang qayerda'), tur: 'tanlov', v: { hamma: t('Hammasi'), daqiqa: t('Daqiqa'), soniya: t('Soniya') }, faqat: (k, s) => k !== 'soniya' || s.soniya !== 'yoq', shart: (s) => s.rang !== 'oddiy' },
-    { kalit: 'soniya', bolim: 'mazmun', nom: t('Soniya'), tur: 'tanlov', v: { kichik: t('Kichik'), teng: t('Teng'), yoq: t('Yo‘q') } },
-    { kalit: 'sana', bolim: 'mazmun', nom: t('Sana'), tur: 'tanlov', v: { tepada: t('Tepada'), pastda: t('Pastda'), yoq: t('Yo‘q') } },
-    { kalit: 'joy', bolim: 'mazmun', nom: t('Joyi'), tur: 'tanlov', v: { orta: t('O‘rtada'), tepa: t('Tepada'), chap: t('Chapda'), ong: t('O‘ngda') } },
-  ],
   soat: [
     { kalit: 'turi', nom: t('Turi'), tur: 'tanlov', v: { mil: t('Milli'), raqam: t('Raqamli') } },
     { kalit: 'shahar', nom: t('Shahar vaqti'), tur: 'shahar', asl: null },
@@ -98,10 +86,5 @@ export function toliq(tur, s = {}, umumiy = umumiyQiymat) {
     else if (x.tur === 'ochirgich') r[x.kalit] = typeof q === 'boolean' ? q : x.asl
     else r[x.kalit] = q && typeof q.nom === 'string' && (tur !== 'soat' || zonaYaroqli(q.zona)) ? q : null
   }
-  // Soniya yashirilgan bo‘lsa “faqat soniya” hech narsani bo‘yamay qolardi.
-  if (tur === KATTA_SOAT && r.soniya === 'yoq' && r.rangJoyi === 'soniya') r.rangJoyi = 'daqiqa'
   return r
 }
-
-/** Katta soat uchun faqat tanish kalit va yaroqli qiymatlar qoladi: zaxira fayli begona bo‘lishi mumkin. */
-export const soatTozala = (s) => Object.fromEntries(TARIF[KATTA_SOAT].filter((x) => s && typeof s === 'object' && Object.hasOwn(s, x.kalit) && typeof s[x.kalit] === 'string' && Object.hasOwn(x.v, s[x.kalit])).map((x) => [x.kalit, s[x.kalit]]))

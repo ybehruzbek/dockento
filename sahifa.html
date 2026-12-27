@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="chiroqdum/chiroqdum.css">
 <link rel="stylesheet" href="menyu.css">
 <link rel="stylesheet" href="sozlamalar.css">
+<link rel="stylesheet" href="soat-panel.css">
 <link rel="stylesheet" href="galereya.css">
 <link rel="stylesheet" href="holat.css">
 <script type="module" src="sahifa.js"></script>
@@ -25,9 +26,9 @@
 <div id="maydon"></div>
 
 <main tabindex="0" aria-label="Katta soat">
-  <p id="sana"></p>
+  <p id="sana" data-q="sana"><b></b></p>
   <time id="vaqt" class="yashirin"></time>
-  <div id="soat" aria-hidden="true"><span class="juft"><span class="r"></span><span class="r"></span></span><i>:</i><span class="juft daqiqa"><span class="r"></span><span class="r"></span></span><span class="soniya"><span class="r"></span><span class="r"></span></span></div>
+  <div id="soat" aria-hidden="true"><span class="juft" data-q="soat"><span class="r"></span><span class="r"></span></span><i data-q="nuqta"><b>:</b></i><span class="juft daqiqa" data-q="daqiqa"><span class="r"></span><span class="r"></span></span><span class="soniya" data-q="soniya"><b class="sn">:</b><span class="r"></span><span class="r"></span></span></div>
 </main>
 
 <nav id="dock" aria-label="Saytlar" hidden><div class="dock-fon" data-chozilsin></div><div class="ichi"></div></nav>

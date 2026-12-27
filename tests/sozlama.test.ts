@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { farqSoni, shaharQidir, zonaFarqi, zonaYaroqli } from '../shaharlar.js'
-import { CHEGARA, KATTA_SOAT, soatTozala, TARIF, toliq, umumiyQiymat } from '../sozlama.js'
+import { qismQoy, raqamEni, soatAsl, soatTozala, TAYYOR, tayyorQoy, TENG } from '../soat-sozlama.js'
+import { CHEGARA, TARIF, toliq, umumiyQiymat } from '../sozlama.js'
 import { tezlikMatni } from '../tezlik.js'
 import { zaxiraOqi } from '../zaxira.js'
 import { haftaRaqami, oyKunlari } from '../vidjetlar/kalendar.js'
@@ -24,14 +25,29 @@ test('sozlama: yetishmagani asliga, yaroqsizi tushib qoladi, umumiysi hisobga ol
   for (const [tur, t] of Object.entries(TARIF)) for (const x of t as { shart?: (s: unknown, o: string) => boolean }[]) for (const o of ['kichik', 'orta', 'katta']) x.shart?.(toliq(tur, {}, UMUMIY), o)
 })
 
-test('katta soat: standarti hozirgi ko‘rinish, begona qiymat tushib qoladi, zaxiradan qaytadi', () => {
-  const s = toliq(KATTA_SOAT, {}, UMUMIY) as Record<string, unknown>
-  assert.deepEqual(TARIF[KATTA_SOAT].map((x) => s[x.kalit]), ['klassik', 'orta', 'oddiy', 'hamma', 'kichik', 'tepada', 'orta'])
-  assert.equal((toliq(KATTA_SOAT, { soniya: 'yoq', rangJoyi: 'soniya' }, UMUMIY) as Record<string, unknown>).rangJoyi, 'daqiqa', 'yo‘q soniya bo‘yalmaydi')
-  assert.deepEqual(soatTozala({ uslub: 'kontur', olcham: 'toString', rang: 5, joy: '__proto__', boshqa: 'x' }), { uslub: 'kontur' })
-  for (const x of [null, 5, 'a', []]) assert.deepEqual(soatTozala(x), {})
-  const z = (soat: string) => zaxiraOqi(JSON.stringify({ 'yv-guruhlar': '[{"id":"g","nom":"G","saytlar":[{"id":"1","nom":"a","url":"https://a.uz/"}]}]', 'yv-soat': soat }), {})?.yozuvlar['yv-soat']
-  assert.equal(z('{"rang":"kok","joy":"x"}'), '{"rang":"kok"}')
+test('katta soat: 0.8.0 yozuvi ko‘chadi, begona qiymat CSS’ga o‘tmaydi', () => {
+  const asl = soatAsl(), y = soatTozala({ uslub: 'kontur', olcham: 'katta', rang: 'kok', rangJoyi: 'daqiqa', soniya: 'teng', sana: 'pastda', joy: 'chap' })
+  assert.deepEqual([y.olcham, y.sana, y.joy, y.q.soat.tur, y.q.soat.r, y.q.daqiqa.r, y.q.soniya.k], [132, 'pastda', 'chap', 'kontur', 'oddiy', 'kok', TENG])
+  assert.equal(soatTozala({ uslub: 'kontur', rang: 'shisha' }).q.soniya.tur, 'shisha')
+  for (const x of [null, 5, 'a', [], {}]) assert.deepEqual(soatTozala(x), asl)
+  const z = soatTozala({ olcham: 9999, raqam: -99, nur: '5', joy: '__proto__', boshqa: 1, q: { soat: { v: NaN, r: 'red;x', r2: '#12345G', tur: 'toString' }, daqiqa: { r: '#A1b2C3' }, sana: { tur: 'shisha' }, soniya: 5 } })
+  assert.deepEqual([z.olcham, z.raqam, z.nur, z.joy, 'boshqa' in z], [220, -30, 0, 'orta', false])
+  assert.deepEqual([z.q.soat, z.q.daqiqa.r, z.q.sana.tur, z.q.soniya], [asl.q.soat, '#A1b2C3', 'tola', asl.q.soniya])
+  assert.deepEqual(soatTozala(z), z, 'ikkinchi marta o‘zgarmaydi')
+  const zx = zaxiraOqi(JSON.stringify({ 'yv-guruhlar': '[{"id":"g","nom":"G","saytlar":[{"id":"1","nom":"a","url":"https://a.uz/"}]}]', 'yv-soat': '{"rang":"kok","joy":"x"}' }), {})
+  assert.equal(JSON.parse(zx!.yozuvlar['yv-soat']).q.soat.r, 'kok')
+})
+
+test('katta soat: raqam joyi 600 da avvalgidek, tayyor uslublar yaroqli va joyini saqlaydi', () => {
+  assert.ok(Math.abs(raqamEni(600) - 0.62) < 0.001)
+  for (let v = 110; v <= 1000; v += 10) assert.ok(raqamEni(v) >= raqamEni(v - 10))
+  for (const k of Object.keys(TAYYOR)) {
+    const s = tayyorQoy({ ...soatAsl(), joy: 'erkin', x: 20, y: 30, sana: 'yoq' }, k as keyof typeof TAYYOR)
+    assert.deepEqual(soatTozala(s), s, k)
+    assert.deepEqual([s.joy, s.x, s.y, s.sana], ['erkin', 20, 30, 'yoq'])
+  }
+  const h = qismQoy(soatAsl(), 'hammasi', { tur: 'kontur', r: 'kok' })
+  assert.deepEqual([h.q.soat.tur, h.q.sana.tur, h.q.sana.r], ['kontur', 'tola', 'kok'])
 })
 
 test('sozlama: AQShda 12 soat, yakshanba va Farengeyt, boshqa joyda yo‘q; tanlov ustun', () => {

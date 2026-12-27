@@ -4,7 +4,8 @@ import { bogla, hajm, joylashtir, qadamla, yaroqliVidjetlar } from './joylash.js
 import { buyruq, kuzat } from './manba.js'
 import { menyuNuqtasi, menyuOch, menyuYop } from './menyu.js'
 import { SOAT_KALITI, soatKorsat, soatniSigdir, soatOl, soatQoy } from './soat.js'
-import { CHEGARA, KATTA_SOAT, MATERIALLAR, RANGLAR, TARIF, toliq, umumiyKalit } from './sozlama.js'
+import { KATTA_SOAT, qismQoy, soatTozala } from './soat-sozlama.js'
+import { CHEGARA, MATERIALLAR, RANGLAR, TARIF, toliq, umumiyKalit } from './sozlama.js'
 import { t } from './til.js'
 import { $, oqi, saqla, xabarBer, xabarYop, yarat } from './umumiy.js'
 import { sozlagichYasa } from './vidjet-sozla.js'
@@ -148,8 +149,14 @@ export function umumiyniQoy(kalit, x) {
 function soatYoz(sozlama) {
   eslab()
   const joyi = soat.dataset.joy
-  siljit(() => (joyi === toliq(KATTA_SOAT, sozlama).joy ? [] : [soat]), () => soatQoy(sozlama))
+  siljit(() => (joyi === sozlama.joy ? [] : [soat]), () => soatQoy(sozlama))
   yoz(royxat, false)
+}
+let joylashVaqti = 0
+/** Slayder surilayotganda: soat darhol, vidjetlar esa sekundiga bir necha marta ergashadi. Saqlanmaydi. */
+function soatJonli(sozlama) {
+  soatKorsat(sozlama)
+  if (!joylashVaqti) joylashVaqti = setTimeout(() => { joylashVaqti = 0; siljit(qobiqlar, () => qoy()) }, 140)
 }
 export const soatSozla = () => sozlagich.och(KATTA_SOAT)
 /** Sozlamalar oynasi uchun qisqa ro‘yxat. */
@@ -288,15 +295,19 @@ function vidjetMenyusi(id, x, y) {
 }
 
 function soatMenyusi(x, y) {
-  const asl = soatOl(), s = toliq(KATTA_SOAT, asl), ranglar = TARIF[KATTA_SOAT].find((q) => q.kalit === 'rang').v
+  const asl = soatOl(), { soat: q, daqiqa } = asl.q, OLCHAMI = { kichik: 66, orta: 100, katta: 132 }
+  // Har qismi har xil bo‘yalgan soatda hech biri belgilanmaydi.
+  const joriyRang = q.tur === daqiqa.tur && q.r === daqiqa.r ? (q.tur === 'shisha' ? 'shisha' : q.r) : null
+  /** Rang to‘rt qismga birdan beriladi; shishadan rangga o‘tilsa, to‘la bo‘ladi. */
+  const rangli = (r) => { const y = structuredClone(asl); for (const k of ['soat', 'nuqta', 'daqiqa', 'soniya']) qismQoy(y, k, r === 'shisha' ? { tur: 'shisha', r: 'oddiy' } : { r, ...(y.q[k].tur === 'shisha' ? { tur: 'tola' } : {}) }); return y }
   let tanlandi = false
-  const kor = (ozgarish) => { soatKorsat({ ...asl, ...ozgarish }); qaytaJoyla() }
+  const kor = (ozgarish) => { soatKorsat(soatTozala({ ...asl, ...ozgarish })); qaytaJoyla() }
   const tanla = (ozgarish) => { tanlandi = true; soatYoz({ ...asl, ...ozgarish }) }
   sozlagich.yop()
   soat.dataset.menyuli = ''
   menyuOch([
-    { yorliq: t('O‘lchami'), sinf: 'mn-olcham', joriy: s.olcham, kechikish: 130, korsat: (o) => kor(o && { olcham: o }), tanla: (o) => tanla({ olcham: o }), variantlar: Object.keys(NOMI).map((o) => ({ k: o, nom: NOMI[o], ik: `olcham-${o}` })) },
-    { yorliq: t('Rangi'), sinf: 'mn-rang', joriy: s.rang, korsat: (r) => kor(r && { rang: r }), tanla: (r) => tanla({ rang: r }), variantlar: Object.entries(ranglar).map(([k, nom]) => ({ k, nom, rang: RANGLAR[k]?.r[0] ?? (k === 'shisha' ? 'rgba(170,185,220,.45)' : 'var(--ink)') })) },
+    { yorliq: t('O‘lchami'), sinf: 'mn-olcham', joriy: Object.keys(OLCHAMI).find((o) => OLCHAMI[o] === asl.olcham), kechikish: 130, korsat: (o) => kor(o && { olcham: OLCHAMI[o] }), tanla: (o) => tanla({ olcham: OLCHAMI[o] }), variantlar: Object.keys(NOMI).map((o) => ({ k: o, nom: NOMI[o], ik: `olcham-${o}` })) },
+    { yorliq: t('Rangi'), sinf: 'mn-rang', joriy: joriyRang, korsat: (r) => kor(r && rangli(r)), tanla: (r) => tanla(rangli(r)), variantlar: Object.entries({ oddiy: t('Oddiy'), shisha: t('Shisha'), ...Object.fromEntries(Object.entries(RANGLAR).map(([k, r]) => [k, r.nom])) }).map(([k, nom]) => ({ k, nom, rang: RANGLAR[k]?.r[0] ?? (k === 'shisha' ? 'rgba(170,185,220,.45)' : 'var(--ink)') })) },
     { ik: 'sozlash', nom: t('Soatni sozlash…'), tugma: 'Enter', fokussiz: true, ish: soatSozla },
     '-',
     { ik: 'olib-tashlash', nom: t('Yashirish'), tugma: 'Delete', fokussiz: true, ish: soatYashir },
@@ -372,11 +383,11 @@ export function maydonniBoshla(amallar) {
   soatYashir = () => { sozlagich.yop(); amallar.soatYashir() }
   maydon.append(soya, parda)
   sozlagich = sozlagichYasa({
-    ol: (id) => (id === KATTA_SOAT ? { id, tur: id, sozlama: soatOl() } : topilsin(id)), el: (id) => (id === KATTA_SOAT ? soat : ishlayotgan.get(id)?.el), hammasiga,
-    ozgartir: (id, k, x) => id === KATTA_SOAT ? soatYoz({ ...soatOl(), [k]: x }) : yoz(almashtir(id, { ...topilsin(id).sozlama, [k]: x })),
+    soat: { ol: soatOl, jonli: soatJonli, yoz: soatYoz }, ol: topilsin, el: (id) => (id === KATTA_SOAT ? soat : ishlayotgan.get(id)?.el), hammasiga,
+    ozgartir: (id, k, x) => yoz(almashtir(id, { ...topilsin(id).sozlama, [k]: x })),
     olcham: (id, o) => yoz(oldinga(id, { olcham: o })),
     // Shahar tanlovi qoladi: “asliga” ko‘rinishga tegishli, odamning shahriga emas.
-    asl: (id) => { if (id === KATTA_SOAT) { soatYoz({}); return } const { shahar } = topilsin(id).sozlama; yoz(almashtir(id, shahar ? { shahar } : {})) },
+    asl: (id) => { const { shahar } = topilsin(id).sozlama; yoz(almashtir(id, shahar ? { shahar } : {})) },
   })
   royxat = yaroqliVidjetlar(oqi(KALIT, null), TURLAR) ?? boshlangichlar()
   chiz(false)
