@@ -110,6 +110,10 @@ main[data-tanlangan] [data-q][data-faol]{box-shadow:0 0 0 1.5px var(--fok)}
 .ilova{position:relative;display:block;width:var(--t);height:var(--t);border-radius:26%;color:inherit;text-decoration:none;-webkit-user-drag:none}
 .plitka{display:grid;place-items:center;width:100%;height:100%;border-radius:26%;background:linear-gradient(#FFFFFF,#EDEDF0);color:#222;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1),inset 0 1px 0 #fff,0 3px 8px -3px rgba(0,0,0,.4);will-change:transform}
 .plitka :is(img,b){width:58%;height:58%;object-fit:contain;text-align:center;font-size:20px;pointer-events:none}
+/* Oq ikonka oq plitkada ko‘rinmaydi (sayt-belgisi.js): kulrangi teskarisiga aylanadi, ranglisiga to‘q plitka. 16 px lisi kichikroq turadi. */
+:is(.plitka,.pochta-plitka) img[data-och=kulrang],[data-kt=light] :is(.sz-pochtalar,.taklif) img[data-och]{filter:grayscale(1) invert(1)}
+:is(.plitka,.pochta-plitka):has(img[data-och=rangli]){background:linear-gradient(#3A3A3E,#1E1E21);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),0 3px 8px -3px rgba(0,0,0,.4)}
+.plitka img[data-mayda]{width:48%;height:48%}
 .ilova:active .plitka{filter:brightness(.78)}
 .ilova[data-bosh]{opacity:0}
 .sudralmoqda{position:fixed;z-index:20;left:0;top:0;pointer-events:none;box-shadow:0 18px 34px -10px rgba(0,0,0,.5)}
