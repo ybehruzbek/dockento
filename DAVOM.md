@@ -29,7 +29,9 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
   va batafsil Sozlamalar, 12/24 soat, hafta boshi, Sokin ish stoli. Oldingi maketi `4c726ae` commitda.
 - **0.8.0 (2026-12-27):** o‘z rasmini fon qilish (6 tagacha), fonni loyqalash va xiralashtirish, ikonka to‘plamini tanlash,
   vidjet va Dock chegarasi (qobiq, burchak, chet chizig‘i), xarita vidjeti, “Vidjet qo‘shish” oynasi, katta soat sozlamalari (5 uslub, o‘lcham, rang va shisha, soniya, sana, joyi).
-- Oxirgi tekshiruv: 41 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi 11 sinov xatosiz.
+- **Keyingi versiya uchun (2026-12-27, versiya raqami hali oshirilmagan):** katta soat to‘liq sozlanadi: har qismi alohida (soat, ikki nuqta, daqiqa, soniya, sana), qalinlik, o‘lcham,
+  oraliqlar, istalgan rang, oqim, kontur, shisha, nur, soya, ekranning istalgan joyi, 9 tayyor uslub.
+- Oxirgi tekshiruv: 42 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi 11 sinov xatosiz.
 
 ## Fayllar
 
@@ -48,7 +50,7 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 | `chiroqdum/` | Yordamchi: buyruq, tana, xulq, ranglar |
 | `til.js`, `_locales/` | Tarjimalar (`t()`), do‘kondagi tavsif |
 | `zaxira.js`, `dokon.mjs` | Zaxira fayli; do‘kon versiyasini yig‘ish |
-| `sozlama.js` dagi `KATTA_SOAT` | Katta soat ta’rifi: vidjet emas, lekin oynachasi va Ctrl+Z tarixi vidjetlarniki bilan umumiy. Joyga sig‘ishi: `soat.js`, `soatniSigdir` |
+| `soat-sozlama.js`, `soat-panel.js/.css` | Katta soat modeli (DOM’siz, 0.8.0 yozuvini ko‘chiradi, tayyor uslublari) va paneli. Qobig‘i va Ctrl+Z tarixi vidjetlarniki bilan umumiy. Joyga sig‘ishi: `soat.js`, `soatniSigdir` |
 | `soat.js`, `tezlik.js`, `harakat.js`, `oynalar.js`, `umumiy.js` | Katta soat, tezlik matni, prujina va FLIP, menyu va oyna, yordamchilar |
 | `vidjetlar/` | Har vidjet `.js` + `.css`; ro‘yxati `royxat.js`, ranglari `asos.css` |
 | `joylashuv.js` | “Joyimni aniqlash”: avval yordamchi (Windows), bo‘lmasa Chrome |
@@ -56,7 +58,7 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 | `mavzu/` | Chrome paneli uchun ixtiyoriy yorug‘ mavzu |
 | `sinov/` | Haqiqiy Chrome’da sinov skriptlari |
 
-Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-mavzu`, `yv-katta-soat`, `yv-soat` (katta soat sozlamasi, faqat asldan farqi), `yv-til`, `yv-birlik`, `yv-standart-shahar`, `yv-salom`
+Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-mavzu`, `yv-katta-soat`, `yv-soat` (katta soat sozlamasi), `yv-til`, `yv-birlik`, `yv-standart-shahar`, `yv-salom`
 `yv-cd`, `yv-cd-tana`, `yv-cd-chiroq`, `yv-cd-sayr` (Chiroqdum), `yv-menyu`, `yv-rejim`, `yv-format`, `yv-hafta`, `yv-dock`, `yv-dock-kattalash`, `yv-dock-nomlar`, `yv-dock-qobiq`, `yv-dock-burchak`, `yv-dock-hoshiya`, `yv-belgi`, `yv-fonlar`, `yv-fon-loyqa`, `yv-fon-parda`,
 (birinchi oyna hali yopilmagan), `yv-ob-havo:<lat>,<lon>`.
 
@@ -139,6 +141,8 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
 - 2026-12-27: vidjet qo‘shish: bir bosish faqat tanlaydi, bosib turish kattalashtiradi, o‘ng tugma kattasini rang va amallar menyusi bilan ochadi. Qo‘shish — tugma, Enter yoki ikki bosish.
 - 2026-12-27: hover va fokus uslubi: **Sokin** (`holat.css`). Ko‘k hoshiya yo‘q, element faqat sal yorug‘lashadi, fokusda ingichka chiziq.
   Elementlar orasi keng bo‘lsin: Behro‘zga zich joylashuv yoqmaydi.
+- 2026-12-27: katta soat uchun uch variantdan (boyitilgan panel, soatning o‘zida, pastki studiya) **boyitilgan panel** tanlandi. Oraliqlar manfiygacha torayadi.
+- 2026-12-27: Dockento avval Behro‘zning o‘zi uchun to‘liq sozlanadi, sotuvga tayyorlash, sayt va sinxronlash keyin.
 - Hali ochiq: Pro tarkibi, narx, nom (tovar belgisi), Chiroqdumning ismi.
 
 ## Keyingi qadamlar
