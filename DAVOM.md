@@ -29,12 +29,12 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
   va batafsil Sozlamalar, 12/24 soat, hafta boshi, Sokin ish stoli. Oldingi maketi `4c726ae` commitda.
 - **0.8.0 (2026-12-27):** o‘z rasmini fon qilish (6 tagacha), fonni loyqalash va xiralashtirish, ikonka to‘plamini tanlash,
   vidjet va Dock chegarasi (qobiq, burchak, chet chizig‘i), xarita vidjeti, “Vidjet qo‘shish” oynasi, katta soat sozlamalari (5 uslub, o‘lcham, rang va shisha, soniya, sana, joyi).
-- **Keyingi versiya uchun (2026-12-27, versiya raqami hali oshirilmagan):** katta soat to‘liq sozlanadi: har qismi alohida (soat, ikki nuqta, daqiqa, soniya, sana), qalinlik, o‘lcham,
+- **0.9.0 (2026-12-27):** katta soat to‘liq sozlanadi: har qismi alohida (soat, ikki nuqta, daqiqa, soniya, sana), qalinlik, o‘lcham,
   oraliqlar, istalgan rang, oqim, kontur, shisha, nur, soya, ekranning istalgan joyi, 9 tayyor uslub.
-- **Pochta vidjeti (2026-12-27):** hisoblar ikonkasi, yangi xatlar soni, kimdan va mavzusi. Gmail (Google’dagi ish pochtasi ham) o‘zi topiladi, parolsiz;
+  Ob-havo va xarita joyi bitta. **Pochta vidjeti:** hisoblar ikonkasi, yangi xatlar soni, kimdan va mavzusi. Gmail (Google’dagi ish pochtasi ham) o‘zi topiladi, parolsiz;
   boshqa saytlarda son faqat sayt varag‘i ochiq bo‘lsa, varaq nomidan (“(3) Kiruvchi”) o‘qiladi.
   **Mini** o‘lcham (52 px, o‘z qadamida, faqat pochtada): har hisob alohida ikonka, fonsiz; ikonkaning o‘zidan sudraladi. Hisob qo‘shilsa yoki o‘chirilsa ikonkasi ham (`joylash.js`, `miniMoslash`).
-- Oxirgi tekshiruv: 50 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi sinovlar xatosiz.
+- Oxirgi tekshiruv: 52 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi sinovlar xatosiz.
 
 ## Fayllar
 
@@ -71,7 +71,7 @@ Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-ma
 ```bash
 cd /e/dockento
 npm test && npx tsc && npx eslint .
-node sinov/vidjetlar.mjs sinov/natija   # yana: dock, holatlar, soat, katta-soat, pochta, chiroqdum, menyu, sozlama, bezak, galereya, galereya-korinish
+node sinov/vidjetlar.mjs sinov/natija   # yana: dock, holatlar, soat, katta-soat, pochta, ikonka, chiroqdum, menyu, sozlama, bezak, galereya, galereya-korinish
 node dokon.mjs && node sinov/dokon.mjs sinov/natija/dokon   # do‘kon versiyasi, AQSh foydalanuvchisi ko‘zi bilan
 ```
 
@@ -97,6 +97,7 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
   tashlanishi kerak bo‘lishi mumkin (tekshirilmagan).
 - .NET SDK yo‘q: C# faqat Windows ichidagi `csc.exe` bilan, C# 5 sintaksisida. Yordamchi kodi o‘zgarsa `yig.ps1` alohida yurgiziladi.
 - `ornat.ps1` Claude ilovasining ichki qobig‘ida emas, Terminal panelida ishga tushirilsin: ichkarida registr va BLE virtual.
+- Sayt ikonkasi: Chrome qorong‘i mavzuda bo‘lsa, saytlar oq ikonka beradi (GitHub, ChatGPT) va oq plitkada yo‘qoladi; 16 px lisini esa Chrome kvadratchalab cho‘zadi. Ikkisini `sayt-belgisi.js` (`ikonkaTahlili`) tuzatadi.
 - Gmail’ning `fullcount` soni butun kirish qutisidagi hamma o‘qilmagan (Behro‘zda 50 chiqqan). Ikonkada shuning uchun oxirgi ochilgandan keyin kelgani sanaladi (`yangiSoni`).
 - Gmail’ning `feed/atom` manzili sahifadan so‘ralmasin: kirilmagan bo‘lsa Chrome parol oynasini ochadi. Fon xizmatidan (`xizmat.js`) so‘raladi.
 - Chiroqdumning tanasi SVG emas, SVG’dan chizilgan rasm qatlamlari: SVG filtrlari har kadrda qayta hisoblanib, protsessorni band qilardi.
