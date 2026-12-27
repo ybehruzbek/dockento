@@ -1,0 +1,14 @@
+/* Hover, fokus va tanlangan holat: “Sokin” uslubi (Behro‘z, 2026-12-27). Rang yo‘q, element faqat sal yorug‘roq bo‘ladi, joyidan
+   qimirlamaydi. Boshqa fayllar shu to‘rt qiymatdan foydalanadi; yangi elementga alohida hover rangi o‘ylab topilmaydi. */
+:root{--ust:light-dark(rgba(20,20,28,.055),rgba(255,255,255,.075));--tan:light-dark(rgba(20,20,28,.1),rgba(255,255,255,.14));--fok:light-dark(rgba(20,20,28,.62),rgba(255,255,255,.7));--asosiy:var(--ink)}
+/* Sichqoncha bosganda chiqmaydi, faqat klaviaturada va matn maydonida. Ichkaridan chiziladi: qo‘shnisiga tegmaydi. */
+:focus-visible,#mn button:focus-visible,#tez button:focus-visible{outline:1.5px solid var(--fok);outline-offset:-1.5px}
+:is(.sz-ranglar,.mn-rang) button:focus-visible,#cd:focus-visible,#sozla:focus-visible,.vidjet-qobiq:focus-visible{outline-offset:3px}
+:is(.kr,.mn-fon,.sz-materiallar) button:focus-visible{outline:0}
+.kr button:focus-visible .kr-rasm,.mn-fon button:focus-visible i,.sz-materiallar button:focus-visible i{outline:1.5px solid var(--fok);outline-offset:3px}
+:is(#sozlagich footer,#maket-izoh,#xabar) button:hover:not(:disabled),.sz-yop:hover{background:light-dark(rgba(20,20,28,.13),rgba(255,255,255,.2))}
+.tanlov button:not([aria-checked=true]):hover{background:var(--ust);color:var(--ink)}
+.sz-shahar input:hover{background:var(--tan)}
+.ochirgich:hover i{filter:brightness(1.12)}
+.sz-ranglar button:hover,.kr button:hover .kr-rasm>*,.sz-materiallar button:hover i{filter:brightness(1.1)}
+#dock:not([data-kattalash]) b:hover{filter:brightness(.92)}

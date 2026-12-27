@@ -6,3 +6,7 @@ node_modules/
 
 # node dokon.mjs yaratadi
 dokon/
+
+# node maket/yig.mjs yaratadi
+maket/vidjetlar.html
+maket/holatlar.html

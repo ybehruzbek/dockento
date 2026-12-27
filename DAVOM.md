@@ -112,6 +112,13 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
   `logo/logo-dokon.svg` (atrofi bo‘sh, 128 px). Kengaytma ikonkalari `ikonka/` da shulardan chiqarilgan. Bulut, plitka va hayvon variantlari rad etilgan. Foydalanuvchi rangi va qismlarini o‘zgartira olsin.
 - Yordamchi rejasi: avval yangi varaqda AI’siz buyruqlar (ob-havo, musiqa, sayt ochish), keyin ixtiyoriy ruxsat bilan hamma saytlarda, erkin
   suhbat Pro’da. Harakat, ovoz va buyruq mantig‘i `E:\portfolio` dagi Numbo’dan olinadi (`components/NumboPet.tsx`, `lib/numbo*.ts`).
+- 2026-12-27: vidjetlar birma-bir sozlanadi va o‘ng tugma menyusi yangilanadi. Avval **maket** (`maket/`, `node maket/yig.mjs` → `maket/vidjetlar.html`),
+  tasdiqlangach kengaytmaga o‘tadi. Menyuning uchala uslubi (Sof, Shisha, Ko‘tarilgan) qoladi, foydalanuvchi tanlaydi: tuzilishi bitta
+  (`maket/menyu.js`), uslubi `maket/menyu.css`, ikonkalari o‘zimizniki (`maket/ikonka/`). Dastlabki alohida variantlari: `maket/menyular/`.
+- 2026-12-27: sozlamalar ikki bosqichli: burchakdagi tugma kichik oynacha ochadi (mavzu, fon, To‘liq yoki Sokin ish stoli), undan batafsil
+  “Sozlamalar” oynasi (8 bo‘lim, chapda yon panel). O‘zgarish darhol qo‘llanadi, “Saqlash” yo‘q. Hozircha maketda: `maket/sozlamalar.js`.
+- 2026-12-27: hover va fokus uslubi: **Sokin** (`maket/holat.css`). Ko‘k hoshiya yo‘q, element faqat sal yorug‘lashadi, fokusda ingichka chiziq.
+  Elementlar orasi keng bo‘lsin: Behro‘zga zich joylashuv yoqmaydi.
 - Hali ochiq: Pro tarkibi, narx, nom (tovar belgisi), Chiroqdumning ismi.
 
 ## Keyingi qadamlar
