@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<path id="yumshoqtana-s" d="M200.8 497.6A262.2 262.2 0 0 1 719.2 419.3A49.7 49.7 0 0 0 759.8 459.6A154.6 154.6 0 0 1 758.5 764.6A1564.0 1564.0 0 0 1 278.8 767.0A142.6 142.6 0 0 1 189.9 535.4A49.7 49.7 0 0 0 200.8 497.6Z"/>
+<clipPath id="yumshoqtana-cs"><use href="#yumshoqtana-s"/></clipPath>
+<clipPath id="yumshoqtana-cl"><path clip-rule="evenodd" d="M0 0H1024V1024H0ZM199 465a262 262 0 1 0 524 0a262 262 0 1 0 -524 0Z"/></clipPath>
+<linearGradient id="yumshoqtana-co" gradientUnits="userSpaceOnUse" x1="0" y1="216" x2="0" y2="768"><stop offset="0" style="stop-color:var(--n1,#fbfaff)"/><stop offset="0.42" style="stop-color:var(--n2,#a9b0ff)"/><stop offset="1" style="stop-color:var(--n3,#7566ee)"/></linearGradient>
+<linearGradient id="yumshoqtana-r1" gradientUnits="userSpaceOnUse" x1="0" y1="216" x2="0" y2="768"><stop offset="0" style="stop-color:var(--n1,#fbfaff)" stop-opacity="1"/><stop offset="0.55" style="stop-color:var(--n1,#fbfaff)" stop-opacity="0.85"/><stop offset="1" style="stop-color:var(--n1,#fbfaff)" stop-opacity="0.35"/></linearGradient>
+<linearGradient id="yumshoqtana-r2" gradientUnits="userSpaceOnUse" x1="0" y1="216" x2="0" y2="768"><stop offset="0" style="stop-color:var(--n1,#fbfaff)" stop-opacity="1"/><stop offset="0.6" style="stop-color:var(--n1,#fbfaff)" stop-opacity="0.95"/><stop offset="1" style="stop-color:var(--n1,#fbfaff)" stop-opacity="0.6"/></linearGradient>
+<linearGradient id="yumshoqtana-cr" gradientUnits="userSpaceOnUse" x1="0" y1="391" x2="0" y2="658"><stop offset="0" style="stop-color:var(--n3,#7566ee)" stop-opacity="0.6"/><stop offset="0.4" style="stop-color:var(--n3,#7566ee)" stop-opacity="0.45"/><stop offset="1" style="stop-color:var(--n3,#7566ee)" stop-opacity="0"/></linearGradient>
+<linearGradient id="yumshoqtana-gqol" gradientUnits="userSpaceOnUse" x1="0" y1="-120" x2="0" y2="20"><stop offset="0" style="stop-color:var(--n2,#a9b0ff)"/><stop offset="1" style="stop-color:var(--n3,#7566ee)"/></linearGradient>
+<linearGradient id="yumshoqtana-goyoq" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="110"><stop offset="0" style="stop-color:var(--n3,#7566ee)"/><stop offset="1" style="stop-color:var(--n2,#a9b0ff)"/></linearGradient>
+<radialGradient id="yumshoqtana-oqol" gradientUnits="userSpaceOnUse" cx="0" cy="160" r="230"><stop offset="0.68" style="stop-color:var(--n3,#7566ee)" stop-opacity="0.4"/><stop offset="1" style="stop-color:var(--n3,#7566ee)" stop-opacity="0"/></radialGradient>
+<linearGradient id="yumshoqtana-ooyoq" gradientUnits="userSpaceOnUse" x1="0" y1="-6" x2="0" y2="52"><stop offset="0" style="stop-color:var(--n3,#7566ee)" stop-opacity="0.7"/><stop offset="1" style="stop-color:var(--n3,#7566ee)" stop-opacity="0"/></linearGradient>
+<clipPath id="yumshoqtana-cqol"><path d="M-50 130C-86 84-82 4-68-46C-56-112-8-152 50-156C104-160 138-122 124-82C113-52 82-42 74-18C68 6 76 50 50 130Z"/></clipPath><clipPath id="yumshoqtana-cqol2"><path d="M-50 120C-84 74-74 0-62-40C-56-92-20-126 28-128C74-130 102-96 92-60C84-34 70-24 70-6C70 16 78 60 50 120Z"/></clipPath><clipPath id="yumshoqtana-coyoq"><path d="M-108-40C-78-20-64 0-64 32C-66 76-38 96 2 96C44 96 70 74 68 34C66 2 76-20 108-40Z"/></clipPath>
+<radialGradient id="yumshoqtana-bl"><stop offset="0" style="stop-color:var(--nb,#ff8fd0)" stop-opacity="0.62"/><stop offset="0.4" style="stop-color:var(--nb,#ff8fd0)" stop-opacity="0.38"/><stop offset="1" style="stop-color:var(--nb,#ff8fd0)" stop-opacity="0"/></radialGradient>
+<radialGradient id="yumshoqtana-eg" cx=".5" cy=".98" r=".5"><stop offset="0" style="stop-color:var(--nkg,#5fa8ff)" stop-opacity="0.95"/><stop offset="1" style="stop-color:var(--nkg,#5fa8ff)" stop-opacity="0"/></radialGradient>
+<filter id="yumshoqtana-b1" x="-400" y="-400" width="1900" height="1900" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="40"/></filter><filter id="yumshoqtana-b2" x="-400" y="-400" width="1900" height="1900" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="13"/></filter><filter id="yumshoqtana-b4" x="-400" y="-400" width="1900" height="1900" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="28"/></filter><filter id="yumshoqtana-b5" x="-400" y="-400" width="1900" height="1900" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<g id="yumshoqtana-oyoq-chap" style="transform-origin:396px 772px"><g transform="translate(396 772) rotate(5) scale(0.92 0.92)"><g clip-path="url(#yumshoqtana-coyoq)">
+<path d="M-108-40C-78-20-64 0-64 32C-66 76-38 96 2 96C44 96 70 74 68 34C66 2 76-20 108-40Z" fill="url(#yumshoqtana-goyoq)"/>
+<path d="M-108-40C-78-20-64 0-64 32C-66 76-38 96 2 96C44 96 70 74 68 34C66 2 76-20 108-40Z" fill="none" style="stroke:var(--n1,#fbfaff)" stroke-width="40" filter="url(#yumshoqtana-b2)"/>
+<path d="M-108-40C-78-20-64 0-64 32C-66 76-38 96 2 96C44 96 70 74 68 34C66 2 76-20 108-40Z" fill="none" style="stroke:var(--n2,#a9b0ff)" stroke-width="15" filter="url(#yumshoqtana-b5)"/>
+<path d="M-108-40C-78-20-64 0-64 32C-66 76-38 96 2 96C44 96 70 74 68 34C66 2 76-20 108-40Z" fill="url(#yumshoqtana-ooyoq)"/>
+</g></g></g>
+<g id="yumshoqtana-oyoq-ong" style="transform-origin:645px 772px"><g transform="translate(645 772) rotate(-5) scale(-0.92 0.92)"><g clip-path="url(#yumshoqtana-coyoq)">
+<path d="M-108-40C-78-20-64 0-64 32C-66 76-38 96 2 96C44 96 70 74 68 34C66 2 76-20 108-40Z" fill="url(#yumshoqtana-goyoq)"/>
+<path d="M-108-40C-78-20-64 0-64 32C-66 76-38 96 2 96C44 96 70 74 68 34C66 2 76-20 108-40Z" fill="none" style="stroke:var(--n1,#fbfaff)" stroke-width="40" filter="url(#yumshoqtana-b2)"/>
+<path d="M-108-40C-78-20-64 0-64 32C-66 76-38 96 2 96C44 96 70 74 68 34C66 2 76-20 108-40Z" fill="none" style="stroke:var(--n2,#a9b0ff)" stroke-width="15" filter="url(#yumshoqtana-b5)"/>
+<path d="M-108-40C-78-20-64 0-64 32C-66 76-38 96 2 96C44 96 70 74 68 34C66 2 76-20 108-40Z" fill="url(#yumshoqtana-ooyoq)"/>
+</g></g></g>
+<g id="yumshoqtana-qol-chap" style="transform-origin:172px 563px"><g transform="translate(172 563) rotate(-58) scale(0.92 0.92)"><g clip-path="url(#yumshoqtana-cqol)">
+<path d="M-50 130C-86 84-82 4-68-46C-56-112-8-152 50-156C104-160 138-122 124-82C113-52 82-42 74-18C68 6 76 50 50 130Z" fill="url(#yumshoqtana-gqol)"/>
+<path d="M-50 130C-86 84-82 4-68-46C-56-112-8-152 50-156C104-160 138-122 124-82C113-52 82-42 74-18C68 6 76 50 50 130Z" fill="none" style="stroke:var(--n1,#fbfaff)" stroke-width="40" filter="url(#yumshoqtana-b2)"/>
+<path d="M-50 130C-86 84-82 4-68-46C-56-112-8-152 50-156C104-160 138-122 124-82C113-52 82-42 74-18C68 6 76 50 50 130Z" fill="none" style="stroke:var(--n2,#a9b0ff)" stroke-width="15" filter="url(#yumshoqtana-b5)"/>
+<path d="M-50 130C-86 84-82 4-68-46C-56-112-8-152 50-156C104-160 138-122 124-82C113-52 82-42 74-18C68 6 76 50 50 130Z" fill="url(#yumshoqtana-oqol)"/>
+</g></g></g>
+<g id="yumshoqtana-qol-ong" style="transform-origin:886px 639px"><g transform="translate(886 639) rotate(100) scale(0.92 0.92)"><g clip-path="url(#yumshoqtana-cqol2)">
+<path d="M-50 120C-84 74-74 0-62-40C-56-92-20-126 28-128C74-130 102-96 92-60C84-34 70-24 70-6C70 16 78 60 50 120Z" fill="url(#yumshoqtana-gqol)"/>
+<path d="M-50 120C-84 74-74 0-62-40C-56-92-20-126 28-128C74-130 102-96 92-60C84-34 70-24 70-6C70 16 78 60 50 120Z" fill="none" style="stroke:var(--n1,#fbfaff)" stroke-width="40" filter="url(#yumshoqtana-b2)"/>
+<path d="M-50 120C-84 74-74 0-62-40C-56-92-20-126 28-128C74-130 102-96 92-60C84-34 70-24 70-6C70 16 78 60 50 120Z" fill="none" style="stroke:var(--n2,#a9b0ff)" stroke-width="15" filter="url(#yumshoqtana-b5)"/>
+<path d="M-50 120C-84 74-74 0-62-40C-56-92-20-126 28-128C74-130 102-96 92-60C84-34 70-24 70-6C70 16 78 60 50 120Z" fill="url(#yumshoqtana-oqol)"/>
+</g></g></g>
+<g id="yumshoqtana-tana">
+<g clip-path="url(#yumshoqtana-cs)">
+<use href="#yumshoqtana-s" fill="url(#yumshoqtana-co)"/>
+<g clip-path="url(#yumshoqtana-cl)"><circle cx="461" cy="465" r="262" fill="none" stroke="url(#yumshoqtana-cr)" stroke-width="42" filter="url(#yumshoqtana-b4)"/></g>
+<use href="#yumshoqtana-s" fill="none" stroke="url(#yumshoqtana-r1)" stroke-width="110" filter="url(#yumshoqtana-b1)" transform="translate(0 22)"/>
+<use href="#yumshoqtana-s" fill="none" stroke="url(#yumshoqtana-r2)" stroke-width="33" filter="url(#yumshoqtana-b2)" transform="translate(0 6)"/>
+<use href="#yumshoqtana-s" fill="none" style="stroke:var(--n2,#a9b0ff)" stroke-width="14" filter="url(#yumshoqtana-b5)"/>
+</g>
+<ellipse cx="298" cy="608" rx="70" ry="46" fill="url(#yumshoqtana-bl)"/><ellipse cx="688" cy="608" rx="70" ry="46" fill="url(#yumshoqtana-bl)"/>
+</g>
+<g id="yumshoqtana-koz-chap" style="transform-origin:386px 509px"><g transform="translate(386 509) rotate(-4)">
+<rect x="-41.4" y="-84.6" width="83" height="169" rx="41.4" style="fill:var(--nk,#17136f)"/>
+<rect x="-41.4" y="-84.6" width="83" height="169" rx="41.4" fill="url(#yumshoqtana-eg)"/>
+<ellipse cx="9" cy="-43" rx="19" ry="23.5" fill="#fff"/></g></g>
+<g id="yumshoqtana-koz-ong" style="transform-origin:598px 509px"><g transform="translate(598 509) rotate(-4)">
+<rect x="-41.4" y="-84.6" width="83" height="169" rx="41.4" style="fill:var(--nk,#17136f)"/>
+<rect x="-41.4" y="-84.6" width="83" height="169" rx="41.4" fill="url(#yumshoqtana-eg)"/>
+<ellipse cx="9" cy="-43" rx="19" ry="23.5" fill="#fff"/></g></g>
+<g id="yumshoqtana-ogiz"><path transform="translate(498 586)" d="M-26 0C-17 26 17 26 26 0" fill="none" style="stroke:var(--nk,#17136f)" stroke-width="15" stroke-linecap="round"/></g>
+</svg>

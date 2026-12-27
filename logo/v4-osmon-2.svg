@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<clipPath id="osmon-2-sq"><path d="M1024.0 512.0C1024.0 528.8 1024.0 545.5 1024.0 562.4C1024.0 579.4 1024.0 596.4 1024.0 613.8C1023.9 631.3 1023.9 648.9 1023.7 667.2C1023.5 685.5 1023.4 704.2 1022.8 723.6C1022.1 742.9 1021.5 763.0 1019.6 783.3C1017.7 803.7 1015.9 825.1 1011.4 845.7C1006.8 866.2 1001.5 887.7 992.6 906.4C983.7 925.1 972.1 943.4 957.7 957.7C943.4 972.1 925.1 983.7 906.4 992.6C887.7 1001.5 866.2 1006.8 845.7 1011.4C825.1 1015.9 803.7 1017.7 783.3 1019.6C763.0 1021.5 742.9 1022.1 723.6 1022.8C704.2 1023.4 685.5 1023.5 667.2 1023.7C648.9 1023.9 631.3 1023.9 613.8 1024.0C596.4 1024.0 579.4 1024.0 562.4 1024.0C545.5 1024.0 528.8 1024.0 512.0 1024.0C495.2 1024.0 478.5 1024.0 461.6 1024.0C444.6 1024.0 427.6 1024.0 410.2 1024.0C392.7 1023.9 375.1 1023.9 356.8 1023.7C338.5 1023.5 319.8 1023.4 300.4 1022.8C281.1 1022.1 261.0 1021.5 240.7 1019.6C220.3 1017.7 198.9 1015.9 178.3 1011.4C157.8 1006.8 136.3 1001.5 117.6 992.6C98.9 983.7 80.6 972.1 66.3 957.7C51.9 943.4 40.3 925.1 31.4 906.4C22.5 887.7 17.2 866.2 12.6 845.7C8.1 825.1 6.3 803.7 4.4 783.3C2.5 763.0 1.9 742.9 1.2 723.6C0.6 704.2 0.5 685.5 0.3 667.2C0.1 648.9 0.1 631.3 0.0 613.8C0.0 596.4 0.0 579.4 0.0 562.4C0.0 545.5 0.0 528.8 0.0 512.0C0.0 495.2 0.0 478.5 0.0 461.6C0.0 444.6 0.0 427.6 0.0 410.2C0.1 392.7 0.1 375.1 0.3 356.8C0.5 338.5 0.6 319.8 1.2 300.4C1.9 281.1 2.5 261.0 4.4 240.7C6.3 220.3 8.1 198.9 12.6 178.3C17.2 157.8 22.5 136.3 31.4 117.6C40.3 98.9 51.9 80.6 66.3 66.3C80.6 51.9 98.9 40.3 117.6 31.4C136.3 22.5 157.8 17.2 178.3 12.6C198.9 8.1 220.3 6.3 240.7 4.4C261.0 2.5 281.1 1.9 300.4 1.2C319.8 0.6 338.5 0.5 356.8 0.3C375.1 0.1 392.7 0.1 410.2 0.0C427.6 0.0 444.6 0.0 461.6 0.0C478.5 0.0 495.2 0.0 512.0 0.0C528.8 0.0 545.5 0.0 562.4 0.0C579.4 0.0 596.4 0.0 613.8 0.0C631.3 0.1 648.9 0.1 667.2 0.3C685.5 0.5 704.2 0.6 723.6 1.2C742.9 1.9 763.0 2.5 783.3 4.4C803.7 6.3 825.1 8.1 845.7 12.6C866.2 17.2 887.7 22.5 906.4 31.4C925.1 40.3 943.4 51.9 957.7 66.3C972.1 80.6 983.7 98.9 992.6 117.6C1001.5 136.3 1006.8 157.8 1011.4 178.3C1015.9 198.9 1017.7 220.3 1019.6 240.7C1021.5 261.0 1022.1 281.1 1022.8 300.4C1023.4 319.8 1023.5 338.5 1023.7 356.8C1023.9 375.1 1023.9 392.7 1024.0 410.2C1024.0 427.6 1024.0 444.6 1024.0 461.6C1024.0 478.5 1024.0 495.2 1024.0 512.0Z"/></clipPath>
+<clipPath id="osmon-2-cl"><path d="M-78.2 1249.6A170 170 0 1 1 -75.2 910.6A60 60 0 0 0 -10.0 850.7A235 235 0 0 1 207.9 615.6A54 54 0 0 0 257.1 571.4A440 440 0 0 1 1127.8 694.3A60 60 0 0 0 1190.4 760.2A200 200 0 0 1 1213.9 1159.5Z" transform="rotate(-7 512 700)"/></clipPath>
+<linearGradient id="osmon-2-bg" gradientUnits="userSpaceOnUse" x1="120" y1="60" x2="960" y2="620"><stop offset="0" stop-color="#24107A"/><stop offset="0.36" stop-color="#9A2FB4"/><stop offset="0.62" stop-color="#FF5F86"/><stop offset="0.9" stop-color="#FFA45E"/></linearGradient><linearGradient id="osmon-2-body" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024"><stop offset="0.16" stop-color="#F1E6FF"/><stop offset="0.52" stop-color="#A9A2FF"/><stop offset="1" stop-color="#4633D9"/></linearGradient><linearGradient id="osmon-2-lid" gradientUnits="userSpaceOnUse" x1="0" y1="-150" x2="0" y2="10"><stop offset="0" stop-color="#BDB2FF"/><stop offset="1" stop-color="#8F83F6"/></linearGradient>
+<linearGradient id="osmon-2-orb" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFBE6"/><stop offset="1" stop-color="#FFDD9C"/></linearGradient>
+<radialGradient id="osmon-2-gl"><stop stop-color="#FF9BD0" stop-opacity=".75"/><stop offset=".45" stop-color="#FF9BD0" stop-opacity=".28"/><stop offset="1" stop-color="#FF9BD0" stop-opacity="0"/></radialGradient>
+<linearGradient id="osmon-2-ew" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#e8e2ff"/></linearGradient>
+<linearGradient id="osmon-2-ink" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#100836"/><stop offset="1" stop-color="#2c1a7c"/></linearGradient>
+<linearGradient id="osmon-2-esh"><stop stop-color="#5b1694"/></linearGradient>
+<linearGradient id="osmon-2-rm" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#fff"/><stop offset=".95" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+<mask id="osmon-2-m" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1700" height="1700"><rect width="1024" height="1024" fill="url(#osmon-2-rm)"/></mask>
+<filter id="osmon-2-b14" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+<filter id="osmon-2-b40" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1700" height="1700"><feGaussianBlur stdDeviation="40"/></filter>
+<filter id="osmon-2-b30" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1700" height="1700"><feGaussianBlur stdDeviation="30"/></filter>
+<filter id="osmon-2-b12" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1700" height="1700"><feGaussianBlur stdDeviation="11"/></filter>
+</defs>
+<g clip-path="url(#osmon-2-sq)">
+<rect width="1024" height="1024" fill="url(#osmon-2-bg)"/>
+<circle cx="225" cy="395" r="450.0" fill="url(#osmon-2-gl)"/>
+<circle cx="225" cy="395" r="180" fill="url(#osmon-2-orb)"/>
+<g clip-path="url(#osmon-2-cl)">
+<rect width="1024" height="1024" fill="url(#osmon-2-body)"/>
+<circle cx="225" cy="395" r="237.60000000000002" fill="#FFF1E0" opacity=".85" filter="url(#osmon-2-b40)"/>
+<circle cx="225" cy="395" r="194.4" fill="#FFD98A" filter="url(#osmon-2-b30)"/>
+<g mask="url(#osmon-2-m)" fill="none" stroke="#FFF8F2"><path d="M-78.2 1249.6A170 170 0 1 1 -75.2 910.6A60 60 0 0 0 -10.0 850.7A235 235 0 0 1 207.9 615.6A54 54 0 0 0 257.1 571.4A440 440 0 0 1 1127.8 694.3A60 60 0 0 0 1190.4 760.2A200 200 0 0 1 1213.9 1159.5Z" transform="rotate(-7 512 700)" stroke-width="120" filter="url(#osmon-2-b40)"/><path d="M-78.2 1249.6A170 170 0 1 1 -75.2 910.6A60 60 0 0 0 -10.0 850.7A235 235 0 0 1 207.9 615.6A54 54 0 0 0 257.1 571.4A440 440 0 0 1 1127.8 694.3A60 60 0 0 0 1190.4 760.2A200 200 0 0 1 1213.9 1159.5Z" transform="rotate(-7 512 700)" stroke-width="22" filter="url(#osmon-2-b12)" opacity=".9"/></g>
+</g>
+<g id="osmon-2-koz-chap" transform="translate(462 694) rotate(-12)">
+<clipPath id="osmon-2-koz-chap-c"><rect x="-100.0" y="-153.0" width="200" height="306" rx="100.0"/></clipPath>
+<rect x="-100.0" y="-141.0" width="200" height="306" rx="100.0" fill="url(#osmon-2-esh)" filter="url(#osmon-2-b14)" opacity=".38"/>
+<g clip-path="url(#osmon-2-koz-chap-c)"><rect x="-100.0" y="-153.0" width="200" height="306" fill="url(#osmon-2-ew)"/><rect transform="rotate(12 0 -55.0)" x="-300.0" y="-56.0" width="600" height="20" fill="#5a43e0" opacity=".26"/>
+<rect x="-101.0" y="-71.0" width="130" height="170" rx="65.0" fill="url(#osmon-2-ink)"/>
+<ellipse cx="-13.899999999999999" cy="-28.5" rx="22.1" ry="26.0" fill="#fff"/><g transform="rotate(12 0 -55.0)"><rect x="-300.0" y="-422.2" width="600" height="367.2" fill="url(#osmon-2-lid)"/></g></g></g><g id="osmon-2-koz-ong" transform="translate(800 628) rotate(-12)">
+<clipPath id="osmon-2-koz-ong-c"><rect x="-100.0" y="-153.0" width="200" height="306" rx="100.0"/></clipPath>
+<rect x="-100.0" y="-141.0" width="200" height="306" rx="100.0" fill="url(#osmon-2-esh)" filter="url(#osmon-2-b14)" opacity=".38"/>
+<g clip-path="url(#osmon-2-koz-ong-c)"><rect x="-100.0" y="-153.0" width="200" height="306" fill="url(#osmon-2-ew)"/><rect transform="rotate(0 0 5.0)" x="-300.0" y="4.0" width="600" height="20" fill="#5a43e0" opacity=".26"/>
+<rect x="-101.0" y="-71.0" width="130" height="170" rx="65.0" fill="url(#osmon-2-ink)"/>
+<ellipse cx="-13.899999999999999" cy="-28.5" rx="22.1" ry="26.0" fill="#fff"/><g transform="rotate(0 0 5.0)"><rect x="-300.0" y="-362.2" width="600" height="367.2" fill="url(#osmon-2-lid)"/></g></g></g>
+</g></svg>

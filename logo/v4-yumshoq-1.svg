@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<mask id="yumshoq1-sq" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><path d="M512 0C1000.96 0 1024 23.04 1024 512C1024 1000.96 1000.96 1024 512 1024C23.04 1024 0 1000.96 0 512C0 23.04 23.04 0 512 0Z" fill="#fff"/></mask>
+<path id="yumshoq1-c" d="M-72.9 569.2A406.4 406.4 0 0 1 687.8 475.7A78.7 78.7 0 0 0 787.7 513.7A254.0 254.0 0 0 1 1042.3 946.7A3810.0 3810.0 0 0 1 381.1 1377.4A292.1 292.1 0 0 1 -25.2 1221.2A1143.0 1143.0 0 0 1 -72.9 569.2Z"/>
+<clipPath id="yumshoq1-cc"><use href="#yumshoq1-c"/></clipPath>
+<clipPath id="yumshoq1-lc"><path clip-rule="evenodd" d="M-600-600H1700V1700H-600ZM-82 657a406 406 0 1 0 813 0a406 406 0 1 0 -813 0Z"/></clipPath>
+<linearGradient id="yumshoq1-bg" x1=".2" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#3f63ff"/><stop offset="0.5" stop-color="#3427e6"/><stop offset="1" stop-color="#260b9c"/></linearGradient>
+<linearGradient id="yumshoq1-co" gradientUnits="userSpaceOnUse" x1="351" y1="207" x2="556" y2="1098"><stop offset="0" stop-color="#d5ddff"/><stop offset="0.4" stop-color="#a3adff"/><stop offset="0.75" stop-color="#7f78f5"/><stop offset="1" stop-color="#6a55e8"/></linearGradient>
+<linearGradient id="yumshoq1-r1" gradientUnits="userSpaceOnUse" x1="351" y1="207" x2="556" y2="1098"><stop offset="0" stop-color="#f1f3ff" stop-opacity="1"/><stop offset="0.55" stop-color="#f1f3ff" stop-opacity="0.85"/><stop offset="1" stop-color="#f1f3ff" stop-opacity="0.3"/></linearGradient>
+<linearGradient id="yumshoq1-r2" gradientUnits="userSpaceOnUse" x1="351" y1="207" x2="556" y2="1098"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.6" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#fff" stop-opacity="0.45"/></linearGradient>
+<linearGradient id="yumshoq1-cr" gradientUnits="userSpaceOnUse" x1="0" y1="535" x2="0" y2="860"><stop offset="0" stop-color="#5f4fe0" stop-opacity="0.65"/><stop offset="0.4" stop-color="#5f4fe0" stop-opacity="0.5"/><stop offset="1" stop-color="#5f4fe0" stop-opacity="0"/></linearGradient>
+<linearGradient id="yumshoq1-e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0840"/><stop offset="0.55" stop-color="#1a1784"/><stop offset="1" stop-color="#3047f0"/></linearGradient>
+<radialGradient id="yumshoq1-eg" cx=".5" cy=".98" r=".5" ><stop offset="0" stop-color="#6fc0ff" stop-opacity="0.95"/><stop offset="1" stop-color="#6fc0ff" stop-opacity="0"/></radialGradient>
+<filter id="yumshoq1-b1" x="-400" y="-400" width="1900" height="1900" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="66"/></filter><filter id="yumshoq1-b2" x="-400" y="-400" width="1900" height="1900" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="22"/></filter><filter id="yumshoq1-b3" x="-400" y="-400" width="1900" height="1900" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="46"/></filter><filter id="yumshoq1-b4" x="-400" y="-400" width="1900" height="1900" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="48"/></filter>
+</defs>
+<g mask="url(#yumshoq1-sq)">
+<rect width="1024" height="1024" fill="url(#yumshoq1-bg)"/>
+
+<use href="#yumshoq1-c" fill="#160676" opacity=".7" filter="url(#yumshoq1-b3)" transform="translate(0 18)"/>
+<g clip-path="url(#yumshoq1-cc)">
+<use href="#yumshoq1-c" fill="url(#yumshoq1-co)"/>
+<circle cx="882" cy="838" r="216" fill="#a07bff" opacity=".6" filter="url(#yumshoq1-b1)"/>
+<g clip-path="url(#yumshoq1-lc)"><circle cx="324" cy="657" r="402" fill="none" stroke="url(#yumshoq1-cr)" stroke-width="69" filter="url(#yumshoq1-b4)"/></g>
+<use href="#yumshoq1-c" fill="none" stroke="url(#yumshoq1-r1)" stroke-width="190" filter="url(#yumshoq1-b1)" transform="translate(0 38)"/>
+<use href="#yumshoq1-c" fill="none" stroke="url(#yumshoq1-r2)" stroke-width="56" filter="url(#yumshoq1-b2)" transform="translate(0 10)"/>
+</g>
+<g transform="translate(302 701) rotate(-10)">
+<rect x="-59.0" y="-118.0" width="118" height="236" rx="59.0" fill="url(#yumshoq1-e)"/>
+<rect x="-59.0" y="-118.0" width="118" height="236" rx="59.0" fill="url(#yumshoq1-eg)"/>
+<ellipse cx="14" cy="-61" rx="27" ry="33" fill="#fff"/>
+</g><g transform="translate(599 632) rotate(-10)">
+<rect x="-59.0" y="-118.0" width="118" height="236" rx="59.0" fill="url(#yumshoq1-e)"/>
+<rect x="-59.0" y="-118.0" width="118" height="236" rx="59.0" fill="url(#yumshoq1-eg)"/>
+<ellipse cx="14" cy="-61" rx="27" ry="33" fill="#fff"/>
+</g>
+</g>
+</svg>
