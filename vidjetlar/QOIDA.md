@@ -40,7 +40,8 @@ Material va rang hammada bor (`asos.css`): rang faqat `--v-*` o‘zgaruvchilarid
 ## O‘lcham
 
 Katak 76px, oraliq 12px. `kichik` 164×164, `orta` 340×164, `katta` 340×340. Vidjet shu qutini to‘ldiradi, o‘zi kattalashmaydi.
-Burchak: tashqi 34px, ichki karta 24px (tashqi − 10px chekka).
+Burchak: tashqi `--r` (standart 34px), qobiq `--q` (10px), ichki karta `calc(var(--r) - var(--q))`. Ikkalasini foydalanuvchi o‘zgartiradi:
+karta `inset:var(--q)` va `border:calc(10px - var(--q)) solid transparent` bilan yoziladi, shunda ichidagi yozuv joyidan qimirlamaydi.
 
 ## Uslub
 
@@ -65,3 +66,4 @@ to‘q sariq aksent, yirik zich raqamlar.
 - Brauzerning o‘z elementi ko‘rinmasin (select, range, scrollbar). Slayder: `role="slider"`, strelkalar bilan.
 - Bo‘sh holat bo‘lsin: ma’lumot yo‘q, internet yo‘q, dastur o‘rnatilmagan.
 - Yozuv o‘zbek lotinida, `‘` belgisi bilan. Izoh NEGA ekanini aytadi. Kirill yo‘q.
+- Galereyadagi ko‘rinishlari `variantlar.js` ga yoziladi, ikonkasi `../belgilar/bolim.js` ga.

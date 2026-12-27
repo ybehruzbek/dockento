@@ -12,8 +12,18 @@
 --v-aksent:light-dark(#E86A00,#FF8A1E);
 --v-yashil:light-dark(#1E8E3E,#43D65C)}
 
-.vidjet-qobiq{position:absolute;border-radius:34px;background:var(--v-tashqi);color:var(--v-ink);
-box-shadow:0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12)),0 26px 54px -24px rgba(0,0,0,.55);
+/* Chegara (sozlama.js, CHEGARA): --q — qobiq qalinligi, --r — tashqi burchak, --hosh — chet chizig‘i. Qobiq yupqalashsa karta tashqariga
+   o‘sadi, lekin ichidagi yozuvlar joyida qoladi: o‘sgan qismi shaffof border. */
+.vidjet-qobiq{--q:10px;--r:34px;--hosh:0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12))}
+:is(.vidjet-qobiq,#dock)[data-s-qobiq=ingichka]{--q:5px}:is(.vidjet-qobiq,#dock)[data-s-qobiq=yoq]{--q:0px}
+:is(.vidjet-qobiq,#dock)[data-s-burchak=orta]{--r:24px}:is(.vidjet-qobiq,#dock)[data-s-burchak=otkir]{--r:14px}
+:is(.vidjet-qobiq,#dock)[data-s-hoshiya=aniq]{--hosh:0 0 0 1.5px light-dark(rgba(20,20,28,.6),rgba(255,255,255,.62))}
+:is(.vidjet-qobiq,#dock)[data-s-hoshiya=rangli]{--hosh:0 0 0 2px light-dark(var(--r-kun,#E86A00),var(--r-tun,#FF8A1E))}
+:is(.vidjet-qobiq,#dock)[data-s-hoshiya=yoq]{--hosh:0 0 0 0 transparent}
+/* Kartaning ichki chizig‘i border ichida qolib, ikkinchi ramka bo‘lib ko‘rinmasin. */
+.vidjet-qobiq:is([data-s-qobiq=ingichka],[data-s-qobiq=yoq]) :is(.soat-karta,.kalendar-karta,.tezlik-karta,.ob-havo-karta){box-shadow:none}
+.vidjet-qobiq{position:absolute;border-radius:var(--r);background:var(--v-tashqi);color:var(--v-ink);
+box-shadow:var(--hosh),0 26px 54px -24px rgba(0,0,0,.55);
 font:14px/1.35 "DM Sans",system-ui,sans-serif}
 .vidjet-qobiq[data-olcham=kichik]{width:164px;height:164px}
 .vidjet-qobiq[data-olcham=orta]{width:340px;height:164px}

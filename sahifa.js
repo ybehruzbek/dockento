@@ -1,13 +1,16 @@
 import { chiroqdumniBoshla } from './chiroqdum/chiroqdum.js'
 import { rasmManzili } from './chiroqdum/tana.js'
 import { CHIROQLAR, TANALAR } from './chiroqdum/ranglar.js'
-import { dockniBoshla, dockSozla, xatchoplarniOl } from './dock.js'
+import { DOCK_CHEGARA, dockniBoshla, dockSozla, xatchoplarniOl } from './dock.js'
+import { belgiOl, belgiQoy } from './belgilar/toplam.js'
+import { fonKorsat, fonlar, fonOl, fonTayyorla, kichikUslub, rasmOchir, rasmQosh } from './fon.js'
+import { galereyaUslubi, galereyaUslubQoy } from './galereya.js'
 import { harakatsiz } from './harakat.js'
 import { manbalarniBoshla } from './manba.js'
-import { boshidan, galereyaOch, hammasiga, maydonniBoshla, ochir, qaytaJoyla, TURLAR, umumiyniQoy, vidjetlarRoyxati, vidjetSozla } from './maydon.js'
+import { boshidan, galereyaOch, hammasiga, maydonniBoshla, ochir, qaytaJoyla, soatSozla, TURLAR, umumiyniQoy, vidjetlarRoyxati, vidjetSozla } from './maydon.js'
 import { uslubOl, uslubQoy } from './menyu.js'
 import { oynaOch } from './oynalar.js'
-import { soatniBoshla } from './soat.js'
+import { soatniBoshla, soatniSigdir } from './soat.js'
 import { umumiyQiymat } from './sozlama.js'
 import { sozlamalarniYasa } from './sozlamalar.js'
 import { t, til } from './til.js'
@@ -34,7 +37,8 @@ soatniBoshla()
 // Vidjetlar bo‘sh joyni Dock balandligiga qarab topadi, shuning uchun undan keyin.
 await dockniBoshla(birinchi)
 $('main').hidden = localStorage.getItem('yv-katta-soat') === '0'
-maydonniBoshla({ sozlamalar: () => sozlamalar.och(), bosh: boshQatorlar })
+soatniSigdir()
+maydonniBoshla({ sozlamalar: () => sozlamalar.och(), bosh: boshQatorlar, soatYashir: () => { sozlamaQoy('soat', false); xabarBer(t('Katta soat yashirildi'), t('Qaytarish'), () => sozlamaQoy('soat', true)) } })
 
 /* ---------- Ko‘rinish ---------- */
 const tizim = matchMedia('(prefers-color-scheme: dark)')
@@ -62,23 +66,27 @@ function mavzuQoy(m) {
 let fonNavbati = 0
 async function fonAlmashtir(f, e, keyin) {
   // Rasm tayyor bo‘lmasdan doira bo‘sh joyga ochilmasin.
-  const n = ++fonNavbati, r = new Image()
-  r.src = `fon/${f}-${kunTun()}.webp`
-  await r.decode().catch(() => {})
+  const n = ++fonNavbati
+  await fonTayyorla(f, kunTun())
   if (n !== fonNavbati) return // kutayotganda boshqa fon bosildi
-  almashtir(() => { ildiz.dataset.fon = f; keyin() }, e)
+  almashtir(() => { fonKorsat(f); keyin() }, e)
 }
 
 /* ---------- Sozlamalar ---------- */
 const yoqilgan = (k) => localStorage.getItem(k) !== '0'
+const fonTusi = (n) => ({ k: `yv-fon-${n}`, ol: () => ildiz.dataset[n] ?? 'yoq', qoll: (x) => { if (x === 'yoq') delete ildiz.dataset[n]; else ildiz.dataset[n] = x } })
 /** Har sozlama: xotira kaliti, o‘qilishi va qo‘llanishi. qoll(x, e, yangila) — yangila() oynachalarni qayta chizadi. */
 const SOZLAMALAR = {
   mavzu: { k: 'yv-mavzu', ol: () => ildiz.dataset.theme ?? 'auto', qoll: (x, e, yangila) => almashtir(() => { mavzuQoy(x); yangila() }, e) },
-  fon: { k: 'yv-fon', ol: () => ildiz.dataset.fon, qoll: fonAlmashtir },
+  fon: { k: 'yv-fon', ol: fonOl, qoll: fonAlmashtir },
+  fonLoyqa: fonTusi('loyqa'), fonParda: fonTusi('parda'),
+  galereya: { k: 'yv-galereya', ol: galereyaUslubi, qoll: galereyaUslubQoy },
+  belgi: { k: 'yv-belgi', ol: belgiOl, qoll: belgiQoy },
   rejim: { k: 'yv-rejim', ol: () => ildiz.dataset.rejim ?? 'toliq', qoll: (x) => { if (x === 'sokin') ildiz.dataset.rejim = x; else delete ildiz.dataset.rejim; qaytaJoyla() } },
   menyu: { k: 'yv-menyu', ol: uslubOl, qoll: uslubQoy },
   soat: { k: 'yv-katta-soat', bul: true, qoll: (x) => { $('main').hidden = !x; qaytaJoyla() } },
   dock: { k: 'yv-dock', ol: () => localStorage.getItem('yv-dock') ?? 'orta', qoll: dockSozla },
+  ...Object.fromEntries(DOCK_CHEGARA.map((x) => [x.nomi, { k: x.k, ol: () => localStorage.getItem(x.k) ?? Object.keys(x.v)[0], qoll: dockSozla }])),
   kattalash: { k: 'yv-dock-kattalash', bul: true, qoll: dockSozla },
   nomlar: { k: 'yv-dock-nomlar', bul: true, qoll: dockSozla },
   cd: { k: 'yv-cd', bul: true, qoll: () => chiroqdum.yangila() },
@@ -105,21 +113,21 @@ const chiroqdum = chiroqdumniBoshla({
   yashir: () => { sozlamaQoy('cd', false); xabarBer(t('Chiroqdum yashirildi'), t('Qaytarish'), () => sozlamaQoy('cd', true)) },
 })
 const sozlamalar = sozlamalarniYasa({
-  ol: sozlamaOl, qoy: sozlamaQoy, vidjetlar: vidjetlarRoyxati, vidjetSozla, vidjetOchir: ochir, vidjetQosh: galereyaOch, hammasiga, boshidan, zaxiraOl, tikla: () => $('#zaxira-fayl').click(),
-  xatchoplar: kengaytma ? () => xatchoplarniOl() : null, versiya: kengaytma?.runtime.getManifest().version ?? '',
+  ol: sozlamaOl, qoy: sozlamaQoy, vidjetlar: vidjetlarRoyxati, vidjetSozla, soatSozla, vidjetOchir: ochir, vidjetQosh: galereyaOch, hammasiga, boshidan, zaxiraOl, tikla: () => $('#zaxira-fayl').click(),
+  fonQosh: () => $('#fon-fayl').click(), fonOchir, xatchoplar: kengaytma ? () => xatchoplarniOl() : null, versiya: kengaytma?.runtime.getManifest().version ?? '',
   chiroqdumRasmi: () => { const [n1, n2, n3] = (TANALAR[sozlamaOl('cdTana')] ?? TANALAR.tun).rang, [ch, ch2] = (CHIROQLAR[sozlamaOl('cdChiroq')] ?? CHIROQLAR.oltin).rang; return rasmManzili({ n1, n2, n3, ch, ch2 }) },
 })
 
 /** Bo‘sh joy menyusining yuqorisi: fon ustiga borilganda ko‘rinadi, tanlanmasa qaytadi. */
 function boshQatorlar() {
-  const asl = ildiz.dataset.fon
+  const asl = fonOl()
   let tanlandi = false
   return {
     qatorlar: [
-      { yorliq: t('Fon'), sinf: 'mn-fon', joriy: asl, kechikish: 90, ochiq: true, korsat: (k) => { if (k) ildiz.dataset.fon = k; else if (!tanlandi) ildiz.dataset.fon = asl }, tanla: (k) => { tanlandi = true; sozlamaQoy('fon', k) }, variantlar: [['shafaq', t('Shafaq')], ['okean', t('Okean')], ['qum', t('Qum')]].map(([k, nom]) => ({ k, nom, rasm: true })) },
+      { yorliq: t('Fon'), sinf: 'mn-fon', joriy: asl, kechikish: 90, ochiq: true, korsat: (k) => { if (k) fonKorsat(k); else if (!tanlandi) fonKorsat(asl) }, tanla: (k) => { tanlandi = true; sozlamaQoy('fon', k) }, variantlar: Object.entries(fonlar()).map(([k, nom]) => ({ k, nom, rasm: true, uslub: kichikUslub(k) })) },
       { yorliq: t('Mavzu'), sinf: 'mn-mavzu', joriy: ildiz.dataset.kt, ochiq: true, tanla: (k) => sozlamaQoy('mavzu', k), variantlar: [['light', t('Yorug‘'), 'yorug'], ['dark', t('Qorong‘i'), 'qorongi']].map(([k, nom, ik]) => ({ k, nom, ik })) },
     ],
-    yop: () => { if (!tanlandi) ildiz.dataset.fon = asl },
+    yop: () => { if (!tanlandi) fonKorsat(asl) },
   }
 }
 
@@ -131,10 +139,32 @@ addEventListener('storage', (e) => {
   if (!n || n === 'til' || e.newValue === null) return
   const s = SOZLAMALAR[n]
   if (n === 'mavzu') mavzuQoy(e.newValue)
-  else if (n === 'fon') ildiz.dataset.fon = e.newValue
+  else if (n === 'fon') fonKorsat(e.newValue)
   else s.qoll?.(s.bul ? e.newValue !== '0' : e.newValue)
   sozlamalar.yangila()
 })
+
+/* ---------- O‘z rasmini fon qilish ---------- */
+if (ildiz.dataset.rasm) fonKorsat(ildiz.dataset.rasm)
+async function fonQosh(fayl) {
+  const { id, xato } = await rasmQosh(fayl)
+  if (id) sozlamaQoy('fon', id)
+  else if ($('#oyna-katta').open) sozlamalar.fonXato(xato)
+  else xabarBer(xato)
+}
+function fonOchir(id) {
+  // Avval boshqa fonga o‘tiladi: boshqa varaqlarda ham o‘chgan rasm ekranda qolmasin.
+  if (fonOl() === id) { localStorage.setItem('yv-fon', 'shafaq'); fonKorsat('shafaq') }
+  rasmOchir(id)
+  sozlamalar.yangila()
+}
+const fonFayl = $('#fon-fayl')
+fonFayl.addEventListener('change', () => { const f = fonFayl.files[0]; fonFayl.value = ''; if (f) fonQosh(f) })
+// Rasmni sahifaning istalgan joyiga tashlasa ham bo‘ladi. Ushlanmasa brauzer faylni ochib, sahifadan chiqib ketadi.
+const faylmi = (e) => e.dataTransfer?.types.includes('Files')
+addEventListener('dragover', (e) => { if (faylmi(e)) { e.preventDefault(); ildiz.dataset.tashlash = '' } })
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) delete ildiz.dataset.tashlash })
+addEventListener('drop', (e) => { delete ildiz.dataset.tashlash; if (!faylmi(e)) return; e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) fonQosh(f) })
 
 /* ---------- Xatcho‘plar va zaxira ---------- */
 function zaxiraOl() {

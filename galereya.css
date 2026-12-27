@@ -1,0 +1,90 @@
+/* Vidjet qo‘shish: to‘rt xil ko‘rinish (Sozlamalar → Vidjetlar). Jonli blur yo‘q: ochilishini sekinlashtirardi. */
+#galereya{max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:visible;color:var(--ink);background:none;opacity:0;transition:opacity 110ms ease-out,translate 130ms ease-out,display 130ms allow-discrete,overlay 130ms allow-discrete}
+#galereya[open]{opacity:1;translate:none;transition-duration:170ms,240ms,240ms,240ms;transition-timing-function:cubic-bezier(.23,1,.32,1)}
+#galereya::backdrop{background:none}
+#galereya .mn-ik{stroke:none}
+#galereya .sz-yop{flex:none;width:34px;height:34px}
+.gl-tana{position:relative;display:flex;flex-direction:column;height:100%;min-height:0}
+.gl-ichi{min-height:0;overflow:auto;scrollbar-width:none}
+.gl-turlar{display:flex;gap:4px}
+.gl-turlar button{display:flex;align-items:center;gap:9px;height:38px;padding:0 15px;border-radius:19px;font-size:13.5px;font-weight:550;color:var(--soft);white-space:nowrap;transition:background-color 130ms ease,color 130ms ease}
+.gl-turlar button:hover{background:var(--ust);color:var(--ink)}
+.gl-turlar [aria-selected=true]{background:var(--tan)!important;color:var(--ink)}
+.namuna{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0;outline:0;font-size:13px;font-weight:600;touch-action:pan-x pan-y;-webkit-touch-callout:none}
+.namuna .vidjet-qobiq{position:relative;cursor:grab;transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.namuna:active .vidjet-qobiq{transform:scale(.975)}
+@media(hover:hover) and (pointer:fine){.namuna:hover .vidjet-qobiq{transform:translateY(-3px)}}
+.namuna[aria-checked=true] .vidjet-qobiq{outline:2px solid var(--ink);outline-offset:4px}
+/* Tanlangani fokusda ham bo‘ladi: halqasi bor, ikkinchi ramka ortiqcha. */
+#galereya .namuna:focus-visible{outline:0}
+.namuna:focus-visible>span{text-decoration:underline;text-underline-offset:4px}
+.namuna small{margin-left:7px;font-size:12px;font-weight:500;color:var(--muted)}
+.gl-tanlov{font-size:14px}.gl-tanlov span{margin-left:8px;color:var(--muted)}
+.gl-yordam,.galereya-xabar{font-size:12.5px;color:var(--muted)}
+.galereya-xabar{color:light-dark(#A84A00,#FFB066);font-weight:500}.galereya-xabar:empty,.gl-yordam:has(+.galereya-xabar:not(:empty)){display:none}
+.gl-qosh{flex:none;height:38px;padding:0 20px;border-radius:19px;background:light-dark(#17171B,#fff);color:light-dark(#fff,#17171B);font-size:14px;font-weight:650;transition:transform 140ms cubic-bezier(.23,1,.32,1)}
+.gl-qosh:hover{background:light-dark(#33333A,#E2E2E7)}.gl-qosh:active{transform:scale(.97)}
+.gl-katta{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:light-dark(rgba(233,233,237,.9),rgba(10,10,12,.86))}
+.gl-katta .vidjet-qobiq{position:relative}
+.gl-katta p{display:flex;gap:9px;font-size:15px}.gl-katta p span{color:var(--muted)}
+/* Sudrash: oyna chekinadi, ish stoli ko‘rinadi */
+.gl-arvoh{position:fixed!important;left:0;top:0;z-index:6;cursor:grabbing;box-shadow:var(--hosh),0 44px 80px -24px rgba(0,0,0,.7)}
+#galereya[data-sudrash]>:not(.gl-arvoh){opacity:0!important;pointer-events:none}
+#galereya>*{transition:opacity 140ms ease-out}
+#galereya[data-sudrash]{background:none!important;box-shadow:none!important}#galereya[data-sudrash]::backdrop{background:none!important}
+
+/* ---------- 1. Tokcha: Dock yoyilib tokchaga aylanadi, ish stoli ko‘rinib turadi ---------- */
+#galereya[data-uslub=tokcha]{inset:auto 16px 16px;width:auto;height:326px;border-radius:36px;background:light-dark(#E6E6EB,#1D1D20);box-shadow:0 0 0 .5px var(--v-chiziq),0 -10px 80px -10px rgba(0,0,0,.55);translate:0 40px}
+@starting-style{#galereya[data-uslub=tokcha][open]{opacity:0;translate:0 60px}}
+#galereya[data-uslub=tokcha][open]{translate:none}
+[data-uslub=tokcha] .gl-bosh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 16px 0 26px}
+[data-uslub=tokcha] .gl-bosh h2{font-size:15px;font-weight:650}[data-uslub=tokcha] .gl-bosh .sz-yop{justify-self:end}
+[data-uslub=tokcha] .gl-ichi{flex:1;margin-top:4px;padding:0 26px;mask:linear-gradient(90deg,transparent,#000 26px calc(100% - 26px),transparent)}
+[data-uslub=tokcha] .namunalar{display:flex;align-items:center;gap:30px;width:max-content;min-width:100%;height:100%;justify-content:safe center;padding:0 4px}
+[data-uslub=tokcha] .namuna[data-olcham=katta] .vidjet-qobiq{zoom:.5}
+[data-uslub=tokcha] .gl-past{position:absolute;right:62px;top:14px;display:flex;align-items:center;gap:16px}
+[data-uslub=tokcha] :is(.gl-tanlov,.gl-yordam){display:none}[data-uslub=tokcha] .gl-qosh{height:34px}
+[data-uslub=tokcha] .galereya-xabar:not(:empty){position:fixed;left:50%;bottom:356px;translate:-50% 0;padding:9px 16px;border-radius:14px;background:light-dark(#FFE9D6,#4A3018);white-space:nowrap}
+
+/* ---------- 2. Sahna: bittasi katta, yonida nomi va rangi ---------- */
+#galereya[data-uslub=sahna]{inset:0;width:100%;height:100%;background:light-dark(rgba(240,240,244,.95),rgba(9,9,12,.95))}
+[data-uslub=sahna] .gl-bosh{display:flex;justify-content:center;padding:18px 20px 0}[data-uslub=sahna] .gl-bosh h2{display:none}
+[data-uslub=sahna] .gl-bosh .sz-yop{position:absolute;right:20px;top:18px}
+.gl-ora{flex:1;min-height:0;display:grid;grid-template-columns:52px 500px 290px 52px;align-items:center;justify-content:center;gap:34px}
+.gl-sahna{display:grid;place-items:center}.gl-sahna .vidjet-qobiq{position:relative}
+.gl-malumot>span{font-size:14px;font-weight:550;color:var(--muted)}.gl-malumot h3{margin:4px 0 2px;font-size:32px;font-weight:650;line-height:1.12;letter-spacing:-.03em;text-wrap:balance}
+.gl-malumot p{font-size:15px;color:var(--soft)}.gl-malumot .sz-ranglar{justify-content:flex-start;gap:10px;margin:24px 0 26px -3px}
+.gl-strelka{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--tanlov);transition:transform 140ms cubic-bezier(.23,1,.32,1)}.gl-strelka:hover{background:var(--tan)}.gl-strelka:active{transform:scale(.94)}.gl-strelka svg{width:22px;height:22px}
+[data-uslub=sahna] .gl-ichi{flex:none;height:118px;padding:0 40px}
+[data-uslub=sahna] .namunalar{display:flex;align-items:center;justify-content:safe center;gap:22px;width:max-content;min-width:100%;height:100%}
+[data-uslub=sahna] .namuna .vidjet-qobiq{zoom:.42}[data-uslub=sahna] .namuna[data-olcham=katta] .vidjet-qobiq{zoom:.21}
+[data-uslub=sahna] .namuna[aria-checked=true] .vidjet-qobiq{outline-width:5px;outline-offset:9px}[data-uslub=sahna] .namuna[data-olcham=katta][aria-checked=true] .vidjet-qobiq{outline-width:10px;outline-offset:18px}
+[data-uslub=sahna] .namuna>span{display:none}
+[data-uslub=sahna] .gl-past{display:flex;flex-direction:column;align-items:flex-start;gap:10px}[data-uslub=sahna] :is(.gl-tanlov,.gl-yordam){display:none}
+[data-uslub=sahna] .gl-qosh{height:44px;padding:0 30px;border-radius:22px;font-size:15px}
+
+/* ---------- 3. Devor: hammasi bitta sahifada ---------- */
+#galereya[data-uslub=devor]{inset:0;width:100%;height:100%;background:light-dark(rgba(240,240,244,.95),rgba(9,9,12,.95))}
+[data-uslub=devor] .gl-bosh{display:flex;justify-content:center;padding:18px 20px 14px}[data-uslub=devor] .gl-bosh h2{display:none}
+[data-uslub=devor] .gl-bosh .sz-yop{position:absolute;right:20px;top:18px}
+[data-uslub=devor] .gl-ichi{flex:1;padding:6px 24px 110px;mask:linear-gradient(transparent,#000 22px)}
+[data-uslub=devor] .namunalar{width:min(1230px,100%);margin:0 auto}
+[data-uslub=devor] section{scroll-margin-top:10px;padding:18px 0 34px}
+[data-uslub=devor] h3{margin:0 0 20px;font-size:26px;font-weight:650;letter-spacing:-.028em}
+.gl-qator{display:flex;flex-wrap:wrap;gap:30px 28px}
+[data-uslub=devor] .namuna .vidjet-qobiq{zoom:.86}
+[data-uslub=devor] .gl-past{position:absolute;left:50%;bottom:20px;translate:-50% 0;display:flex;align-items:center;gap:26px;padding:10px 10px 10px 24px;border-radius:32px;background:light-dark(#fff,#26262A);box-shadow:0 0 0 .5px var(--chiziq),0 24px 60px -16px rgba(0,0,0,.7);white-space:nowrap}
+[data-uslub=devor] .gl-qosh{height:44px;border-radius:22px}
+
+/* ---------- 4. Yon panel: haqiqiy o‘lchamda, ish stoli yonida ---------- */
+#galereya[data-uslub=yon]{inset:16px 16px 16px auto;width:460px;height:auto;border-radius:36px;background:light-dark(#E6E6EB,#1D1D20);box-shadow:0 0 0 .5px var(--v-chiziq),-10px 0 90px -10px rgba(0,0,0,.6);translate:40px 0}
+@starting-style{#galereya[data-uslub=yon][open]{opacity:0;translate:60px 0}}
+#galereya[data-uslub=yon][open]{translate:none}
+[data-uslub=yon] .gl-bosh{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:14px;padding:18px 18px 12px 26px}[data-uslub=yon] .gl-bosh h2{font-size:18px;font-weight:650;letter-spacing:-.02em}
+[data-uslub=yon] .gl-turlar{grid-row:2;grid-column:1/-1;justify-content:space-between;margin-left:-8px;padding:5px;border-radius:24px;background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.06))}
+[data-uslub=yon] .gl-turlar button{justify-content:center;gap:0;width:54px;padding:0}[data-uslub=yon] .gl-turlar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-uslub=yon] .gl-ichi{flex:1;padding:8px 0 20px;mask:linear-gradient(transparent,#000 12px calc(100% - 20px),transparent)}
+[data-uslub=yon] .namunalar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px 24px;width:364px;margin:0 auto;padding-top:6px}
+[data-uslub=yon] .gl-past{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px 16px 26px}[data-uslub=yon] .gl-yordam{display:none}
+@media(prefers-reduced-motion:reduce){#galereya{translate:none!important}}
+[data-uslub=yon] .namuna:not([data-olcham=kichik]){margin:0 auto}

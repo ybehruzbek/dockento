@@ -25,6 +25,9 @@ function standartniTop() {
   return aniqlanmoqda
 }
 
+/** Tanlanmagan bo‘lsa: ob-havo va xarita bitta standart shaharni ko‘rsatadi. */
+export const standartShahar = async () => saqlanganStandart() ?? await standartniTop()
+
 /** Prognozni olib, keshga yozadi. Javob yaroqsiz bo‘lsa xato tashlaydi. */
 async function prognozOl(shahar, signal) {
   const r = await fetch(prognozURL(shahar), { signal, credentials: 'omit', referrerPolicy: 'no-referrer' })

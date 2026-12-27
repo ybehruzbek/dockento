@@ -38,7 +38,7 @@ box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.05)),
 .musiqa-ijro[data-birdan] .musiqa-belgi{transition:none}
 
 /* ---------- Karta va matn ---------- */
-.musiqa-karta{position:absolute;overflow:hidden;border-radius:24px;background:var(--v-ichki)}
+.musiqa-karta{position:absolute;overflow:hidden;border-radius:min(24px,calc(var(--r) - var(--q)));background:var(--v-ichki)}
 .musiqa-rasm{position:absolute;overflow:hidden;isolation:isolate}
 .musiqa-muqova{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .musiqa-harf{display:grid;place-items:center;color:#fff;font-size:34px;font-weight:700;letter-spacing:-.02em;text-shadow:0 1px 8px rgba(0,0,0,.2)}
@@ -74,12 +74,14 @@ box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.05)),
 .musiqa[data-olcham=orta] .musiqa-qator[data-uzun] i:nth-child(n+37),
 .musiqa[data-olcham=katta] .musiqa-qator[data-uzun] i:nth-child(n+50){display:none}
 
+/* Qobiq yupqalashsa plitkalar tashqariga o‘sadi (asos.css dagi --q). */
+.musiqa:is([data-olcham=orta],[data-olcham=katta]){inset:calc(var(--q) - 10px)}
 /* ---------- O‘rta (340×164) ---------- */
 .musiqa[data-olcham=orta] .musiqa-tugmalar{left:10px;top:10px;bottom:10px;width:52px;flex-direction:column}
-.musiqa[data-olcham=orta] .musiqa-tugma{height:40px;border-radius:17px}
-.musiqa[data-olcham=orta] .musiqa-ijro{height:54px;border-radius:19px}
+.musiqa[data-olcham=orta] .musiqa-tugma{flex:1 1 auto;height:40px;border-radius:min(17px,calc(var(--r) - var(--q)))}
+.musiqa[data-olcham=orta] .musiqa-ijro{height:54px;border-radius:min(19px,calc(var(--r) - var(--q)))}
 .musiqa[data-olcham=orta] .musiqa-karta{left:68px;top:10px;right:10px;bottom:10px}
-.musiqa[data-olcham=orta] .musiqa-rasm{right:8px;top:8px;width:80px;height:80px;border-radius:16px}
+.musiqa[data-olcham=orta] .musiqa-rasm{right:8px;top:8px;width:80px;height:80px;border-radius:min(16px,calc(var(--r) - 10px))}
 .musiqa[data-olcham=orta] .musiqa-matn-joy{left:12px;right:96px;top:12px;height:48px}
 .musiqa[data-olcham=orta] .musiqa-albom{left:12px;right:96px;top:69px}
 .musiqa[data-olcham=orta] .musiqa-qator{left:10px;right:10px;bottom:7px}
@@ -89,8 +91,8 @@ box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.05)),
 .musiqa:not([data-holat=bor]) .musiqa-vaqt{display:none}
 
 /* ---------- Katta (340×340) ---------- */
-.musiqa[data-olcham=katta] .musiqa-karta{left:10px;top:10px;right:10px;height:254px}
-.musiqa[data-olcham=katta] .musiqa-rasm{left:8px;right:8px;top:8px;height:146px;border-radius:17px}
+.musiqa[data-olcham=katta] .musiqa-karta{left:10px;top:10px;right:10px;bottom:76px}
+.musiqa[data-olcham=katta] .musiqa-rasm{left:8px;right:8px;top:8px;height:146px;border-radius:min(17px,calc(var(--r) - 10px))}
 .musiqa[data-olcham=katta] .musiqa-harf{font-size:60px}
 .musiqa[data-olcham=katta] .musiqa-muqova{object-position:50% 35%}
 .musiqa[data-olcham=katta] .musiqa-matn-joy{left:16px;right:16px;top:163px;height:41px}
@@ -103,14 +105,14 @@ box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.05)),
 .musiqa[data-olcham=katta] .musiqa-qator{left:13px;right:13px;bottom:5px}
 .musiqa[data-olcham=katta]:not([data-holat=bor]) .musiqa-qator{display:none}
 .musiqa[data-olcham=katta] .musiqa-tugmalar{left:10px;right:10px;bottom:10px;height:58px;gap:7px}
-.musiqa[data-olcham=katta] .musiqa-tugma{flex:1;border-radius:22px}
+.musiqa[data-olcham=katta] .musiqa-tugma{flex:1;border-radius:min(22px,calc(var(--r) - var(--q)))}
 .musiqa[data-olcham=katta] .musiqa-ijro{flex:1.4}
 .musiqa[data-olcham=katta] .musiqa-doira{width:40px;height:40px}
 .musiqa[data-olcham=katta] .musiqa-ijro .musiqa-doira{width:46px;height:46px}
 
 /* ---------- Kichik (164×164): butun fon muqova ---------- */
 .musiqa[data-olcham=kichik] .musiqa-karta{inset:0;border-radius:inherit}
-.musiqa[data-olcham=kichik]{border-radius:34px}
+.musiqa[data-olcham=kichik]{border-radius:var(--r)}
 .musiqa[data-olcham=kichik] .musiqa-rasm{inset:0}
 .musiqa[data-olcham=kichik] .musiqa-harf{font-size:64px;padding-bottom:30px}
 /* Muqova ustidagi ranglar mavzuga bog‘liq emas: matn doim rasm ustida turadi. */

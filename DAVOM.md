@@ -27,7 +27,9 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
   almashadi, sozlamadan yashiriladi. Ovoz va mikrofon hali yo‘q.
 - **0.7.0 (2026-12-27):** vidjet sozlamalari (5 material, 8 rang, har birining o‘ziniki), yangi menyular, Ctrl+Z, nusxalash, tartibga solish, kichik
   va batafsil Sozlamalar, 12/24 soat, hafta boshi, Sokin ish stoli. Oldingi maketi `4c726ae` commitda.
-- Oxirgi tekshiruv: 35 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi 8 sinov xatosiz.
+- **0.8.0 (2026-12-27):** o‘z rasmini fon qilish (6 tagacha), fonni loyqalash va xiralashtirish, ikonka to‘plamini tanlash,
+  vidjet va Dock chegarasi (qobiq, burchak, chet chizig‘i), xarita vidjeti, “Vidjet qo‘shish” oynasi, katta soat sozlamalari (5 uslub, o‘lcham, rang va shisha, soniya, sana, joyi).
+- Oxirgi tekshiruv: 41 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi 11 sinov xatosiz.
 
 ## Fayllar
 
@@ -39,18 +41,23 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 | `dock.js`, `saytlar.js` | Dock va guruhlar mantiqi (DOM’siz qismi testli) |
 | `sozlama.js`, `vidjet-sozla.js`, `shaharlar.js` | Vidjet sozlamalari: ta’rifi, oynachasi, soat uchun shaharlar |
 | `sozlamalar.js/.css` | Burchakdagi kichik oynacha va batafsil Sozlamalar |
+| `fon.js` | Tayyor fonlar va o‘z rasmlari: asli IndexedDB’da, kichik nusxasi localStorage’da (`yv-fonlar`), `boshlash.js` avval shuni ko‘rsatadi |
+| `galereya.js/.css`, `vidjetlar/variantlar.js` | Vidjet qo‘shish oynasi va har vidjetning tayyor variantlari. Faqat ochiq bo‘lim ishga tushadi: hammasi birdan qurilsa sekin |
+| `vidjetlar/xarita*.js` | Xarita: OpenFreeMap vektor bo‘lagi o‘zimizda chiziladi (`xarita-manba.js` DOM’siz), tayyor surat Cache API’da (`xarita-3`; ko‘rinishi o‘zgarsa raqami oshirilsin) |
 | `menyu.js/.css`, `belgilar/`, `holat.css` | Menyu va uch uslubi, ikonkalar, hover va fokus |
 | `chiroqdum/` | Yordamchi: buyruq, tana, xulq, ranglar |
 | `til.js`, `_locales/` | Tarjimalar (`t()`), do‘kondagi tavsif |
 | `zaxira.js`, `dokon.mjs` | Zaxira fayli; do‘kon versiyasini yig‘ish |
+| `sozlama.js` dagi `KATTA_SOAT` | Katta soat ta’rifi: vidjet emas, lekin oynachasi va Ctrl+Z tarixi vidjetlarniki bilan umumiy. Joyga sig‘ishi: `soat.js`, `soatniSigdir` |
 | `soat.js`, `tezlik.js`, `harakat.js`, `oynalar.js`, `umumiy.js` | Katta soat, tezlik matni, prujina va FLIP, menyu va oyna, yordamchilar |
 | `vidjetlar/` | Har vidjet `.js` + `.css`; ro‘yxati `royxat.js`, ranglari `asos.css` |
-| `yordamchi/` | `Tezlik.cs`, `Musiqa.cs`; `yig.ps1` yig‘adi, `ornat.ps1` Chrome’ga ulaydi |
+| `joylashuv.js` | “Joyimni aniqlash”: avval yordamchi (Windows), bo‘lmasa Chrome |
+| `yordamchi/` | `Tezlik.cs`, `Musiqa.cs`, `Joy.cs`; `yig.ps1` yig‘adi, `ornat.ps1` Chrome’ga ulaydi |
 | `mavzu/` | Chrome paneli uchun ixtiyoriy yorug‘ mavzu |
 | `sinov/` | Haqiqiy Chrome’da sinov skriptlari |
 
-Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-mavzu`, `yv-katta-soat`, `yv-til`, `yv-birlik`, `yv-standart-shahar`, `yv-salom`
-`yv-cd`, `yv-cd-tana`, `yv-cd-chiroq`, `yv-cd-sayr` (Chiroqdum), `yv-menyu`, `yv-rejim`, `yv-format`, `yv-hafta`, `yv-dock`, `yv-dock-kattalash`, `yv-dock-nomlar`,
+Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-mavzu`, `yv-katta-soat`, `yv-soat` (katta soat sozlamasi, faqat asldan farqi), `yv-til`, `yv-birlik`, `yv-standart-shahar`, `yv-salom`
+`yv-cd`, `yv-cd-tana`, `yv-cd-chiroq`, `yv-cd-sayr` (Chiroqdum), `yv-menyu`, `yv-rejim`, `yv-format`, `yv-hafta`, `yv-dock`, `yv-dock-kattalash`, `yv-dock-nomlar`, `yv-dock-qobiq`, `yv-dock-burchak`, `yv-dock-hoshiya`, `yv-belgi`, `yv-fonlar`, `yv-fon-loyqa`, `yv-fon-parda`,
 (birinchi oyna hali yopilmagan), `yv-ob-havo:<lat>,<lon>`.
 
 ## Sinash
@@ -58,7 +65,7 @@ Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-ma
 ```bash
 cd /e/dockento
 npm test && npx tsc && npx eslint .
-node sinov/vidjetlar.mjs sinov/natija   # yana: dock, holatlar, soat, chiroqdum, menyu, sozlama
+node sinov/vidjetlar.mjs sinov/natija   # yana: dock, holatlar, soat, katta-soat, chiroqdum, menyu, sozlama, bezak, galereya, galereya-korinish
 node dokon.mjs && node sinov/dokon.mjs sinov/natija/dokon   # do‘kon versiyasi, AQSh foydalanuvchisi ko‘zi bilan
 ```
 
@@ -76,6 +83,8 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
 ## Tuzoqlar
 
 - DM Sans’da bir xil enli raqam yo‘q (`tabular-nums` ta’sir qilmaydi): har raqamga qat’iy en beriladi.
+- Shisha raqam: `backdrop-filter` matnga ishlamaydi, har raqamga canvas’da niqob yasaladi (`soat.js`, `niqobla`). Yorug‘ mavzuda ataylab to‘qroq.
+- `sinov/sozlama.mjs` (“osmon foni”) va `sinov/dokon.mjs` (“Chrome joyi”) tarmoq sekin bo‘lsa yiqiladi: qat’iy vaqt kutadi.
 - Og‘ir WebGL sheyder bu mashinada 20 soniyagacha kompilyatsiya bo‘ladi: naqsh va fonlar tayyor rasm bo‘lsin.
 - Kengaytma ID’si `manifest.json` dagi `key` dan chiqadi (`bhofglknnncpohiplciimganepbgcnod`), papka yo‘liga bog‘liq emas. **`key` o‘zgartirilmasin:**
   ID almashsa, guruh va vidjetlar ko‘rinmay qoladi. Papka ko‘chsa faqat `ornat.ps1` qayta yurgiziladi. Do‘konga birinchi yuklashda `key` olib
@@ -83,6 +92,9 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
 - .NET SDK yo‘q: C# faqat Windows ichidagi `csc.exe` bilan, C# 5 sintaksisida. Yordamchi kodi o‘zgarsa `yig.ps1` alohida yurgiziladi.
 - `ornat.ps1` Claude ilovasining ichki qobig‘ida emas, Terminal panelida ishga tushirilsin: ichkarida registr va BLE virtual.
 - Chiroqdumning tanasi SVG emas, SVG’dan chizilgan rasm qatlamlari: SVG filtrlari har kadrda qayta hisoblanib, protsessorni band qilardi.
+- Aniq joy: Chrome’ning `navigator.geolocation` usuli bu kompyuterda javobsiz qoladi. Windows goh 1 soniyada 300 m aniqlikda topadi, goh 40 soniyada ham faqat
+  200 km xatoli taxmin beradi (atrofda ko‘pincha bitta Wi-Fi ko‘rinadi; `WlanScan` bilan majburlash foydasi isbotlanmadi). 20 km dan qo‘poli saqlanmaydi,
+  zaxira yo‘l — Joy maydoniga koordinata yoki xarita havolasi.
 - `document.hidden` da vidjet, soat va yordamchi dastur to‘xtaydi: fondagi varaqda sinab bo‘lmaydi.
 - Open-Meteo shahar qidiruvi: “Farg‘ona” topiladi, tutuq belgisisiz yozilsa topilmaydi.
 
@@ -120,6 +132,11 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
 - 2026-12-27: vidjetlar birma-bir sozlanadi; menyuning uchala uslubi (Sof, Shisha, Ko‘tarilgan) qoladi, foydalanuvchi tanlaydi. Ikonkalar o‘zimizniki.
 - 2026-12-27: sozlamalar ikki bosqichli: burchakdagi tugma kichik oynacha ochadi (mavzu, fon, To‘liq yoki Sokin ish stoli), undan batafsil
   “Sozlamalar” oynasi (8 bo‘lim, chapda yon panel). O‘zgarish darhol qo‘llanadi, “Saqlash” yo‘q.
+- 2026-12-27: menyu va Sozlamalar ikonkalari endi menyu uslubiga bog‘liq emas, `yv-belgi` bilan tanlanadi. Behro‘zga to‘ldirilgani yoqmagan: standart — chiziqli.
+- 2026-12-27: `ybehruzbek/loyiha-shablon` dan `.claude/` ga agentlar va yoqilgan ko‘nikmalar olindi. Uning `CLAUDE.md`, xotira va ruxsatlari olinmagan (Next.js va Prisma uchun).
+- 2026-12-27: yon panelli “Vidjet qo‘shish” oynasi (Sozlamalarga o‘xshash) **rad etildi**. O‘rniga to‘rt ko‘rinish: Tokcha
+  (standart), Sahna, Devor, Yon panel. To‘rttasi ham yoqdi va qoladi: Sozlamalar → Vidjetlar → “Qo‘shish oynasi” (`yv-galereya`). Vidjet sudrab ham qo‘yiladi.
+- 2026-12-27: vidjet qo‘shish: bir bosish faqat tanlaydi, bosib turish kattalashtiradi, o‘ng tugma kattasini rang va amallar menyusi bilan ochadi. Qo‘shish — tugma, Enter yoki ikki bosish.
 - 2026-12-27: hover va fokus uslubi: **Sokin** (`holat.css`). Ko‘k hoshiya yo‘q, element faqat sal yorug‘lashadi, fokusda ingichka chiziq.
   Elementlar orasi keng bo‘lsin: Behro‘zga zich joylashuv yoqmaydi.
 - Hali ochiq: Pro tarkibi, narx, nom (tovar belgisi), Chiroqdumning ismi.

@@ -2,18 +2,21 @@
 import { CHIROQLAR, TANALAR } from './chiroqdum/ranglar.js'
 import { yaroqliVidjetlar } from './joylash.js'
 import { yaroqli } from './saytlar.js'
+import { CHEGARA, soatTozala } from './sozlama.js'
 
 const TANLOV = {
   'yv-fon': ['shafaq', 'okean', 'qum'], 'yv-mavzu': ['auto', 'light', 'dark'], 'yv-katta-soat': ['0', '1'],
   'yv-til': ['uz', 'en'], 'yv-birlik': ['c', 'f'],
   'yv-format': ['h24', 'h12'], 'yv-hafta': ['du', 'ya'], 'yv-rejim': ['toliq', 'sokin'], 'yv-menyu': ['sof', 'shisha', 'lift'],
   'yv-dock': ['kichik', 'orta', 'katta'], 'yv-dock-kattalash': ['0', '1'], 'yv-dock-nomlar': ['0', '1'], 'yv-cd-sayr': ['0', '1'],
+  'yv-galereya': ['tokcha', 'sahna', 'devor', 'yon'], 'yv-belgi': ['sof', 'shisha', 'lift'], 'yv-fon-loyqa': ['yoq', 'yengil', 'kuchli'], 'yv-fon-parda': ['yoq', 'yengil', 'kuchli'],
+  ...Object.fromEntries(CHEGARA.map((x) => [`yv-dock-${x.kalit}`, Object.keys(x.v)])),
   'yv-cd': ['0', '1'], 'yv-cd-tana': Object.keys(TANALAR), 'yv-cd-chiroq': Object.keys(CHIROQLAR),
 }
 
 /** @param {(kalit: string) => string | null} ol */
 export function zaxiraYasa(ol, sana) {
-  const malumot = Object.fromEntries(['yv-guruhlar', 'yv-vidjetlar', ...Object.keys(TANLOV)].map((k) => [k, ol(k)]).filter(([, q]) => q !== null))
+  const malumot = Object.fromEntries(['yv-guruhlar', 'yv-vidjetlar', 'yv-soat', ...Object.keys(TANLOV)].map((k) => [k, ol(k)]).filter(([, q]) => q !== null))
   return JSON.stringify({ dastur: 'dockento', versiya: 1, sana: sana.toISOString(), malumot }, null, 2)
 }
 
@@ -33,6 +36,7 @@ export function zaxiraOqi(matn, turlar) {
       const v = yaroqliVidjetlar(JSON.parse(m['yv-vidjetlar']), turlar)
       if (v) yozuvlar['yv-vidjetlar'] = JSON.stringify(v)
     }
+    if (typeof m['yv-soat'] === 'string') yozuvlar['yv-soat'] = JSON.stringify(soatTozala(JSON.parse(m['yv-soat'])))
     for (const [k, mumkin] of Object.entries(TANLOV)) if (mumkin.includes(m[k])) yozuvlar[k] = m[k]
     return { yozuvlar, guruhSoni: guruhlar.length, saytSoni: guruhlar.reduce((n, g) => n + g.saytlar.length, 0) }
   } catch {

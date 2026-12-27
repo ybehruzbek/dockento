@@ -20,7 +20,7 @@
 .mn-rang>button:hover i{filter:brightness(1.12)}.mn-rang>[aria-checked=true] i{scale:.88!important}
 .mn-rang>button::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px var(--mn-halqa,var(--r));opacity:0;transition:opacity 140ms ease}
 .mn-rang>[aria-checked=true]::after{opacity:1}
-.mn-fon{gap:12px}.mn-fon>button{flex-direction:column;gap:5px!important;font-size:12px;font-weight:600}
+.mn-fon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.mn-fon>button{flex-direction:column;gap:5px!important;font-size:12px;font-weight:600}
 .mn-fon i{display:block;width:100%;height:46px;border-radius:12px;background:center/cover;box-shadow:inset 0 0 0 .5px light-dark(rgba(0,0,0,.18),rgba(255,255,255,.24));outline:2px solid transparent;outline-offset:1.5px;transition:outline-color 140ms ease}
 .mn-fon>[aria-checked=true] i{outline-color:var(--mn-tanlov-halqa,var(--mn-ink))}
 .mn-fon [data-k=shafaq] i{background-image:url(fon/shafaq-tun-kichik.webp)}.mn-fon [data-k=okean] i{background-image:url(fon/okean-tun-kichik.webp)}.mn-fon [data-k=qum] i{background-image:url(fon/qum-tun-kichik.webp)}

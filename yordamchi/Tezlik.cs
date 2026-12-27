@@ -1,6 +1,6 @@
 // Chrome Native Messaging yordamchisi: kengaytmaning o'zi tizim tarmoq hisoblagichlarini o'qiy olmaydi,
 // shuning uchun haqiqiy tezlikni shu kichik dastur o'lchab beradi. Ijro etilayotgan qo'shiq: Musiqa.cs.
-// Maxfiylik: tashqariga faqat tezlik va qo'shiq ma'lumoti chiqadi (tarmoq nomi, IP, MAC yo'q, log va so'rov yo'q).
+// Maxfiylik: tashqariga faqat tezlik va qo'shiq ma'lumoti, tugma bosilganda joy (Joy.cs) chiqadi (tarmoq nomi, IP, MAC yo'q, log yo'q).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -92,7 +92,10 @@ internal static class Tezlik
         try
         {
             Dictionary<string, object> xabar = new JavaScriptSerializer().DeserializeObject(Encoding.UTF8.GetString(tana)) as Dictionary<string, object>;
-            if (xabar != null) Musiqa.Qabul(xabar);
+            if (xabar == null) return;
+            object nom;
+            if (xabar.TryGetValue("buyruq", out nom) && "joy".Equals(nom)) Joy.Sora();
+            else Musiqa.Qabul(xabar);
         }
         // Buzuq JSON e'tiborsiz qoladi: uzunligi ma'lum, keyingi xabar joyida.
         catch (Exception) { }

@@ -6,7 +6,7 @@ $net = "$env:windir\Microsoft.NET\Framework64\v4.0.30319"
 New-Item -ItemType Directory -Force $Chiqish | Out-Null
 
 # Qo'shiq ma'lumoti uchun Windows'ning o'z API ta'riflari.
-$havolalar = @('Foundation', 'Media', 'Storage' | ForEach-Object { "/r:$env:windir\System32\WinMetadata\Windows.$_.winmd" })
+$havolalar = @('Foundation', 'Media', 'Storage', 'Devices' | ForEach-Object { "/r:$env:windir\System32\WinMetadata\Windows.$_.winmd" })
 foreach ($n in 'System.Runtime', 'System.Runtime.InteropServices.WindowsRuntime') {
     $havolalar += Get-ChildItem "$env:windir\Microsoft.NET\assembly\GAC_MSIL\$n\*\$n.dll" | Select-Object -First 1 | ForEach-Object { "/r:$($_.FullName)" }
 }
@@ -16,7 +16,7 @@ $havolalar += "/r:$net\System.Web.Extensions.dll", "/r:$net\System.Drawing.dll"
 $exe = Join-Path $Chiqish 'tezlik.exe'
 $yangi = Join-Path $Chiqish "tezlik.yangi-$PID.exe"
 & "$net\csc.exe" /nologo /codepage:65001 /optimize /platform:x64 /target:exe "/out:$yangi" $havolalar `
-    (Join-Path $PSScriptRoot 'Tezlik.cs') (Join-Path $PSScriptRoot 'Musiqa.cs')
+    (Join-Path $PSScriptRoot 'Tezlik.cs') (Join-Path $PSScriptRoot 'Musiqa.cs') (Join-Path $PSScriptRoot 'Joy.cs')
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
 # Windows ishlab turgan faylni o'chirtirmaydi, lekin nomini o'zgartirishga ruxsat beradi; jarayon to'xtatilmaydi.

@@ -13,19 +13,21 @@
 <link rel="stylesheet" href="vidjetlar/soat.css">
 <link rel="stylesheet" href="vidjetlar/kalendar.css">
 <link rel="stylesheet" href="vidjetlar/tezlik.css">
+<link rel="stylesheet" href="vidjetlar/xarita.css">
 <link rel="stylesheet" href="chiroqdum/chiroqdum.css">
 <link rel="stylesheet" href="menyu.css">
 <link rel="stylesheet" href="sozlamalar.css">
+<link rel="stylesheet" href="galereya.css">
 <link rel="stylesheet" href="holat.css">
 <script type="module" src="sahifa.js"></script>
 </head>
 <body>
 <div id="maydon"></div>
 
-<main>
+<main tabindex="0" aria-label="Katta soat">
   <p id="sana"></p>
   <time id="vaqt" class="yashirin"></time>
-  <div id="soat" aria-hidden="true"><span class="r"></span><span class="r"></span><i>:</i><span class="r"></span><span class="r"></span><span class="soniya"><span class="r"></span><span class="r"></span></span></div>
+  <div id="soat" aria-hidden="true"><span class="juft"><span class="r"></span><span class="r"></span></span><i>:</i><span class="juft daqiqa"><span class="r"></span><span class="r"></span></span><span class="soniya"><span class="r"></span><span class="r"></span></span></div>
 </main>
 
 <nav id="dock" aria-label="Saytlar" hidden><div class="dock-fon" data-chozilsin></div><div class="ichi"></div></nav>
@@ -34,6 +36,7 @@
 <div id="tez" popover role="dialog" aria-label="Tez sozlamalar"></div>
 <dialog id="oyna-katta" aria-label="Sozlamalar"></dialog>
 <input id="zaxira-fayl" type="file" accept=".json,application/json" hidden>
+<input id="fon-fayl" type="file" accept="image/*" hidden>
 
 <div id="menyu" role="menu" tabindex="-1" hidden></div>
 <dialog id="galereya" aria-labelledby="galereya-nomi"></dialog>

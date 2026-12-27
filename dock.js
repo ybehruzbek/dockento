@@ -2,6 +2,7 @@ import { harakatsiz, JONLI, qadam, siljit } from './harakat.js'
 import { menyuNuqtasi, menyuOch, menyuYop } from './menyu.js'
 import { maydon, oynaOch, xatoQatori } from './oynalar.js'
 import { boshlangich, tayyorGuruhlar, yangilari, guruhSur, saytManzili, saytNomi, saytOchir, saytQoy, saytSur, saytTop, xost, yangiId, yaroqli } from './saytlar.js'
+import { CHEGARA } from './sozlama.js'
 import { t } from './til.js'
 import { $, chizgi, kengaytma, oqi, radio, ruxsatOl, saqla, xabarBer, xabarYop, yarat } from './umumiy.js'
 
@@ -105,11 +106,16 @@ function yoz(yangi) {
   chiz()
 }
 
-/** Sozlama o‘zgarganda: belgilar o‘lchami va nomlari. */
-export function dockSozla() {
+/** Dock chegarasi: vidjetlardagi uchta sozlamaning o‘zi, faqat Dock’niki alohida saqlanadi. */
+export const DOCK_CHEGARA = CHEGARA.map((x) => ({ ...x, nomi: `dock-${x.kalit}`, k: `yv-dock-${x.kalit}` }))
+function atributlar() {
   dock.toggleAttribute('data-nomsiz', localStorage.getItem('yv-dock-nomlar') === '0')
   dock.toggleAttribute('data-tekis', localStorage.getItem('yv-dock-kattalash') === '0')
-  siljit(elementlar, olchamla)
+  for (const x of DOCK_CHEGARA) dock.setAttribute(`data-s-${x.kalit}`, localStorage.getItem(x.k) ?? Object.keys(x.v)[0])
+}
+/** Sozlama o‘zgarganda: belgilar o‘lchami va nomlari. */
+export function dockSozla() {
+  siljit(elementlar, () => { atributlar(); olchamla() })
   markazlar = []
 }
 
@@ -379,8 +385,7 @@ export async function dockniBoshla(birinchi) {
     saqla(KALIT, guruhlar)
   }
   dock.hidden = false // ko‘rinmay tursa enini o‘lchab bo‘lmaydi
-  dock.toggleAttribute('data-nomsiz', localStorage.getItem('yv-dock-nomlar') === '0')
-  dock.toggleAttribute('data-tekis', localStorage.getItem('yv-dock-kattalash') === '0')
+  atributlar()
   chiz(false)
   addEventListener('resize', () => { olchamla(); markazlar = [] })
   ichi.addEventListener('wheel', (e) => { if (!e.deltaX) ichi.scrollLeft += e.deltaY }, { passive: true })

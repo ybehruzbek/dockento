@@ -126,7 +126,7 @@ test('yangi varaq: kerakli fayllar bor, matnda kirill va ASCII apostrof yo‘q',
   const m = JSON.parse(readFileSync(new URL('manifest.json', ILDIZ), 'utf8'))
   const fonlar = ['shafaq', 'okean', 'qum'].flatMap((f) => ['kun', 'tun'].flatMap((v) => [`fon/${f}-${v}.webp`, `fon/${f}-${v}-kichik.webp`]))
   for (const f of [m.chrome_url_overrides.newtab, ...Object.values<string>(m.icons), 'shrift/dm-sans.woff2', ...fonlar]) assert.ok(existsSync(new URL(f, ILDIZ)), f)
-  for (const f of readdirSync(ILDIZ, { recursive: true }).map(String).filter((n) => !/^(yordamchi|sinov|tests|dokon|node_modules|\.git)\b/.test(n)).filter((n) => /\.(html|js|json|css|md)$/.test(n))) {
+  for (const f of readdirSync(ILDIZ, { recursive: true }).map(String).filter((n) => !/^(yordamchi|sinov|tests|dokon|node_modules|\.git|\.claude)\b/.test(n)).filter((n) => /\.(html|js|json|css|md)$/.test(n))) {
     const t = readFileSync(new URL(f, ILDIZ), 'utf8')
     assert.doesNotMatch(t, /[\u0400-\u04FF]/, `${f}: kirill`)
     assert.doesNotMatch(t, /[oOgG]'[a-z]/, `${f}: ASCII apostrof`)

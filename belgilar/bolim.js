@@ -1,14 +1,50 @@
-// Sozlamalar bo‘limlari uchun qo‘shimcha belgilar: «shisha» to‘plami qoidasida (quyuq asosiy shakl va shaffof ikkinchi qavat).
+// Sozlamalar bo‘limlari uchun qo‘shimcha belgilar: har biri o‘z to‘plamining qoidasida chizilgan.
 import { IKONKA as SHISHA } from './shisha.js'
-
 const Q = (ichi) => `<g fill="currentColor" stroke="none" fill-rule="evenodd">${ichi}</g>`
 const xira = (ichi) => `<g style="opacity:var(--shisha-ik2,.42)">${ichi}</g>`
 
-export const BOLIM_IKONKA = {
-  ...SHISHA,
+const g = (s) => `<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--ikonka-q,1.6)">${s}</g>`
+const nuqta = (x, y, r = 1.15) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`
+/** Quyuq shakl ichidagi teshik. */
+const teshik = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`
+
+const sof = {
+  musiqa: g('<path d="M9.333 17.333V6.500L19.333 4.500v10.833"/><circle cx="6.667" cy="17.333" r="2.667"/><circle cx="16.667" cy="15.333" r="2.667"/>'),
+  'ob-havo': g('<path d="M8.667 19.333h8a4 4 0 0 0 .5-7.970 5.333 5.333 0 0 0-10.360 1.400A3.333 3.333 0 0 0 8.667 19.333ZM5.600 8.200A3.700 3.700 0 0 1 9.500 5M4 4.800l.900.900M8.300 2.900V3.900"/>'),
+  soat: g('<circle cx="12" cy="12" r="8.667"/><path d="M12 7.333V12l3.333 2"/>'),
+  kalendar: g('<rect x="3.333" y="4.667" width="17.333" height="16" rx="4"/><path d="M3.333 9.333h17.333M8 3v3M16 3v3"/>'),
+  tezlik: g('<path d="M5.900 18.700a8.667 8.667 0 1 1 12.200 0M12 13.333l3.600-4"/>' + nuqta(12, 13.333, 1.5)),
+  xarita: g('<path d="M12 21c3.300-3 6.667-6.200 6.667-10.667a6.667 6.667 0 0 0-13.333 0C5.333 14.800 8.700 18 12 21Z"/><circle cx="12" cy="10.333" r="2.333"/>'),
+  vidjetlar: g('<rect x="3.333" y="3.333" width="7.333" height="7.333" rx="2.333"/><rect x="13.333" y="3.333" width="7.333" height="7.333" rx="2.333"/><rect x="3.333" y="13.333" width="7.333" height="7.333" rx="2.333"/><rect x="13.333" y="13.333" width="7.333" height="7.333" rx="2.333"/>'),
+  avto: g('<circle cx="12" cy="12" r="8.667"/><path d="M12 3.333a8.667 8.667 0 0 1 0 17.334z" fill="currentColor"/>'),
+  dock: g('<rect x="3.333" y="4.667" width="17.333" height="14.667" rx="3.667"/><path d="M8 15.333h8"/>'),
+  malumot: g('<rect x="3.333" y="4" width="17.333" height="5.333" rx="2"/><path d="M4.667 9.333V17a3.167 3.167 0 0 0 3.166 3.167h8.334A3.167 3.167 0 0 0 19.333 17V9.333M10 13.333h4"/>'),
+  klaviatura: g(`<rect x="2.667" y="6" width="18.667" height="12" rx="3.333"/><path d="M8.667 14.333h6.667"/>${nuqta(7, 10)}${nuqta(12, 10)}${nuqta(17, 10)}`),
+  haqida: g(`<circle cx="12" cy="12" r="8.667"/><path d="M12 11.333V16"/>${nuqta(12, 8)}`),
+}
+const lift = {
+  vidjetlar: Q('<rect x="2.667" y="2.667" width="8.667" height="8.667" rx="2.933"/><rect x="12.667" y="2.667" width="8.667" height="8.667" rx="2.933"/><rect x="2.667" y="12.667" width="8.667" height="8.667" rx="2.933"/><rect x="12.667" y="12.667" width="8.667" height="8.667" rx="2.933"/>'),
+  avto: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.667"/>' + Q('<path d="M12 4a8 8 0 0 1 0 16z"/>'),
+  dock: Q('<path d="M6.667 4h10.667a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H6.667a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zM8 13.333a1.333 1.333 0 0 0 0 2.667h8a1.333 1.333 0 0 0 0-2.667z"/>'),
+  malumot: Q('<path d="M5.333 3.333h13.333a2.667 2.667 0 0 1 0 5.333H5.333a2.667 2.667 0 0 1 0-5.333zM4 10.667h16v6.667a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM10 13.333A1.333 1.333 0 0 0 10 16h4a1.333 1.333 0 0 0 0-2.667z"/>'),
+  klaviatura: Q(`<path d="M6 5.333h12a4 4 0 0 1 4 4v5.333a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V9.333a4 4 0 0 1 4-4zM8.667 13.333a1.333 1.333 0 0 0 0 2.667h6.667a1.333 1.333 0 0 0 0-2.667z${teshik(7, 9.8, 1.333)}${teshik(12, 9.8, 1.333)}${teshik(17, 9.8, 1.333)}"/>`),
+  haqida: Q(`<path d="${teshik(12, 12, 9.333)}${teshik(12, 7.8, 1.5)}M10.667 11.6v4.8a1.333 1.333 0 0 0 2.667 0v-4.8a1.333 1.333 0 0 0-2.667 0z"/>`),
+}
+const vidjetlar = {
+  musiqa: Q(xira('<path d="M8 5.700 20.500 3v12.500h-2.800V8.300l-6.900 1.500v7.700H8Z"/>') + '<circle cx="7.200" cy="17.500" r="3.600"/><circle cx="16.900" cy="15.500" r="3.600"/>'),
+  'ob-havo': Q(xira('<circle cx="9" cy="8.500" r="5.500"/>') + '<path d="M9.300 20.500h7.700a4.500 4.500 0 0 0 .6-8.960 5.900 5.900 0 0 0-11.350 1.560A3.750 3.750 0 0 0 9.300 20.500Z"/>'),
+  soat: Q(xira('<circle cx="12" cy="12" r="9.200"/>') + '<path d="M12 6c.75 0 1.350.6 1.350 1.350v3.950l2.500 1.600a1.350 1.350 0 0 1-1.450 2.280l-3.120-2a1.350 1.350 0 0 1-.63-1.140V7.350C10.650 6.600 11.250 6 12 6Z"/>'),
+  kalendar: Q(xira('<path d="M3 10.500h18v6a4.500 4.500 0 0 1-4.500 4.500h-9A4.500 4.500 0 0 1 3 16.500Z"/>') + '<path d="M7.500 4h9A4.500 4.500 0 0 1 21 8.500V9H3v-.5A4.500 4.500 0 0 1 7.500 4Z"/><rect x="13" y="13" width="4.600" height="4.600" rx="1.500"/>'),
+  tezlik: Q(xira('<path d="M12 3a9.500 9.500 0 0 1 7.200 15.700 2 2 0 0 1-1.500.700H6.300a2 2 0 0 1-1.500-.700A9.500 9.500 0 0 1 12 3Z"/>') + '<path d="M16.700 7.700a1.200 1.200 0 0 1 .1 1.700l-2.500 3.200a2.700 2.700 0 1 1-2-1.700l2.700-3.100a1.200 1.200 0 0 1 1.700-.1Z"/>'),
+  xarita: Q(xira('<ellipse cx="12" cy="18.700" rx="8.500" ry="3.300"/>') + '<path d="M12 2.300a7 7 0 0 1 7 7c0 4.300-3.200 7.300-5.700 9.700a1.900 1.900 0 0 1-2.600 0C8.200 16.600 5 13.600 5 9.300a7 7 0 0 1 7-7Zm0 4.300a2.700 2.700 0 1 0 0 5.400 2.700 2.700 0 0 0 0-5.400Z"/>'),
+}
+const shisha = {
+  ...vidjetlar,
+  vidjetlar: SHISHA.tartib,
   avto: Q(xira('<circle cx="12" cy="12" r="9"/>') + '<path d="M12 3a9 9 0 0 1 0 18Z"/>'),
   dock: Q(xira('<path d="M6.2 3h11.600A3.200 3.200 0 0 1 21 6.200v3.600A3.200 3.200 0 0 1 17.800 13H6.200A3.200 3.200 0 0 1 3 9.800V6.200A3.200 3.200 0 0 1 6.200 3Z"/>') + '<path d="M6.200 14.600h11.600a3.200 3.200 0 0 1 0 6.400H6.200a3.200 3.200 0 0 1 0-6.400Zm.6 2.100a1.100 1.100 0 1 0 0 2.200 1.100 1.100 0 0 0 0-2.200Zm5.200 0a1.100 1.100 0 1 0 0 2.200 1.100 1.100 0 0 0 0-2.200Zm5.200 0a1.100 1.100 0 1 0 0 2.200 1.100 1.100 0 0 0 0-2.200Z"/>'),
   malumot: Q(xira('<path d="M3.400 9.200h17.200v8.600A3.200 3.200 0 0 1 17.400 21H6.600a3.200 3.200 0 0 1-3.200-3.200Z"/>') + '<path d="M5.200 3h13.600A2.200 2.200 0 0 1 21 5.200v1.600A2.200 2.200 0 0 1 18.800 9H5.200A2.200 2.200 0 0 1 3 6.800V5.200A2.200 2.200 0 0 1 5.200 3ZM10 12h4a1.300 1.300 0 0 1 0 2.600h-4A1.300 1.300 0 0 1 10 12Z"/>'),
   klaviatura: Q(xira('<path d="M5.800 5h12.400A3.800 3.800 0 0 1 22 8.800v6.400a3.800 3.800 0 0 1-3.800 3.800H5.800A3.800 3.800 0 0 1 2 15.200V8.800A3.800 3.800 0 0 1 5.800 5Z"/>') + '<circle cx="6.700" cy="9.500" r="1.350"/><circle cx="12" cy="9.500" r="1.350"/><circle cx="17.300" cy="9.500" r="1.350"/><path d="M8.300 13.200h7.400a1.350 1.350 0 0 1 0 2.700H8.300a1.350 1.350 0 0 1 0-2.700Z"/>'),
   haqida: Q(xira('<circle cx="12" cy="12" r="9.200"/>') + '<circle cx="12" cy="7.700" r="1.500"/><path d="M12 10.600c.75 0 1.350.6 1.350 1.350v4.300a1.350 1.350 0 0 1-2.700 0v-4.300c0-.75.6-1.350 1.350-1.350Z"/>'),
 }
+export const BOLIM = { sof, shisha, lift: { ...vidjetlar, ...lift } }

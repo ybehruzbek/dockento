@@ -1,36 +1,17 @@
-// O‘ng tugma menyusi: bitta tuzilish, uchta uslub (sof, shisha, lift). Uslub faqat CSS, ikonka to‘plami va joylashuvni almashtiradi,
+// O‘ng tugma menyusi: bitta tuzilish, uchta uslub (sof, shisha, lift). Uslub faqat CSS va joylashuvni almashtiradi (ikonkalari: belgilar/toplam.js),
 // shuning uchun yangi amal qo‘shilsa uchalasida ham o‘zi chiqadi.
 import { harakatsiz, JONLI, SILLIQ } from './harakat.js'
 import { $, yarat } from './umumiy.js'
 import { t } from './til.js'
-import { IKONKA as LIFT } from './belgilar/lift.js'
-import { IKONKA as SHISHA } from './belgilar/shisha.js'
-import { IKONKA as SOF } from './belgilar/sof.js'
-import { QOSHIMCHA } from './belgilar/qoshimcha.js'
+import { ikonka } from './belgilar/toplam.js'
 
 export const USLUBLAR = { sof: t('Sof'), shisha: t('Shisha'), lift: t('Ko‘tarilgan') }
-const TOPLAM = { sof: { ...SOF, ...QOSHIMCHA.sof }, shisha: { ...SHISHA, ...QOSHIMCHA.shisha }, lift: { ...LIFT, ...QOSHIMCHA.lift } }
-// Nishon ranglari (oklch): [tus, to‘yinganlik, yorug‘lik]. Yorug‘ligi yaqin, asosan tusi bilan farq qiladi.
-const TUS = {
-  sozlash: [52, 0.155, 0.64], shahar: [222, 0.115, 0.6], nusxalash: [292], 'olib-tashlash': [25, 0.19, 0.585], bugun: [38, 0.165, 0.63], 'vidjet-qoshish': [150, 0.135, 0.6], tartib: [255], bekor: [275, 0.022, 0.55],
-  ochish: [255], manzil: [195, 0.1, 0.6], tahrir: [52, 0.155, 0.64], gaplashish: [150, 0.135, 0.6], uxlatish: [280], uygotish: [64, 0.145, 0.645], yashirish: [275, 0.022, 0.55],
-  chapga: [255], ongga: [255], guruh: [292],
-}
 const mn = $('#menyu')
 let uslub = Object.hasOwn(USLUBLAR, localStorage.getItem('yv-menyu') ?? '') ? localStorage.getItem('yv-menyu') : 'shisha'
 let yopilganda = null, qaytish = null, kotarilgan = null
 export const uslubOl = () => uslub
 export const uslubQoy = (u) => { menyuYop(false); uslub = u }
 export const menyuOchiqmi = () => !mn.hidden
-
-function ikonka(nom, o = 18) {
-  const s = document.createElement('template')
-  // Matn faqat o‘zimizning ikonka fayllaridan keladi.
-  s.innerHTML = `<svg class="mn-ik" viewBox="0 0 24 24" width="${o}" height="${o}" aria-hidden="true">${TOPLAM[uslub][nom] ?? ''}</svg>`
-  if (uslub !== 'lift' || !TUS[nom]) return s.content.firstChild
-  const [h, c = 0.145, l = 0.6] = TUS[nom]
-  return yarat('i', { class: 'mn-nishon', style: `--h:${h};--c:${c};--l:${l}` }, s.content.firstChild)
-}
 
 /* ---------- Shisha qirrasidagi sinish ---------- */
 const NS = 'http://www.w3.org/2000/svg', filtrlar = new Set(), ombor = document.createElementNS(NS, 'svg')
@@ -63,6 +44,7 @@ function sindir(w, h, r) {
 export function menyuYop(fokus = true) {
   if (mn.hidden) return
   mn.hidden = true
+  if (mn.parentElement !== document.body) document.body.append(mn)
   kotarilgan?.removeAttribute('data-kotarilgan')
   document.body.toggleAttribute('data-parda', false)
   kotarilgan = null
@@ -102,14 +84,14 @@ export function menyuOch(qatorlar, x, y, { yop, ortga, langar, tepada } = {}) {
     if (!q) continue
     if (q === '-') { if (amallar.length) amallar.push(yarat('hr')); continue }
     if (!q.variantlar) {
-      amallar.push(yarat('button', { type: 'button', role: 'menuitem', class: `mn-amal${q.xavfli ? ' xavfli' : ''}`, onpointerenter: (e) => kel(e.currentTarget), onfocus: (e) => e.currentTarget.matches(':focus-visible') && kel(e.currentTarget), onblur: ket, onclick: () => { menyuYop(!q.fokussiz); q.ish() } }, ikonka(q.ik), yarat('span', {}, q.nom), q.tugma ? yarat('kbd', {}, q.tugma) : null))
+      amallar.push(yarat('button', { type: 'button', role: 'menuitem', class: `mn-amal${q.xavfli ? ' xavfli' : ''}`, onpointerenter: (e) => kel(e.currentTarget), onfocus: (e) => e.currentTarget.matches(':focus-visible') && kel(e.currentTarget), onblur: ket, onclick: () => { menyuYop(!q.fokussiz); q.ish() } }, ikonka(q.ik, { nishon: true }), yarat('span', {}, q.nom), q.tugma ? yarat('kbd', {}, q.tugma) : null))
       continue
     }
     const j = yarat('div', { class: `mn-qator ${q.sinf}`, role: 'group', 'aria-label': q.yorliq })
     j.append(...q.variantlar.map((v) => {
       const kor = () => { clearTimeout(taymer); if (q.korsat) taymer = setTimeout(q.korsat, q.kechikish ?? 0, v.k) }
       return yarat('button', { type: 'button', role: 'menuitemradio', 'aria-label': v.nom, title: v.rang ? v.nom : null, 'data-k': v.k, 'aria-checked': String(v.k === q.joriy), style: v.rang ? `--r:${v.rang}` : null, onpointerenter: kor, onfocus: (e) => e.target.matches(':focus-visible') && kor(), onclick: () => { clearTimeout(taymer); q.tanla(v.k); if (q.ochiq) for (const b of j.children) b.setAttribute('aria-checked', String(b.dataset.k === v.k)); else menyuYop() } },
-        v.rang || v.rasm ? yarat('i') : v.ik ? ikonka(v.ik, q.sinf === 'mn-olcham' && uslub === 'shisha' ? 24 : 18) : null, v.rang ? null : yarat('span', {}, v.nom))
+        v.rang || v.rasm ? yarat('i', { style: v.uslub ? `${v.uslub};background-image:var(--kun)` : null }) : v.ik ? ikonka(v.ik, { o: q.sinf === 'mn-olcham' && uslub === 'shisha' ? 24 : 18 }) : null, v.rang ? null : yarat('span', {}, v.nom))
     }))
     const tark = () => { clearTimeout(taymer); if (menyuOchiqmi()) q.korsat?.(null) }
     j.addEventListener('pointerleave', tark)
@@ -121,6 +103,9 @@ export function menyuOch(qatorlar, x, y, { yop, ortga, langar, tepada } = {}) {
   royxat.addEventListener('pointerleave', ket)
   mn.dataset.uslub = uslub
   mn.replaceChildren(...(tanlovlar.length ? [bolak(`mn-tanlovlar${tanlovlar.length === 1 && tanlovlar[0].matches('.mn-rang') ? ' mn-yakka' : ''}`, ...tanlovlar)] : []), royxat)
+  // Modal oyna eng ustki qatlamda: menyu uning ichiga ko‘chmasa ostida qolib, bosilmaydi ham.
+  const ota = langar?.closest('dialog') ?? document.body
+  if (mn.parentElement !== ota) ota.append(mn)
   mn.hidden = false
 
   const w = mn.offsetWidth, h = mn.offsetHeight, r = langar?.getBoundingClientRect()

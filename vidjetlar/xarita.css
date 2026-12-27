@@ -1,0 +1,43 @@
+/* Xarita: surat kartaning foni bo‘lib turadi. Tashqi o‘lchamda chizilgan, shuning uchun qobiq yupqalashsa ham siljimaydi. */
+.xarita-karta{position:absolute;inset:var(--q);border:calc(10px - var(--q)) solid transparent;border-radius:calc(var(--r) - var(--q));overflow:hidden;color:#0F1A1C;
+background:light-dark(#EEF3F1,#1A1E27) center/340px auto no-repeat border-box;background-origin:border-box;user-select:none}
+.xarita-karta[data-olcham=kichik]{background-size:164px auto}
+.xarita-karta[data-toq]{color:#fff}
+.xarita-joy{position:absolute;width:0;height:0;opacity:0;transition:opacity 160ms ease-out}
+[data-tayyor] .xarita-joy{opacity:1}
+.xarita-joy i{position:absolute;left:-42px;top:-42px;width:84px;height:84px;border-radius:50%;background:light-dark(var(--r-kun),var(--r-tun));opacity:.34}
+[data-olcham=kichik]>.xarita-joy i{left:-30px;top:-30px;width:60px;height:60px}
+.xarita-nina{position:absolute;left:-14px;top:-17px;width:28px;height:32px;overflow:visible;filter:drop-shadow(0 2px 4px rgba(0,0,0,.28))}
+.xarita-nina-tana{fill:light-dark(var(--r-kun),var(--r-tun));stroke:#fff;stroke-width:2.6}
+.xarita-yozuv{position:absolute;left:12px;right:80px;bottom:15px;display:flex;flex-direction:column;align-items:flex-start}
+.xarita-yozuv>*{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xarita-ust{font-size:13px;font-weight:500;opacity:.66}
+.xarita-nom{margin-top:7px;font-size:21px;font-weight:650;line-height:26px;letter-spacing:-.018em}
+.xarita-past{display:flex;align-items:center;gap:6px;margin-top:1px;font-size:13px;font-weight:500;line-height:19px}
+.xarita-past[hidden]{display:none}
+.xarita-oq{flex:none;width:13px;height:13px;fill:currentColor}
+.xarita-ulash{position:absolute;right:12px;bottom:14px;display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;border-radius:17px;color:#1C8FE3;background:#fff;box-shadow:0 1px 1px rgba(0,0,0,.08),0 8px 18px -8px rgba(0,0,0,.4);cursor:pointer;transition:transform 140ms cubic-bezier(.23,1,.32,1)}
+.xarita-ulash:active{transform:scale(.95)}
+.xarita-chiziq{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.xarita-topish{position:absolute;right:12px;bottom:72px;display:grid;place-items:center;width:50px;height:38px;padding:0;border:0;border-radius:14px;color:#1C8FE3;background:#fff;box-shadow:0 1px 1px rgba(0,0,0,.08),0 8px 18px -8px rgba(0,0,0,.4);cursor:pointer;transition:transform 140ms cubic-bezier(.23,1,.32,1)}
+.xarita-topish:active{transform:scale(.95)}
+.xarita-topish .xarita-chiziq{width:21px;height:21px;stroke-width:2}
+.xarita-topish[aria-busy=true]{cursor:default}.xarita-topish[aria-busy=true] svg{animation:xarita-izla 1.1s linear infinite}
+@keyframes xarita-izla{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.xarita-topish[aria-busy=true] svg{animation:none;opacity:.4}}
+.xarita-manba{position:absolute;left:7px;top:6px;padding:1px 5px;border-radius:6px;background:rgba(255,255,255,.72);font-size:8.5px;font-weight:500;line-height:12px;color:rgba(15,26,28,.8)}
+[data-toq]>.xarita-manba{background:rgba(16,19,26,.7);color:rgba(255,255,255,.8)}
+.xarita-xabar{position:absolute;left:12px;right:12px;top:42%;margin:0;text-align:center;font-size:12.5px;font-weight:600}
+.xarita-xabar:empty{display:none}
+/* O‘rta: yozuv chapda, joy belgisi o‘ngda */
+[data-olcham=orta]>.xarita-yozuv{right:172px;bottom:12px}
+[data-olcham=orta]>.xarita-ulash{left:12px;right:auto;top:18px;bottom:auto;width:36px;height:36px;border-radius:12px}
+[data-olcham=orta]>.xarita-ulash .xarita-chiziq{width:18px;height:18px}
+[data-olcham=orta] .xarita-ust{font-size:12px}[data-olcham=orta] .xarita-nom{margin-top:2px;font-size:19px;line-height:24px}[data-olcham=orta] .xarita-past{font-size:12px}
+[data-olcham=orta]>.xarita-manba{left:auto;right:7px}
+[data-olcham=orta]>.xarita-topish{left:56px;right:auto;top:18px;bottom:auto;width:36px;height:36px;border-radius:12px}[data-olcham=orta]>.xarita-topish .xarita-chiziq{width:19px;height:19px}
+/* Kichik: faqat nom va topish tugmasi */
+[data-olcham=kichik]>.xarita-topish{right:7px;top:24px;bottom:auto;width:30px;height:30px;border-radius:10px}[data-olcham=kichik]>.xarita-topish .xarita-chiziq{width:17px;height:17px}
+[data-olcham=kichik]>.xarita-yozuv{left:6px;right:6px;bottom:9px;align-items:center}
+[data-olcham=kichik] :is(.xarita-ust,.xarita-past){display:none}
+[data-olcham=kichik] .xarita-nom{margin:0;font-size:16px;line-height:20px}

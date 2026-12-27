@@ -46,7 +46,8 @@ function qabul(x) {
     // Rasm begona dasturdan keladi: faqat data:image qabul qilinadi, tashqi manzil ochilib ketmasin.
     rasm = { id: x.id, url: typeof x.rasm === 'string' && /^data:image\/(png|jpeg|webp|bmp|gif);base64,/.test(x.rasm) ? x.rasm : null }
     musiqaBer()
-  } else if (x.tur === 'musiqa') {
+  } else if (x.tur === 'joy') tarqat('joy', x)
+  else if (x.tur === 'musiqa') {
     const h = x.holat
     musiqa = h && { ...h, vaqt: Date.now() - (h.yoshi ?? 0) }
     musiqaBer()

@@ -2,38 +2,41 @@
 // “Saqlash” tugmasi yo‘q. Ikkalasi bitta holatdan chiziladi.
 import { CHIROQLAR, TANALAR } from './chiroqdum/ranglar.js'
 import { harakatsiz } from './harakat.js'
-import { BOLIM_IKONKA } from './belgilar/bolim.js'
+import { BELGILAR, ikonka } from './belgilar/toplam.js'
+import { DOCK_CHEGARA } from './dock.js'
+import { GALEREYALAR } from './galereya.js'
+import { fonBelgisi, fonlar, joyBormi, kichikUslub, TAYYOR } from './fon.js'
 import { USLUBLAR } from './menyu.js'
-import { MATERIALLAR, RANGLAR } from './sozlama.js'
+import { CHEGARA, MATERIALLAR, RANGLAR } from './sozlama.js'
 import { t } from './til.js'
 import { $, chizgi, radio, yarat } from './umumiy.js'
 import { materialNamunasi, rangTugmasi } from './vidjet-sozla.js'
 
-const FONLAR = { shafaq: t('Shafaq'), okean: t('Okean'), qum: t('Qum') }
+const KUCH = { yoq: t('Yo‘q'), yengil: t('Yengil'), kuchli: t('Kuchli') }
 const MAVZULAR = { auto: t('Avto'), light: t('Yorug‘'), dark: t('Qorong‘i') }
 const REJIMLAR = { toliq: t('To‘liq'), sokin: t('Sokin') }
-const BOLIMLAR = [['korinish', t('Ko‘rinish'), 'yorug'], ['vidjetlar', t('Vidjetlar'), 'tartib'], ['dock', t('Dock'), 'dock'], ['chiroqdum', t('Chiroqdum'), 'uygotish'], ['mintaqa', t('Til va mintaqa'), 'shahar'], ['malumot', t('Ma’lumotlar'), 'malumot'], ['klaviatura', t('Klaviatura'), 'klaviatura'], ['haqida', t('Dockento haqida'), 'haqida']]
-
-const ikonka = (nom, o = 20) => { const s = document.createElement('template'); s.innerHTML = `<svg class="mn-ik" viewBox="0 0 24 24" width="${o}" height="${o}" aria-hidden="true">${BOLIM_IKONKA[nom] ?? ''}</svg>`; return s.content.firstChild }
+const BOLIMLAR = [['korinish', t('Ko‘rinish'), 'yorug'], ['vidjetlar', t('Vidjetlar'), 'vidjetlar'], ['dock', t('Dock'), 'dock'], ['chiroqdum', t('Chiroqdum'), 'uygotish'], ['mintaqa', t('Til va mintaqa'), 'shahar'], ['malumot', t('Ma’lumotlar'), 'malumot'], ['klaviatura', t('Klaviatura'), 'klaviatura'], ['haqida', t('Dockento haqida'), 'haqida']]
 
 /** Kichraytirilgan ish stoli. Avto: yarmi yorug‘, yarmi qorong‘i. */
 function kichikStol({ mavzu, fon, rejim }) {
-  const stol = (m) => yarat('div', { class: 'ks', 'data-fon': fon, 'data-m': m, 'data-r': rejim }, yarat('i', { class: 'ks-v ks-1' }), yarat('i', { class: 'ks-v ks-2' }), yarat('i', { class: 'ks-v ks-3' }), yarat('i', { class: 'ks-v ks-4' }), yarat('i', { class: 'ks-soat' }), yarat('i', { class: 'ks-dock' }))
+  const stol = (m) => yarat('div', { class: 'ks', 'data-fon': fonBelgisi(fon), style: kichikUslub(fon), 'data-m': m, 'data-r': rejim }, yarat('i', { class: 'ks-v ks-1' }), yarat('i', { class: 'ks-v ks-2' }), yarat('i', { class: 'ks-v ks-3' }), yarat('i', { class: 'ks-v ks-4' }), yarat('i', { class: 'ks-soat' }), yarat('i', { class: 'ks-dock' }))
   return mavzu === 'auto' ? yarat('div', { class: 'ks-ikki' }, stol('light'), stol('dark')) : stol(mavzu)
 }
 const kichikMenyu = (u) => yarat('div', { class: 'km', 'data-u': u }, yarat('i', { class: 'km-tepa' }), ...[1, 2, 3].map((n) => yarat('i', { class: `km-q km-${n}` })))
 
 /**
  * @param {{ ol: (k: string) => any, qoy: (k: string, x: any, e: Event | null, yangila: () => void) => void, vidjetlar: () => any[], vidjetSozla: (id: string) => void, vidjetOchir: (id: string) => void,
- *   vidjetQosh: () => void, hammasiga: (m: string, r: string) => void, boshidan: () => void, zaxiraOl: () => void, tikla: () => void, xatchoplar: (() => void) | null, chiroqdumRasmi: () => Promise<string>, versiya: string }} api
+ *   vidjetQosh: () => void, hammasiga: (ozgarish: Record<string, string>) => void, fonQosh: () => void, fonOchir: (id: string) => void, boshidan: () => void, zaxiraOl: () => void, tikla: () => void, xatchoplar: (() => void) | null, chiroqdumRasmi: () => Promise<string>, versiya: string }} api
  */
 export function sozlamalarniYasa(api) {
   const kichik = $('#tez'), oyna = $('#oyna-katta'), tugma = $('#sozla')
   let bolim = 'korinish'
-  tugma.append(ikonka('sozlash', 22))
+  const chizTugma = () => tugma.replaceChildren(ikonka('sozlash', { o: 21 }))
+  let xato = ''
+  chizTugma()
   const kt = () => document.documentElement.dataset.kt
 
-  const yangila = () => { chizKichik(); if (oyna.open) chizKatta(false) }
+  const yangila = () => { chizTugma(); chizKichik(); if (oyna.open) chizKatta(false) }
   /** O‘zgarishdan keyin ikkala oynacha ham qayta chiziladi; klaviatura fokusi va aylantirilgan joy o‘zida qoladi. */
   function ozgardi(kalit, x, e = null) {
     const f = document.activeElement, iz = [f.closest?.('[role=radiogroup]')?.ariaLabel, f.dataset?.q, f.dataset?.kalit], ota = [kichik, oyna].find((o) => o.contains(f))
@@ -54,19 +57,20 @@ export function sozlamalarniYasa(api) {
   /* ---------- Burchakdagi kichik oynacha ---------- */
   function chizKichik() {
     kichik.replaceChildren(
-      yarat('h2', {}, t('Mavzu')), tanlov('tz-mavzu', t('Mavzu'), 'mavzu', MAVZULAR, (nom, k) => [ikonka(mavzuIk[k]), yarat('span', {}, nom)]),
-      yarat('h2', {}, t('Fon')), kartalar(t('Fon'), 'fon', FONLAR, (k) => kichikStol({ mavzu: kt(), fon: k, rejim: 'fon' })),
+      yarat('h2', {}, t('Mavzu')), tanlov('tz-mavzu', t('Mavzu'), 'mavzu', MAVZULAR, (nom, k) => [ikonka(mavzuIk[k], { o: 20 }), yarat('span', {}, nom)]),
+      yarat('h2', {}, t('Fon')), kartalar(t('Fon'), 'fon', fonlar(), (k) => kichikStol({ mavzu: kt(), fon: k, rejim: 'fon' }), 'kr-kop'),
       yarat('h2', {}, t('Ish stoli')), kartalar(t('Ish stoli'), 'rejim', REJIMLAR, (k) => kichikStol({ mavzu: kt(), fon: api.ol('fon'), rejim: k }), 'kr-keng'),
       yarat('p', {}, t('Vidjet, Dock, Chiroqdum va qolgan hammasi:'), ' ', yarat('button', { type: 'button', onclick: () => { kichik.hidePopover(); och() } }, t('Sozlamalar'))))
   }
 
   /* ---------- Batafsil oyna ---------- */
   const qator = (nom, izoh, ...boshqaruv) => yarat('div', { class: 'kt-qator' }, yarat('div', { class: 'kt-nom' }, yarat('b', {}, nom), izoh ? yarat('span', {}, izoh) : null), yarat('div', { class: 'kt-bosh' }, ...boshqaruv))
-  const ochirgich = (nom, izoh, kalit) => { const b = yarat('button', { class: 'ochirgich', type: 'button', role: 'switch', 'aria-label': nom, 'data-kalit': kalit, 'aria-checked': String(api.ol(kalit)), onclick: () => ozgardi(kalit, !api.ol(kalit)) }, yarat('i')); return qator(nom, izoh, b) }
+  const ochirgich = (nom, izoh, kalit, ...oldida) => { const b = yarat('button', { class: 'ochirgich', type: 'button', role: 'switch', 'aria-label': nom, 'data-kalit': kalit, 'aria-checked': String(api.ol(kalit)), onclick: () => ozgardi(kalit, !api.ol(kalit)) }, yarat('i')); return qator(nom, izoh, ...oldida, b) }
   const tug = (nom, ish, sinf = '') => yarat('button', { type: 'button', class: `kt-tugma ${sinf}`, onclick: ish }, nom)
   const ranglar = (yorliq, kalit, royxat, k = 0) => { const j = tanlov('sz-ranglar kt-ranglar', yorliq, kalit, Object.fromEntries(Object.entries(royxat).map(([n, r]) => [n, r.nom])), () => []); for (const b of j.children) { const r = royxat[b.dataset.q]; b.title = r.nom; b.style.background = `linear-gradient(145deg,${r.rang[k]},${r.rang.at(-1)})` } return j }
   const logo = () => yarat('img', { src: 'ikonka/logo.svg', alt: '' })
   let umumiyMaterial = 'avto', umumiyRang = 'sariq'
+  const umumiyChegara = Object.fromEntries(CHEGARA.map((x) => [x.kalit, Object.keys(x.v)[0]]))
 
   /** Rasm keyin keladi: joyi oldindan band, oyna sakramaydi. */
   const cdRasmi = () => { const i = yarat('img', { alt: '' }); api.chiroqdumRasmi().then((m) => { i.src = m }); return i }
@@ -74,10 +78,16 @@ export function sozlamalarniYasa(api) {
   const ICHI = {
     korinish: () => [
       qator(t('Mavzu'), t('Avto kompyuteringiz mavzusiga ergashadi.'), kartalar(t('Mavzu'), 'mavzu', MAVZULAR, (k) => kichikStol({ mavzu: k, fon: api.ol('fon'), rejim: 'toliq' }))),
-      qator(t('Fon'), t('Har birining kunduzgi va tungi ko‘rinishi bor.'), kartalar(t('Fon'), 'fon', FONLAR, (k) => kichikStol({ mavzu: kt(), fon: k, rejim: 'fon' }))),
+      qator(t('Fon'), t('O‘z rasmingizni ham qo‘ying: tanlang yoki sahifaga sudrab tashlang. Rasm shu kompyuterda qoladi.'), yarat('div', { class: 'kt-ustun kt-fon' },
+        kartalar(t('Fon'), 'fon', fonlar(), (k) => kichikStol({ mavzu: kt(), fon: k, rejim: 'fon' }), 'kr-kop'),
+        xato ? yarat('p', { class: 'kt-xato', role: 'alert' }, xato) : null,
+        yarat('div', { class: 'kt-bosh' }, api.ol('fon') in TAYYOR ? null : tug(t('Shu rasmni o‘chirish'), () => { api.fonOchir(api.ol('fon')); $('.kr-kop [aria-checked=true]', oyna)?.focus({ preventScroll: true }) }, 'xavfli'), joyBormi() ? tug(t('Rasm qo‘shish'), () => { xato = ''; api.fonQosh() }, 'asosiy') : null))),
+      qator(t('Fonni loyqalash'), t('Mayda tafsilotli rasmda vidjetlar aniqroq ajraladi.'), segment(t('Fonni loyqalash'), 'fonLoyqa', KUCH)),
+      qator(t('Fonni xiralashtirish'), t('Soat va yozuvlar rasm ustida yaxshi o‘qiladi.'), segment(t('Fonni xiralashtirish'), 'fonParda', KUCH)),
       qator(t('Ish stoli'), t('Sokinda faqat soat va Dock qoladi. Vidjetlar o‘chmaydi.'), kartalar(t('Ish stoli'), 'rejim', REJIMLAR, (k) => kichikStol({ mavzu: kt(), fon: api.ol('fon'), rejim: k }))),
       qator(t('Menyu uslubi'), t('O‘ng tugma bosilganda chiqadigan menyu.'), kartalar(t('Menyu uslubi'), 'menyu', USLUBLAR, kichikMenyu)),
-      ochirgich(t('Katta soat'), t('Ekran o‘rtasidagi soat va sana.'), 'soat'),
+      qator(t('Ikonkalar'), t('Menyu va Sozlamalardagi belgilar.'), kartalar(t('Ikonkalar'), 'belgi', BELGILAR, (k) => yarat('div', { class: 'kb' }, ...['shahar', 'sozlash', 'dock'].map((n) => ikonka(n, { o: 22, nishon: true, toplam: k }))))),
+      ochirgich(t('Katta soat'), t('Vaqt va sana. Ustiga o‘ng tugma bosib ham sozlanadi.'), 'soat', api.ol('soat') ? tug(t('Sozlash'), () => { oyna.close(); api.soatSozla() }) : null),
     ],
     vidjetlar: () => {
       const v = api.vidjetlar()
@@ -85,14 +95,18 @@ export function sozlamalarniYasa(api) {
       radio(material, MATERIALLAR, () => umumiyMaterial, (k, _e, y) => { umumiyMaterial = k; y() }, materialNamunasi(umumiyRang))
       radio(rang, Object.fromEntries(Object.entries(RANGLAR).map(([k, r]) => [k, r.nom])), () => umumiyRang, (k, _e, y) => { umumiyRang = k; y() }, () => [])
       for (const b of rang.children) rangTugmasi(b, RANGLAR[b.dataset.q])
+      const chegara = CHEGARA.map((x) => { const j = yarat('div', { class: 'tanlov', role: 'radiogroup', 'aria-label': x.nom }); radio(j, x.v, () => umumiyChegara[x.kalit], (k, _e, y) => { umumiyChegara[x.kalit] = k; y() }); return yarat('div', { class: 'kt-juft' }, yarat('span', {}, x.nom), j) })
       return [
         yarat('div', { class: 'kt-sarlavha' }, yarat('b', {}, t('Ish stolida {0} ta', v.length)), tug(t('Vidjet qo‘shish'), () => { oyna.close(); api.vidjetQosh() }, 'asosiy')),
-        yarat('ul', { class: 'kt-royxat' }, ...v.map((x) => yarat('li', {}, yarat('i', { class: 'kt-nishon', style: `--a:${x.rang}`, 'data-olcham': x.olcham }), yarat('div', {}, yarat('b', {}, x.nom), yarat('span', {}, x.izoh)), tug(t('Sozlash'), () => { oyna.close(); api.vidjetSozla(x.id) }), yarat('button', { type: 'button', class: 'kt-ochir', 'aria-label': t('{0}: olib tashlash', x.nom), title: t('Olib tashlash'), onclick: () => { api.vidjetOchir(x.id); chizKatta(false) } }, ikonka('olib-tashlash', 18))))),
-        qator(t('Hammasiga bir xil uslub'), t('Har birini keyin alohida o‘zgartirsa bo‘ladi.'), yarat('div', { class: 'kt-ustun' }, material, rang, tug(t('Hammasiga qo‘llash'), () => { api.hammasiga(umumiyMaterial, umumiyRang); chizKatta(false) }))),
+        yarat('ul', { class: 'kt-royxat' }, ...v.map((x) => yarat('li', {}, yarat('i', { class: 'kt-nishon', style: `--a:${x.rang}`, 'data-olcham': x.olcham }), yarat('div', {}, yarat('b', {}, x.nom), yarat('span', {}, x.izoh)), tug(t('Sozlash'), () => { oyna.close(); api.vidjetSozla(x.id) }), yarat('button', { type: 'button', class: 'kt-ochir', 'aria-label': t('{0}: olib tashlash', x.nom), title: t('Olib tashlash'), onclick: () => { api.vidjetOchir(x.id); chizKatta(false) } }, ikonka('olib-tashlash'))))),
+        qator(t('Qo‘shish oynasi'), t('Vidjet qo‘shganda qanday ochilishi.'), kartalar(t('Qo‘shish oynasi'), 'galereya', GALEREYALAR, (k) => yarat('div', { class: 'kg', 'data-u': k }, yarat('i', { class: 'kg-p' }), ...[1, 2, 3, 4].map((n) => yarat('i', { class: `kg-v kg-${n}` }))), 'kr-tor')),
+        qator(t('Hammasiga bir xil uslub'), t('Har birini keyin alohida o‘zgartirsa bo‘ladi.'), yarat('div', { class: 'kt-ustun' }, material, rang, tug(t('Hammasiga qo‘llash'), () => { api.hammasiga({ material: umumiyMaterial, rang: umumiyRang }); chizKatta(false) }))),
+        qator(t('Hammasiga bir xil chegara'), t('Vidjetning atrofi: qobig‘i, burchagi va chizig‘i.'), yarat('div', { class: 'kt-ustun' }, ...chegara, tug(t('Chegarani qo‘llash'), () => { api.hammasiga({ ...umumiyChegara }); chizKatta(false) }))),
       ]
     },
     dock: () => [
       qator(t('Belgilar o‘lchami'), t('Saytlar ko‘payib ketsa, o‘zi kichrayadi.'), segment(t('Belgilar o‘lchami'), 'dock', { kichik: t('Kichik'), orta: t('O‘rta'), katta: t('Katta') })),
+      ...DOCK_CHEGARA.map((x) => qator(x.nom, '', segment(x.nom, x.nomi, x.v))),
       ochirgich(t('Kattalashish'), t('Kursor yaqinlashganda belgilar kattalashadi.'), 'kattalash'),
       ochirgich(t('Sayt nomlari'), t('Ustiga borganda nomi chiqadi.'), 'nomlar'),
       api.xatchoplar && qator(t('Xatcho‘plar'), t('Chrome’dan faqat Dock’da yo‘q saytlar olinadi.'), tug(t('Xatcho‘plarni olish'), () => { oyna.close(); api.xatchoplar() })),
@@ -111,22 +125,22 @@ export function sozlamalarniYasa(api) {
       qator(t('Hafta boshi'), '', segment(t('Hafta boshi'), 'hafta', { du: t('Dushanba'), ya: t('Yakshanba') })),
     ],
     malumot: () => [
-      yarat('div', { class: 'kt-eslatma' }, ikonka('malumot', 22), yarat('p', {}, t('Guruhlar, vidjetlar va ko‘rinish faqat shu kompyuterda saqlanadi. Kengaytma o‘chirilsa ular ham o‘chadi, shuning uchun ora-sira zaxira oling.'))),
-      qator(t('Zaxira nusxa'), t('Hammasi bitta faylga yoziladi.'), tug(t('Zaxira olish'), api.zaxiraOl, 'asosiy'), tug(t('Tiklash'), api.tikla)),
+      yarat('div', { class: 'kt-eslatma' }, ikonka('malumot', { o: 22 }), yarat('p', {}, t('Guruhlar, vidjetlar va ko‘rinish faqat shu kompyuterda saqlanadi. Kengaytma o‘chirilsa ular ham o‘chadi, shuning uchun ora-sira zaxira oling.'))),
+      qator(t('Zaxira nusxa'), t('Hammasi bitta faylga yoziladi. O‘zingiz qo‘shgan fon rasmlari kirmaydi.'), tug(t('Zaxira olish'), api.zaxiraOl, 'asosiy'), tug(t('Tiklash'), api.tikla)),
       qator(t('Boshidan boshlash'), t('Vidjetlar asl holatiga qaytadi. Ctrl+Z bilan bekor qilinadi.'), tug(t('Asliga qaytarish'), () => { oyna.close(); api.boshidan() }, 'xavfli')),
     ],
     klaviatura: () => [yarat('dl', { class: 'kt-tugmalar' }, ...[[t('Vidjetni surish'), ['Alt', '← ↑ → ↓']], [t('Vidjetni sozlash'), ['Enter']], [t('Vidjetni olib tashlash'), ['Delete']], [t('Menyuni ochish'), ['Shift', 'F10']], [t('Oxirgi o‘zgarishni bekor qilish'), ['Ctrl', 'Z']], [t('Oynani yopish'), ['Esc']]].map(([nom, t]) => yarat('div', {}, yarat('dt', {}, nom), yarat('dd', {}, ...t.map((x) => yarat('kbd', {}, x))))))],
     haqida: () => [
       yarat('div', { class: 'kt-haqida' }, logo(), yarat('b', {}, 'Dockento'), yarat('span', {}, t('Versiya {0}', api.versiya))),
-      qator(t('Maxfiylik'), t('Kuzatuv ham, reklama ham yo‘q. Tashqariga faqat ob-havo uchun shahar yuboriladi.')),
-      qator(t('Ob-havo manbasi'), 'Open-Meteo'), qator(t('Shrift'), 'DM Sans, SIL Open Font License'),
+      qator(t('Maxfiylik'), t('Kuzatuv ham, reklama ham yo‘q. Tashqariga faqat ob-havo uchun shahar va xaritaning ko‘rinadigan bo‘lagi raqami yuboriladi.')),
+      qator(t('Ob-havo manbasi'), 'Open-Meteo'), qator(t('Xarita manbasi'), 'OpenFreeMap © OpenMapTiles, OpenStreetMap'), qator(t('Shrift'), 'DM Sans, SIL Open Font License'),
     ],
   }
 
   function chizKatta(jonli = true) {
     const [, nom] = BOLIMLAR.find(([k]) => k === bolim)
     const yon = yarat('nav', { class: 'kt-yon', role: 'tablist', 'aria-label': t('Sozlamalar bo‘limlari'), 'aria-orientation': 'vertical' }, yarat('div', { class: 'kt-brend', role: 'presentation' }, logo(), yarat('b', {}, 'Dockento')),
-      ...BOLIMLAR.map(([k, n, i]) => yarat('button', { type: 'button', role: 'tab', id: `kt-t-${k}`, 'aria-controls': 'kt-panel', 'aria-selected': String(k === bolim), tabindex: k === bolim ? '0' : '-1', 'data-b': k, class: k === 'haqida' ? 'kt-pastda' : null, onclick: () => otish(k) }, ikonka(i), yarat('span', {}, n))))
+      ...BOLIMLAR.map(([k, n, i]) => yarat('button', { type: 'button', role: 'tab', id: `kt-t-${k}`, 'aria-controls': 'kt-panel', 'aria-selected': String(k === bolim), tabindex: k === bolim ? '0' : '-1', 'data-b': k, class: k === 'haqida' ? 'kt-pastda' : null, onclick: () => otish(k) }, ikonka(i, { o: 20, nishon: true }), yarat('span', {}, n))))
     const panel = yarat('section', { class: 'kt-panel', id: 'kt-panel', role: 'tabpanel', 'aria-labelledby': `kt-t-${bolim}` },
       yarat('header', {}, yarat('h2', {}, nom), yarat('button', { type: 'button', class: 'sz-yop', 'aria-label': t('Yopish'), onclick: () => oyna.close() }, chizgi('M7 7l10 10M17 7L7 17'))),
       yarat('div', { class: 'kt-ichi', tabindex: '-1' }, ...ICHI[bolim]().filter(Boolean)))
@@ -134,7 +148,7 @@ export function sozlamalarniYasa(api) {
     if (jonli && !harakatsiz()) $('.kt-ichi', panel).animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.22,1,.36,1)' })
   }
   function otish(k) { bolim = k; chizKatta(); $(`[data-b=${k}]`, oyna).focus({ preventScroll: true }) }
-  function och(k) { if (k) bolim = k; chizKatta(false); oyna.showModal(); $('[aria-selected=true]', oyna).focus({ preventScroll: true }) }
+  function och(k) { xato = ''; if (k) bolim = k; chizKatta(false); oyna.showModal(); $('[aria-selected=true]', oyna).focus({ preventScroll: true }) }
   oyna.addEventListener('keydown', (e) => {
     const b = e.target.closest('[role=tab]')
     if (!b) return
@@ -147,5 +161,5 @@ export function sozlamalarniYasa(api) {
   oyna.addEventListener('close', () => tugma.focus({ preventScroll: true }))
   // Ochilmaguncha chizilmaydi: har yangi varaqda bekorga ish qilinmasin.
   kichik.addEventListener('beforetoggle', (e) => { if (e.newState === 'open') chizKichik() })
-  return { och, yangila: () => { if (oyna.open || kichik.matches(':popover-open')) yangila() } }
+  return { och, fonXato: (x) => { xato = x; chizKatta(false) }, yangila: () => { chizTugma(); if (oyna.open || kichik.matches(':popover-open')) yangila() } }
 }
