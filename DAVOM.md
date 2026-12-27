@@ -16,7 +16,7 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 
 ## Hozir ishlayotgani
 
-- **Vidjetlar:** musiqa (Windows’dagi pleyer: Spotify, YouTube), ob-havo (Open-Meteo), soat, kalendar, internet tezligi. Har biri 2-3 o‘lchamda.
+- **Vidjetlar:** musiqa (Windows’dagi pleyer: Spotify, YouTube), ob-havo (Open-Meteo), soat, kalendar, internet tezligi, xarita, pochta. Har biri 2-3 o‘lchamda.
 - **Ish stoli:** sudrash (boshqalari chetlanadi), o‘lcham almashtirish, olib tashlash va qaytarish, galereya, klaviatura (Alt + strelka, Delete).
 - **Dock:** ikki qator, guruhlar, kattalashish, sudrash, “+” ustiga tashlab yangi guruh, tahrirlash. 60 saytgacha sinalgan.
 - **Ko‘rinish:** 3 fon (Shafaq, Okean, Qum; kun va tun), yorug‘/qorong‘i/avto, katta soatni yashirish.
@@ -31,7 +31,10 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
   vidjet va Dock chegarasi (qobiq, burchak, chet chizig‘i), xarita vidjeti, “Vidjet qo‘shish” oynasi, katta soat sozlamalari (5 uslub, o‘lcham, rang va shisha, soniya, sana, joyi).
 - **Keyingi versiya uchun (2026-12-27, versiya raqami hali oshirilmagan):** katta soat to‘liq sozlanadi: har qismi alohida (soat, ikki nuqta, daqiqa, soniya, sana), qalinlik, o‘lcham,
   oraliqlar, istalgan rang, oqim, kontur, shisha, nur, soya, ekranning istalgan joyi, 9 tayyor uslub.
-- Oxirgi tekshiruv: 42 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi 11 sinov xatosiz.
+- **Pochta vidjeti (2026-12-27):** hisoblar ikonkasi, yangi xatlar soni, kimdan va mavzusi. Gmail (Google’dagi ish pochtasi ham) o‘zi topiladi, parolsiz;
+  boshqa saytlarda son faqat sayt varag‘i ochiq bo‘lsa, varaq nomidan (“(3) Kiruvchi”) o‘qiladi.
+  **Mini** o‘lcham (52 px, o‘z qadamida, faqat pochtada): har hisob alohida ikonka, fonsiz; ikonkaning o‘zidan sudraladi. Hisob qo‘shilsa yoki o‘chirilsa ikonkasi ham (`joylash.js`, `miniMoslash`).
+- Oxirgi tekshiruv: 50 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi sinovlar xatosiz.
 
 ## Fayllar
 
@@ -53,12 +56,13 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 | `soat-sozlama.js`, `soat-panel.js/.css` | Katta soat modeli (DOM’siz, 0.8.0 yozuvini ko‘chiradi, tayyor uslublari) va paneli. Qobig‘i va Ctrl+Z tarixi vidjetlarniki bilan umumiy. Joyga sig‘ishi: `soat.js`, `soatniSigdir` |
 | `soat.js`, `tezlik.js`, `harakat.js`, `oynalar.js`, `umumiy.js` | Katta soat, tezlik matni, prujina va FLIP, menyu va oyna, yordamchilar |
 | `vidjetlar/` | Har vidjet `.js` + `.css`; ro‘yxati `royxat.js`, ranglari `asos.css` |
+| `vidjetlar/pochta*.js`, `xizmat.js`, `sayt-belgisi.js` | Pochta: ro‘yxat va kesh (`pochta-manba.js`), Gmail so‘rovini yuboradigan fon xizmati, sayt ikonkasi (Dock bilan umumiy) |
 | `joylashuv.js` | “Joyimni aniqlash”: avval yordamchi (Windows), bo‘lmasa Chrome |
 | `yordamchi/` | `Tezlik.cs`, `Musiqa.cs`, `Joy.cs`; `yig.ps1` yig‘adi, `ornat.ps1` Chrome’ga ulaydi |
 | `mavzu/` | Chrome paneli uchun ixtiyoriy yorug‘ mavzu |
 | `sinov/` | Haqiqiy Chrome’da sinov skriptlari |
 
-Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-mavzu`, `yv-katta-soat`, `yv-soat` (katta soat sozlamasi), `yv-til`, `yv-birlik`, `yv-standart-shahar`, `yv-salom`
+Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-mavzu`, `yv-katta-soat`, `yv-soat` (katta soat sozlamasi), `yv-pochta` (hisoblar), `yv-pochta-kesh` (xatlar, zaxiraga kirmaydi), `yv-pochta-korildi` (qachon ochilgani), `yv-til`, `yv-birlik`, `yv-standart-shahar`, `yv-salom`
 `yv-cd`, `yv-cd-tana`, `yv-cd-chiroq`, `yv-cd-sayr` (Chiroqdum), `yv-menyu`, `yv-rejim`, `yv-format`, `yv-hafta`, `yv-dock`, `yv-dock-kattalash`, `yv-dock-nomlar`, `yv-dock-qobiq`, `yv-dock-burchak`, `yv-dock-hoshiya`, `yv-belgi`, `yv-fonlar`, `yv-fon-loyqa`, `yv-fon-parda`,
 (birinchi oyna hali yopilmagan), `yv-ob-havo:<lat>,<lon>`.
 
@@ -67,7 +71,7 @@ Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-ma
 ```bash
 cd /e/dockento
 npm test && npx tsc && npx eslint .
-node sinov/vidjetlar.mjs sinov/natija   # yana: dock, holatlar, soat, katta-soat, chiroqdum, menyu, sozlama, bezak, galereya, galereya-korinish
+node sinov/vidjetlar.mjs sinov/natija   # yana: dock, holatlar, soat, katta-soat, pochta, chiroqdum, menyu, sozlama, bezak, galereya, galereya-korinish
 node dokon.mjs && node sinov/dokon.mjs sinov/natija/dokon   # do‘kon versiyasi, AQSh foydalanuvchisi ko‘zi bilan
 ```
 
@@ -93,6 +97,8 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
   tashlanishi kerak bo‘lishi mumkin (tekshirilmagan).
 - .NET SDK yo‘q: C# faqat Windows ichidagi `csc.exe` bilan, C# 5 sintaksisida. Yordamchi kodi o‘zgarsa `yig.ps1` alohida yurgiziladi.
 - `ornat.ps1` Claude ilovasining ichki qobig‘ida emas, Terminal panelida ishga tushirilsin: ichkarida registr va BLE virtual.
+- Gmail’ning `fullcount` soni butun kirish qutisidagi hamma o‘qilmagan (Behro‘zda 50 chiqqan). Ikonkada shuning uchun oxirgi ochilgandan keyin kelgani sanaladi (`yangiSoni`).
+- Gmail’ning `feed/atom` manzili sahifadan so‘ralmasin: kirilmagan bo‘lsa Chrome parol oynasini ochadi. Fon xizmatidan (`xizmat.js`) so‘raladi.
 - Chiroqdumning tanasi SVG emas, SVG’dan chizilgan rasm qatlamlari: SVG filtrlari har kadrda qayta hisoblanib, protsessorni band qilardi.
 - Aniq joy: Chrome’ning `navigator.geolocation` usuli bu kompyuterda javobsiz qoladi. Windows goh 1 soniyada 300 m aniqlikda topadi, goh 40 soniyada ham faqat
   200 km xatoli taxmin beradi (atrofda ko‘pincha bitta Wi-Fi ko‘rinadi; `WlanScan` bilan majburlash foydasi isbotlanmadi). 20 km dan qo‘poli saqlanmaydi,
@@ -105,6 +111,7 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
 - Musiqa vidjetining pauza va o‘tkazish tugmalari Behro‘zning haqiqiy pleyerida bosib ko‘rilmagan (sinov pleyerida oldingi ko‘rinishi ishlagan;
   keyin pauza “almashtir”dan aniq “ijro/pauza” buyrug‘iga o‘zgartirildi).
 - Chrome’ning xatcho‘p ruxsati oynasi haqiqiy bosish bilan sinalmagan: headless Chrome’da bosib bo‘lmaydi, sinovlar ruxsati bor nusxada yuradi.
+- Pochta: Behro‘zning haqiqiy Gmail hisobida soni ko‘rindi (2026-12-27); korporativ saytlarida hali sinalmagan.
 - Sensorli ekran va ekran o‘quvchi bilan sinalmagan.
 - Dock surilib ketadigan darajada to‘lsa, sayt nomi ustida chiqmaydi.
 - Hyper-V tashqi kommutatori yoki PPPoE’da yordamchi “Internet yo‘q” deyishi mumkin.
@@ -143,6 +150,9 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
   Elementlar orasi keng bo‘lsin: Behro‘zga zich joylashuv yoqmaydi.
 - 2026-12-27: katta soat uchun uch variantdan (boyitilgan panel, soatning o‘zida, pastki studiya) **boyitilgan panel** tanlandi. Oraliqlar manfiygacha torayadi.
 - 2026-12-27: Dockento avval Behro‘zning o‘zi uchun to‘liq sozlanadi, sotuvga tayyorlash, sayt va sinxronlash keyin.
+- 2026-12-27: ob-havo va xarita joyi bitta: biri o‘zgarsa ikkinchisi ergashadi (`joylash.js`, `joyTarqat`). Bir turdan bir nechta bo‘lsa, faqat avval shu joyda
+  turganlari. Ob-havoga aniq nuqta emas, ~1 km ga yaxlitlangani beriladi. Xaritadagi ikki tugma faqat sichqoncha ustiga kelganda ko‘rinadi.
+- 2026-12-27: pochta Behro‘zga kichik, burchakda va har biri alohida kerak; katta kartadagi bitta ikonka yoqmadi.
 - Hali ochiq: Pro tarkibi, narx, nom (tovar belgisi), Chiroqdumning ismi.
 
 ## Keyingi qadamlar
