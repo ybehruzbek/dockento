@@ -34,7 +34,7 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
   Ob-havo va xarita joyi bitta. **Pochta vidjeti:** hisoblar ikonkasi, yangi xatlar soni, kimdan va mavzusi. Gmail (Google’dagi ish pochtasi ham) o‘zi topiladi, parolsiz;
   boshqa saytlarda son faqat sayt varag‘i ochiq bo‘lsa, varaq nomidan (“(3) Kiruvchi”) o‘qiladi.
   **Mini** o‘lcham (52 px, o‘z qadamida, faqat pochtada): har hisob alohida ikonka, fonsiz; ikonkaning o‘zidan sudraladi. Hisob qo‘shilsa yoki o‘chirilsa ikonkasi ham (`joylash.js`, `miniMoslash`).
-- Oxirgi tekshiruv: 52 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi sinovlar xatosiz.
+- Oxirgi tekshiruv: 58 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi sinovlar xatosiz.
 
 ## Fayllar
 
@@ -50,7 +50,7 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 | `galereya.js/.css`, `vidjetlar/variantlar.js` | Vidjet qo‘shish oynasi va har vidjetning tayyor variantlari. Faqat ochiq bo‘lim ishga tushadi: hammasi birdan qurilsa sekin |
 | `vidjetlar/xarita*.js` | Xarita: OpenFreeMap vektor bo‘lagi o‘zimizda chiziladi (`xarita-manba.js` DOM’siz), tayyor surat Cache API’da (`xarita-3`; ko‘rinishi o‘zgarsa raqami oshirilsin) |
 | `menyu.js/.css`, `belgilar/`, `holat.css` | Menyu va uch uslubi, ikonkalar, hover va fokus |
-| `chiroqdum/` | Yordamchi: buyruq, tana, xulq, ranglar |
+| `chiroqdum/` | Yordamchi: buyruq, xulq, ranglar. Kimligi `kim.js` da: shaxsiy nusxada **Numbo** (`numbo.js/.css`), do‘kon versiyasida Chiroqdum (`tana.js`) |
 | `til.js`, `_locales/` | Tarjimalar (`t()`), do‘kondagi tavsif |
 | `zaxira.js`, `dokon.mjs` | Zaxira fayli; do‘kon versiyasini yig‘ish |
 | `soat-sozlama.js`, `soat-panel.js/.css` | Katta soat modeli (DOM’siz, 0.8.0 yozuvini ko‘chiradi, tayyor uslublari) va paneli. Qobig‘i va Ctrl+Z tarixi vidjetlarniki bilan umumiy. Joyga sig‘ishi: `soat.js`, `soatniSigdir` |
@@ -59,11 +59,13 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
 | `vidjetlar/pochta*.js`, `xizmat.js`, `sayt-belgisi.js` | Pochta: ro‘yxat va kesh (`pochta-manba.js`), Gmail so‘rovini yuboradigan fon xizmati, sayt ikonkasi (Dock bilan umumiy) |
 | `joylashuv.js` | “Joyimni aniqlash”: avval yordamchi (Windows), bo‘lmasa Chrome |
 | `yordamchi/` | `Tezlik.cs`, `Musiqa.cs`, `Joy.cs`; `yig.ps1` yig‘adi, `ornat.ps1` Chrome’ga ulaydi |
+| `ochilish.js` | Ochilish: hammasi joylashguncha fonning loyqa pardasi turadi, keyin bir marta so‘nadi. Kech qoladigan narsa `kutilsin(vada)` bilan qo‘shiladi (400 ms gacha) |
+| `panel.js`, `panel-hisob.js` | “Fon davomi”: fonning tepasidan Chrome mavzusi yasaladi va tanlangan papkaga yoziladi; sahifa tomoni `boshlash.js` (`panelBogla`) |
 | `mavzu/` | Chrome paneli uchun ixtiyoriy yorug‘ mavzu |
 | `sinov/` | Haqiqiy Chrome’da sinov skriptlari |
 
 Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-mavzu`, `yv-katta-soat`, `yv-soat` (katta soat sozlamasi), `yv-pochta` (hisoblar), `yv-pochta-kesh` (xatlar, zaxiraga kirmaydi), `yv-pochta-korildi` (qachon ochilgani), `yv-til`, `yv-birlik`, `yv-standart-shahar`, `yv-salom`
-`yv-cd`, `yv-cd-tana`, `yv-cd-chiroq`, `yv-cd-sayr` (Chiroqdum), `yv-menyu`, `yv-rejim`, `yv-format`, `yv-hafta`, `yv-dock`, `yv-dock-kattalash`, `yv-dock-nomlar`, `yv-dock-qobiq`, `yv-dock-burchak`, `yv-dock-hoshiya`, `yv-belgi`, `yv-fonlar`, `yv-fon-loyqa`, `yv-fon-parda`,
+`yv-cd`, `yv-cd-tana`, `yv-cd-chiroq`, `yv-cd-sayr` (Chiroqdum), `yv-numbo`, `yv-numbo-koz`, `yv-menyu`, `yv-rejim`, `yv-format`, `yv-hafta`, `yv-dock`, `yv-dock-kattalash`, `yv-dock-nomlar`, `yv-dock-qobiq`, `yv-dock-burchak`, `yv-dock-hoshiya`, `yv-belgi`, `yv-fonlar`, `yv-fon-loyqa`, `yv-fon-parda`, `yv-panel` (fon davomi), `yv-ikonka` (sayt ikonkalari keshi),
 (birinchi oyna hali yopilmagan), `yv-ob-havo:<lat>,<lon>`.
 
 ## Sinash
@@ -71,8 +73,8 @@ Xotira kalitlari (localStorage): `yv-guruhlar`, `yv-vidjetlar`, `yv-fon`, `yv-ma
 ```bash
 cd /e/dockento
 npm test && npx tsc && npx eslint .
-node sinov/vidjetlar.mjs sinov/natija   # yana: dock, holatlar, soat, katta-soat, pochta, ikonka, chiroqdum, menyu, sozlama, bezak, galereya, galereya-korinish
-node dokon.mjs && node sinov/dokon.mjs sinov/natija/dokon   # do‘kon versiyasi, AQSh foydalanuvchisi ko‘zi bilan
+node sinov/vidjetlar.mjs sinov/natija   # yana: dock, holatlar, soat, katta-soat, pochta, ikonka, numbo, menyu, sozlama, bezak, galereya, galereya-korinish
+node dokon.mjs && node sinov/dokon.mjs sinov/natija/dokon && node sinov/chiroqdum.mjs sinov/natija/chiroqdum   # do‘kon versiyasi, AQSh foydalanuvchisi ko‘zi bilan
 ```
 
 Sinov skriptlari vaqtinchalik Chrome profilida ishlaydi va suratlarni ko‘rsatilgan papkaga yozadi. Behro‘zning Chrome profiliga tegilmaydi.
@@ -97,6 +99,14 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
   tashlanishi kerak bo‘lishi mumkin (tekshirilmagan).
 - .NET SDK yo‘q: C# faqat Windows ichidagi `csc.exe` bilan, C# 5 sintaksisida. Yordamchi kodi o‘zgarsa `yig.ps1` alohida yurgiziladi.
 - `ornat.ps1` Claude ilovasining ichki qobig‘ida emas, Terminal panelida ishga tushirilsin: ichkarida registr va BLE virtual.
+- Ochilish: kontentga `opacity` berilmasin, shisha soat va vidjetlar (`backdrop-filter`) shaffofligini yo‘qotadi; ustidagi parda so‘ndiriladi. Yangi modul qo‘shilsa,
+  `sahifa.html` dagi `modulepreload` ro‘yxatiga ham yoziladi (test tekshiradi). O‘lchash: `node sinov/ochilish.mjs <papka> [fon.png] [standart] [tun]`, kadrlarini yozadi. Vaqti tarqoq:
+  bitta yurgizish 200–650 ms berishi mumkin, xulosa uchun bir necha marta navbatma-navbat o‘lchansin. Og‘ir ish `ochilgach` dan keyin boshlansin (Chiroqdum shunday).
+- Fon davomi: Chrome mavzu rasmini oyna tepasidan 16 px surib qo‘yadi (varaqlar ham, panel ham). Panel balandligi `outerHeight - innerHeight` emas: Chrome yangi varaq
+  pastiga o‘z qatorini qo‘shadi, shuning uchun sichqoncha hodisasidan o‘lchanadi. Mavzu versiyasi har safar oshsin: Chrome papkada `Cached Theme.pak` saqlaydi.
+  Chrome manzil qatorini `toolbar` rangidan ~1.3 kontrastda ushlaydi: qator och chiqishi uchun `toolbar` ham och bo‘lsin (`manzilRangi`).
+  Yozuv o‘qilishi uchun rang har nuqtada alohida to‘g‘rilanadi (`tusla`): bir xil oq parda osmonni kulrang qilib qo‘ygan edi. O‘z rasmi bilan sinash: `node sinov/panel.mjs <papka> <rasm.png>`.
+  `node sinov/panel.mjs sinov/natija/panel` haqiqiy Chrome oynasini ochadi (headless’da panel chizilmaydi).
 - Sayt ikonkasi: Chrome qorong‘i mavzuda bo‘lsa, saytlar oq ikonka beradi (GitHub, ChatGPT) va oq plitkada yo‘qoladi; 16 px lisini esa Chrome kvadratchalab cho‘zadi. Ikkisini `sayt-belgisi.js` (`ikonkaTahlili`) tuzatadi.
 - Gmail’ning `fullcount` soni butun kirish qutisidagi hamma o‘qilmagan (Behro‘zda 50 chiqqan). Ikonkada shuning uchun oxirgi ochilgandan keyin kelgani sanaladi (`yangiSoni`).
 - Gmail’ning `feed/atom` manzili sahifadan so‘ralmasin: kirilmagan bo‘lsa Chrome parol oynasini ochadi. Fon xizmatidan (`xizmat.js`) so‘raladi.
@@ -155,6 +165,11 @@ Behro‘zning ekrani: 1536×696 (125% masshtab), Chrome qorong‘i mavzuda.
   turganlari. Ob-havoga aniq nuqta emas, ~1 km ga yaxlitlangani beriladi. Xaritadagi ikki tugma faqat sichqoncha ustiga kelganda ko‘rinadi.
 - 2026-12-27: pochta Behro‘zga kichik, burchakda va har biri alohida kerak; katta kartadagi bitta ikonka yoqmadi.
 - 2026-12-27: Dock’dagi macOS’cha kattalashish yoqmadi: standart hover **Sokin** (`holat.css`), kattalashish sozlamada qoldi.
+- 2026-12-27: Chrome’ning tepa paneli uchun faqat rang emas, **fon davomi** tanlandi, ko‘rinishi **xira shisha** (loyqa rasmga chizib qo‘yiladi, jonli emas). Qorong‘i mavzuda to‘q shisha, oq yozuv.
+- Kengaytma o‘chirilsa, Chrome sozlamalarini ham o‘chiradi (2026-12-28 da bo‘ldi): tiklash faqat zaxira faylidan.
+- 2026-12-28: yangi varaq ochilishi: bo‘laklar birma-bir sakramasin, bitta sokin “loyqadan tiniqqa” o‘tish (200 ms).
+- 2026-12-27: do‘konga qo‘yish hozircha to‘xtatib turildi (taklif: avval pochtasiz bepul versiya).
+- 2026-12-28: Behro‘zga Chiroqdum kerak emas, o‘z nusxasida **faqat Numbo** (portfoliodagi pet) yashaydi. Do‘kon versiyasida Chiroqdum qoldi (logotip unga qurilgan).
 - Hali ochiq: Pro tarkibi, narx, nom (tovar belgisi), Chiroqdumning ismi.
 
 ## Keyingi qadamlar
