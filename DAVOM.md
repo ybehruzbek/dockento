@@ -34,6 +34,7 @@ qatorli Dock’i, orqa fon. Egasi: Behro‘z. Maqsad: **avval o‘zi uchun sozla
   Ob-havo va xarita joyi bitta. **Pochta vidjeti:** hisoblar ikonkasi, yangi xatlar soni, kimdan va mavzusi. Gmail (Google’dagi ish pochtasi ham) o‘zi topiladi, parolsiz;
   boshqa saytlarda son faqat sayt varag‘i ochiq bo‘lsa, varaq nomidan (“(3) Kiruvchi”) o‘qiladi.
   **Mini** o‘lcham (52 px, o‘z qadamida, faqat pochtada): har hisob alohida ikonka, fonsiz; ikonkaning o‘zidan sudraladi. Hisob qo‘shilsa yoki o‘chirilsa ikonkasi ham (`joylash.js`, `miniMoslash`).
+- **0.10.0 (2026-12-28):** fon davomi (Chrome paneli uchun xira shisha mavzu), yangi varaqning sokin ochilishi, sayt ikonkalari keshi, shaxsiy nusxada Numbo.
 - Oxirgi tekshiruv: 58 test, tsc va eslint xatosiz (`sinov/` da ogohlantirishlar bor); Chrome’dagi sinovlar xatosiz.
 
 ## Fayllar
