@@ -204,3 +204,17 @@ test('mini vidjetlar zich turadi, katta vidjetga tegmaydi, sudralgan joyida qola
   assert.deepEqual(bogla(1400, 212, 52, 1536), { chet: 'ong', u: 1, q: 3 })
   assert.deepEqual(qadamla('a', [-1, 0], [v('a', 'mini', 0)], ekran), { chet: 'ong', u: 1, q: 0 })
 })
+
+test('ochilish: hamma modul oldindan yuklanadi, ortiqchasi yo‘q', () => {
+  // Aks holda brauzer importlarni qavatma-qavat topadi va sahifa kechroq chiqadi.
+  const bor = new Set<string>()
+  const yur = (f: string) => {
+    if (bor.has(f)) return
+    bor.add(f)
+    for (const [, m] of readFileSync(new URL(f, ILDIZ), 'utf8').matchAll(/^import [^'"]*from '([^']+)'/gm)) yur(new URL(m, new URL(f, 'file:///x/')).pathname.replace(/^\/x\//, ''))
+  }
+  yur('sahifa.js')
+  bor.delete('sahifa.js')
+  const html = readFileSync(new URL('sahifa.html', ILDIZ), 'utf8')
+  assert.deepEqual([...html.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]).sort(), [...bor].sort())
+})

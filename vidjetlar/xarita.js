@@ -1,6 +1,7 @@
 // Xarita vidjeti: tanlangan shahar yoki hozirgi joy. Surat bir marta chizilib, keshda turadi: yangi varaqda qayta chizilmaydi.
 import { harakatsiz } from '../harakat.js'
 import { joyniTop } from '../joylashuv.js'
+import { kutilsin, ochildimi } from '../ochilish.js'
 import { t, til } from '../til.js'
 import { xabarBer, yarat } from '../umumiy.js'
 import { shaharYaroqli } from './ob-havo-manba.js'
@@ -136,6 +137,7 @@ async function suratOl(x) {
   const kalit = `https://xarita.invalid/?${new URLSearchParams({ lat: x.joy.lat.toFixed(3), lon: x.joy.lon.toFixed(3), o: x.olcham, z: x.yaqinlik, u: x.uslub, n: x.nomlar, til })}`
   const ombor = await caches.open(OMBOR).catch(() => null), bor = await ombor?.match(kalit)
   if (bor) return bor.blob()
+  x.keshdaYoq?.()
   // Navbat bilan: galereyadagi bir necha xarita birga chizilib, oynani qotirmasin.
   const ish = navbat.then(kadr).then(() => chiz(x))
   navbat = ish.catch(() => {})
@@ -212,7 +214,7 @@ const xaritaVidjeti = {
       const m = karta.closest('.vidjet-qobiq')?.dataset.material
       return m === 'oq' ? 'yalpiz' : m === 'qora' || m === 'rangli' || document.documentElement.dataset.kt === 'dark' ? 'tun' : 'yalpiz'
     }
-    async function yangila() {
+    async function yangila(keshdaYoq) {
       if (tugadi || !joy) return
       const u = uslub(), k = `${u}|${joy.lat}|${joy.lon}`
       if (k === chizilgan) return
@@ -221,13 +223,13 @@ const xaritaVidjeti = {
       karta.style.backgroundColor = RANG[u].yer
       xabar.textContent = ''
       try {
-        const m = URL.createObjectURL(await suratOl({ joy, olcham, yaqinlik: s.yaqinlik, uslub: u, nomlar: s.nomlar })), r = new Image()
+        const m = URL.createObjectURL(await suratOl({ joy, olcham, yaqinlik: s.yaqinlik, uslub: u, nomlar: s.nomlar, keshdaYoq })), r = new Image()
         r.src = m
         await r.decode()
         if (tugadi || chizilgan !== k) { URL.revokeObjectURL(m); return }
         karta.style.backgroundImage = `url(${m})`
         if (manzil) URL.revokeObjectURL(manzil)
-        else if (!harakatsiz()) karta.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' })
+        else if (ochildimi() && !harakatsiz()) karta.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' })
         manzil = m
         karta.dataset.tayyor = ''
         urinish = 0
@@ -236,7 +238,7 @@ const xaritaVidjeti = {
         chizilgan = ''
         xabar.textContent = t('Xarita yuklanmadi')
         // Sekin tarmoqda birinchi so‘rov tushib qoladi: oralig‘i uzayib boradigan uchta urinish, keyin internet qaytishini kutadi.
-        if (urinish < 3) taymer = setTimeout(yangila, 3000 * 2 ** urinish++)
+        if (urinish < 3) taymer = setTimeout(() => yangila(), 3000 * 2 ** urinish++)
       }
     }
     async function boshla() {
@@ -250,16 +252,18 @@ const xaritaVidjeti = {
       ikkinchi.textContent = koordinata(joy)
       ikkinchi.parentElement.hidden = !s.koordinata
       ulash.hidden = false
-      yangila()
+      // Tayyor surat ochilishda kutiladi; hali chizilmagani (tarmoqdan keladi) sahifani ushlab turmaydi.
+      kutilsin(new Promise((ha) => { yangila(ha).then(ha) }))
     }
+    const internet = () => yangila()
     boshla()
     // Mavzu yoki material almashsa boshqa surat kerak; internet qaytsa yuklanmagani qayta uriniladi.
-    const kuzatuvchi = new MutationObserver(yangila)
+    const kuzatuvchi = new MutationObserver(() => yangila())
     kuzatuvchi.observe(document.documentElement, { attributeFilter: ['data-kt'] })
     const qobiq = karta.closest('.vidjet-qobiq')
     if (qobiq) kuzatuvchi.observe(qobiq, { attributeFilter: ['data-material'] })
-    addEventListener('online', yangila)
-    return () => { tugadi = true; clearTimeout(taymer); kuzatuvchi.disconnect(); removeEventListener('online', yangila); if (manzil) URL.revokeObjectURL(manzil); ota.replaceChildren() }
+    addEventListener('online', internet)
+    return () => { tugadi = true; clearTimeout(taymer); kuzatuvchi.disconnect(); removeEventListener('online', internet); if (manzil) URL.revokeObjectURL(manzil); ota.replaceChildren() }
   },
 }
 export default xaritaVidjeti

@@ -6,6 +6,7 @@ import { menyuNuqtasi, menyuOch, menyuYop } from './menyu.js'
 import { SOAT_KALITI, soatKorsat, soatniSigdir, soatOl, soatQoy } from './soat.js'
 import { KATTA_SOAT, qismQoy, soatTozala } from './soat-sozlama.js'
 import { aslSozlama, CHEGARA, MATERIALLAR, RANGLAR, TARIF, toliq, umumiyKalit } from './sozlama.js'
+import { ochildimi } from './ochilish.js'
 import { t } from './til.js'
 import { $, oqi, saqla, xabarBer, xabarYop, yarat } from './umumiy.js'
 import { sozlagichYasa } from './vidjet-sozla.js'
@@ -430,4 +431,8 @@ export function maydonniBoshla(amallar) {
     sozlagich.yangila()
   })
 }
-export const qaytaJoyla = () => siljit(qobiqlar, () => { soatniSigdir(); qoy() })
+export function qaytaJoyla() {
+  const ish = () => { soatniSigdir(); qoy() }
+  if (ochildimi()) siljit(qobiqlar, ish)
+  else ish() // parda ostida: harakat shart emas
+}

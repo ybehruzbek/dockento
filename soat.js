@@ -1,5 +1,6 @@
 import { harakatsiz, JONLI } from './harakat.js'
 import { kuzat } from './manba.js'
+import { kutilsin } from './ochilish.js'
 import { QISMLAR, rangCss, raqamEni, soatTozala, TENG_CHEGARA } from './soat-sozlama.js'
 import { umumiyQiymat } from './sozlama.js'
 import { sanaMatni } from './til.js'
@@ -79,7 +80,7 @@ export function soatniSigdir() {
     const kam = 2 * past - (joy - h)
     if (kam > 0) quti.style.marginBottom = `${kam}px`
   }
-  niqobla()
+  kutilsin(niqobla())
 }
 
 /* ---------- Shisha raqamlar ---------- */

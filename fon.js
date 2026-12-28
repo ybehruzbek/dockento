@@ -34,7 +34,7 @@ export const fonBelgisi = (k) => (ozimizniki(k) ? 'rasm' : k)
 
 function manzilOl(id) {
   if (!manzillar.has(id)) {
-    const p = (async () => {
+    const p = globalThis.erkaFon?.id === id ? globalThis.erkaFon.vada : (async () => {
       const blob = await ombor('readonly', (o) => o.get(id))
       if (!blob) throw new Error('rasm yo‘q')
       const m = URL.createObjectURL(blob), r = new Image()
@@ -62,7 +62,7 @@ export function fonKorsat(k) {
   if (!r) { delete ildiz.dataset.rasm; chiz(null); return }
   if (ildiz.dataset.rasm !== k) chiz(r.kichik)
   ildiz.dataset.rasm = k
-  manzilOl(k).then((m) => { if (ildiz.dataset.rasm === k) chiz(m) }, () => {})
+  return manzilOl(k).then((m) => { if (ildiz.dataset.rasm === k) chiz(m) }, () => {})
 }
 
 const toval = (rasm, eni, sifat) => {

@@ -43,6 +43,12 @@ html[data-parda] body::after{background:light-dark(rgba(255,255,255,.28),rgba(0,
 /* Fon davomi: rasm Chrome paneli ostidan boshlanadi (panel.js), panelning o‘zi esa xira shisha. */
 html[data-panel] body::before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:calc(-1*var(--panel)) 0 auto;height:var(--panel-boyi);background:inherit}
 html[data-panel][data-loyqa] body::before{inset:calc(-64px - var(--panel)) -64px auto;height:calc(var(--panel-boyi) + 128px)}
+/* Ochilish pardasi (ochilish.js): fonning o‘zi, o‘z rasmida esa kichik nusxasining silliq loyqasi. Geometriyasi fon bilan bir xil. */
+#ochilish{position:fixed;inset:0;z-index:90;overflow:hidden;pointer-events:none;background:inherit}
+html[data-rasm] #ochilish::before{content:"";position:absolute;inset:0;background:var(--kichik) 50% 60%/cover;filter:blur(18px) saturate(1.1)}
+html[data-panel] #ochilish::before{content:"";position:absolute;inset:calc(-1*var(--panel)) 0 auto;height:var(--panel-boyi);background-position:50% 60%;background-size:cover}
+html[data-panel]:not([data-rasm]) #ochilish::before{background-image:inherit}
+html[data-parda] #ochilish::after{content:"";position:absolute;inset:0;background:light-dark(rgba(255,255,255,.28),rgba(0,0,0,.3))}html[data-parda=kuchli] #ochilish::after{background:light-dark(rgba(255,255,255,.52),rgba(0,0,0,.55))}
 html[data-tashlash]::after{content:"";position:fixed;inset:10px;z-index:99;border:2.5px dashed var(--fok);border-radius:26px;pointer-events:none}
 html.almashish::view-transition-old(root),html.almashish::view-transition-new(root){animation:none;mix-blend-mode:normal}
 

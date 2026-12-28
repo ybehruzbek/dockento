@@ -20,7 +20,19 @@ try {
     if (r && /^data:image\/[a-z]+;base64,[\w+/=]+$/.test(r.kichik)) {
       ildiz.dataset.fon = 'rasm'
       ildiz.dataset.rasm = fon
-      for (const x of ['--kun', '--tun']) ildiz.style.setProperty(x, `url(${r.kichik})`)
+      for (const x of ['--kun', '--tun', '--kichik']) ildiz.style.setProperty(x, `url(${r.kichik})`)
+      // Asli modullarni kutmasdan ochila boshlaydi: { id, vada } ni fon.js olib ketadi.
+      globalThis.erkaFon = { id: fon, vada: new Promise((ha, yoq) => {
+        const s = indexedDB.open('dockento', 1)
+        s.onupgradeneeded = () => s.result.createObjectStore('fonlar')
+        s.onerror = yoq
+        s.onsuccess = () => {
+          const o = s.result.transaction('fonlar').objectStore('fonlar').get(fon)
+          o.onerror = yoq
+          o.onsuccess = () => { s.result.close(); if (!o.result) { yoq(new Error('rasm yo‘q')); return } const i = new Image(); i.src = URL.createObjectURL(o.result); i.decode().then(() => ha(i.src), yoq) }
+        }
+      }) }
+      globalThis.erkaFon.vada.catch(() => {})
     }
   }
   for (const n of ['loyqa', 'parda']) { const q = localStorage.getItem(`yv-fon-${n}`); if (q === 'yengil' || q === 'kuchli') ildiz.dataset[n] = q }
@@ -56,3 +68,6 @@ for (const n of ['pointermove', 'pointerdown']) addEventListener(n, (e) => {
   globalThis.panelBogla()
 }, { passive: true, capture: true })
 new MutationObserver(globalThis.panelBogla).observe(document.documentElement, { attributeFilter: ['data-fon', 'data-rasm', 'data-kt', 'data-loyqa', 'data-parda'] })
+
+// Ehtiyot chorasi: modullardan biri yiqilsa ham sahifa loyqa parda ostida qolib ketmasin (ochilish.js).
+setTimeout(() => { const p = document.querySelector('#ochilish'); if (p && !p.getAnimations().length) p.remove() }, 2500)

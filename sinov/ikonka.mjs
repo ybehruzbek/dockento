@@ -40,10 +40,13 @@ try {
   const teng = (nom, bor, kerak) => { const ha = JSON.stringify(bor) === JSON.stringify(kerak); L(ha ? 'OK' : 'XATO', nom, ha ? '' : `${JSON.stringify(bor)} != ${JSON.stringify(kerak)}`); if (!ha) xato.push(nom) }
   await yubor('Emulation.setDeviceMetricsOverride', { width: 1536, height: 696, deviceScaleFactor: 1.25, mobile: false }, s); await mavzu('light'); await uxla(600); await js("document.querySelector('#oyna').close()"); await uxla(300)
   const nomlar = [...Object.keys(SAYTLAR), 'yoq']
-  await js(`localStorage['yv-cd']='0';localStorage['yv-guruhlar']=${JSON.stringify(JSON.stringify([{ id: 'g', nom: 'Ikonkalar', saytlar: nomlar.map((n) => ({ id: n, nom: n, url: url(n) })) }]))}`)
+  await js(`localStorage['yv-cd']='0';localStorage['yv-guruhlar']=${JSON.stringify(JSON.stringify([{ id: 'g', nom: 'Ikonkalar', saytlar: [...nomlar.map((n) => ({ id: n, nom: n, url: url(n) })), { id: 'kok2', nom: 'kok', url: url('kok') }] }]))}`)
   await yubor('Page.reload', {}, s); await uxla(1500)
   const belgilar = await js("Object.fromEntries([...document.querySelectorAll('.ilova')].map(e=>{const i=e.querySelector('img');return [e.dataset.id,i?[i.dataset.och??'',i.hasAttribute('data-mayda'),i.naturalWidth]:'harf']}))")
-  teng('ikonkalar', belgilar, { oq: ['kulrang', false, 64], kulrang: ['kulrang', false, 64], ochsariq: ['rangli', false, 64], qora: ['', false, 64], kok: ['', false, 64], oqfon: ['', false, 64], mayda: ['', true, 64], oqmayda: ['kulrang', true, 64], yoq: 'harf' })
+  teng('ikonkalar', belgilar, { oq: ['kulrang', false, 64], kulrang: ['kulrang', false, 64], ochsariq: ['rangli', false, 64], qora: ['', false, 64], kok: ['', false, 64], oqfon: ['', false, 64], mayda: ['', true, 64], oqmayda: ['kulrang', true, 64], yoq: 'harf', kok2: ['', false, 64] })
+  // Ikkinchi ochilishda keshdan: kutmasdan, bir xil ko‘rinishda
+  await yubor('Page.reload', {}, s); await uxla(1500); teng('keshdan ham shunday', await js(`[[...document.querySelectorAll('.ilova img')].filter(i=>i.src.startsWith('data:')&&i.complete).length,!!JSON.parse(localStorage['yv-ikonka'])['${url('kok')}']]`), [9, true])
+  teng('parda olib tashlandi', await js("!document.querySelector('#ochilish')"), true)
   const joy = await js("(()=>{const r=document.querySelector('#dock').getBoundingClientRect();return {x:r.x-10,y:r.y-10,width:r.width+20,height:r.height+20,scale:2}})()")
   const [x, y] = await js("(()=>{const r=document.querySelector('[data-id=kulrang]').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()"); await yubor('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }, s); await uxla(600)
   await rasm('d1', joy); await mavzu('dark'); await uxla(400); await rasm('d2', joy)

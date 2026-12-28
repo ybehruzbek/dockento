@@ -9,6 +9,7 @@ import { harakatsiz } from './harakat.js'
 import { manbalarniBoshla } from './manba.js'
 import { boshidan, galereyaOch, hammasiga, maydonniBoshla, ochir, qaytaJoyla, soatSozla, TURLAR, umumiyniQoy, vidjetlarRoyxati, vidjetSozla } from './maydon.js'
 import { uslubOl, uslubQoy } from './menyu.js'
+import { kutilsin, ochil } from './ochilish.js'
 import { oynaOch } from './oynalar.js'
 import { mumkinmi, oynaToliq, panelHolati, panelSaqla, panelUzil } from './panel.js'
 import { soatniBoshla, soatniSigdir } from './soat.js'
@@ -147,7 +148,7 @@ addEventListener('storage', (e) => {
 })
 
 /* ---------- O‘z rasmini fon qilish ---------- */
-if (ildiz.dataset.rasm) fonKorsat(ildiz.dataset.rasm)
+kutilsin(ildiz.dataset.rasm ? fonKorsat(ildiz.dataset.rasm) : fonTayyorla(fonOl(), kunTun()))
 async function fonQosh(fayl) {
   const { id, xato } = await rasmQosh(fayl)
   if (id) sozlamaQoy('fon', id)
@@ -212,6 +213,8 @@ fayl.addEventListener('change', async () => {
     location.reload()
   }, { ha: t('Tiklash') })
 })
+
+void ochil()
 
 /* ---------- Birinchi ochilish ---------- */
 const davom = sessionStorage.getItem('yv-xatchop')
