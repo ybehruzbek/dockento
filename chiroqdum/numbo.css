@@ -1,0 +1,26 @@
+/* Numbo: ko‘zining holatlari, uyqusi va yomg‘iri. Joyi, og‘ishi va cho‘zilishi numbo.js dan. */
+#chiroqdum[data-kim=numbo]{width:84px;height:59px;will-change:transform}
+#chiroqdum[data-kim=numbo] .cd-tugma{left:-6px;top:-6px;width:96px;height:71px;border-radius:32px;cursor:grab;touch-action:none}
+#chiroqdum[data-sudra] .cd-tugma{cursor:grabbing}
+/* Ushlab yurilganda vidjet va Dock ustidan o‘tadi. */
+#chiroqdum[data-sudra]{z-index:5}
+#chiroqdum .nb-shakl{will-change:transform;transform-origin:50% 60%;filter:drop-shadow(0 7px 9px light-dark(rgba(20,20,70,.34),rgba(0,0,0,.5)))}
+.nb-shakl svg{display:block;width:100%;height:auto;overflow:visible;stroke:none;stroke-width:0;stroke-linecap:butt}
+.nb-shakl :is(stop,.nb-chiziq){transition:stop-color 400ms ease,stroke 400ms ease}
+.nb-shakl rect{transform-box:fill-box;transform-origin:center}
+.nb-nigoh :is(.nb-uyqu,.nb-xursand,.nb-qisiq,.nb-spiral,.nb-xafa){opacity:0}
+:is([data-yuz=uyqu],[data-yuz=xursand],[data-yuz=qisiq],[data-yuz=spiral],[data-yuz=xafa]) .nb-ochiq{opacity:0}
+[data-yuz=uyqu] .nb-uyqu,[data-yuz=xursand] .nb-xursand,[data-yuz=qisiq] .nb-qisiq,[data-yuz=spiral] .nb-spiral,[data-yuz=xafa] .nb-xafa{opacity:1}
+.nb-spiral path{transform-box:fill-box;transform-origin:center}
+[data-yuz=spiral] .nb-spiral path{animation:nb-aylan 700ms linear infinite}
+@keyframes nb-aylan{to{transform:rotate(-360deg)}}
+.nb-z{position:absolute;left:78%;top:-4px;display:none;font-size:13px;font-weight:700;color:light-dark(#4A4FB8,#C4C8FF)}
+[data-yuz=uyqu] .nb-z{display:block}
+.nb-z i{position:absolute;font-style:normal;opacity:0;animation:nb-zz 3.6s ease-out infinite}.nb-z i:nth-child(2){animation-delay:1.2s}.nb-z i:nth-child(3){animation-delay:2.4s}
+@keyframes nb-zz{0%{opacity:0;transform:translate(0,4px) scale(.7)}25%{opacity:.9}100%{opacity:0;transform:translate(13px,-24px) scale(1.15)}}
+.nb-yomgir{position:absolute;left:20%;right:24%;top:calc(100% - 1px);display:none;justify-content:space-between}
+[data-yuz=xafa] .nb-yomgir{display:flex}
+.nb-yomgir i{width:2.5px;height:8px;border-radius:2px;background:light-dark(#3F7FD6,#8FC4FF);opacity:0;animation:nb-tomchi 900ms linear infinite}
+.nb-yomgir i:nth-child(2){animation-delay:-560ms}.nb-yomgir i:nth-child(3){animation-delay:-240ms}.nb-yomgir i:nth-child(4){animation-delay:-730ms}
+@keyframes nb-tomchi{0%{opacity:0;transform:translateY(-3px)}20%{opacity:.9}75%{opacity:.8}100%{opacity:0;transform:translateY(20px)}}
+@media(prefers-reduced-motion:reduce){.nb-z i,.nb-yomgir i,.nb-spiral path{animation:none!important}.nb-z i:first-child,.nb-yomgir i{opacity:.8}}

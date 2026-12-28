@@ -24,7 +24,7 @@ try {
   const teng = (nom, bor, kerak) => { const ha = JSON.stringify(bor) === JSON.stringify(kerak); L(ha ? 'OK' : 'XATO', nom, ha ? '' : `${JSON.stringify(bor)} != ${JSON.stringify(kerak)}`); if (!ha) xato.push(nom) }
   await olcham(1536, 696); await mavzu('dark')
   await yubor('Emulation.setTimezoneOverride', { timezoneId: 'America/New_York' }, s); await yubor('Emulation.setLocaleOverride', { locale: 'en-US' }, s)
-  await kut2("document.querySelector('#chiroqdum:not([hidden])')") // sahifa yozib bo‘lgach tozalanadi, aks holda guruhlar qayta paydo bo‘ladi
+  await kut2("document.querySelector('#chiroqdum:not([data-kutish])')") // sahifa yozib bo‘lgach tozalanadi, aks holda guruhlar qayta paydo bo‘ladi
   await js('localStorage.clear()'); await yubor('Page.reload', {}, s); await uxla(1200)
   teng('til', await js('document.documentElement.lang'), 'en')
   teng('salom', await js("document.querySelector('#oyna').open+document.querySelector('#oyna h2').textContent"), 'trueWelcome to Dockento')

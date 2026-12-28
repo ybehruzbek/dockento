@@ -1,6 +1,8 @@
 import { chiroqdumniBoshla } from './chiroqdum/chiroqdum.js'
 import { rasmManzili } from './chiroqdum/tana.js'
-import { CHIROQLAR, TANALAR } from './chiroqdum/ranglar.js'
+import { numbomi, PET } from './chiroqdum/kim.js'
+import { numboRasmi } from './chiroqdum/numbo.js'
+import { CHIROQLAR, KOZLAR, TANALAR } from './chiroqdum/ranglar.js'
 import { DOCK_CHEGARA, dockniBoshla, dockSozla, xatchoplarniOl } from './dock.js'
 import { belgiOl, belgiQoy } from './belgilar/toplam.js'
 import { fonKorsat, fonlar, fonOl, fonTayyorla, kichikUslub, rasmOchir, rasmQosh } from './fon.js'
@@ -91,9 +93,10 @@ const SOZLAMALAR = {
   ...Object.fromEntries(DOCK_CHEGARA.map((x) => [x.nomi, { k: x.k, ol: () => localStorage.getItem(x.k) ?? Object.keys(x.v)[0], qoll: dockSozla }])),
   kattalash: { k: 'yv-dock-kattalash', bul: true, ol: () => localStorage.getItem('yv-dock-kattalash') === '1', qoll: dockSozla },
   nomlar: { k: 'yv-dock-nomlar', bul: true, qoll: dockSozla },
-  cd: { k: 'yv-cd', bul: true, qoll: () => chiroqdum.yangila() },
+  cd: { k: PET.kalit, bul: true, qoll: () => chiroqdum.yangila() },
   cdTana: { k: 'yv-cd-tana', ol: () => localStorage.getItem('yv-cd-tana') ?? 'tun', qoll: () => chiroqdum.rangQoy() },
   cdChiroq: { k: 'yv-cd-chiroq', ol: () => localStorage.getItem('yv-cd-chiroq') ?? 'oltin', qoll: () => chiroqdum.rangQoy() },
+  numboKoz: { k: 'yv-numbo-koz', ol: () => localStorage.getItem('yv-numbo-koz') ?? 'binafsha', qoll: () => chiroqdum.rangQoy() },
   cdSayr: { k: 'yv-cd-sayr', bul: true },
   til: { k: 'yv-til', ol: () => til, qoll: () => location.reload() },
   birlik: { ol: () => umumiyQiymat('birlik'), qoll: (x) => umumiyniQoy('birlik', x) },
@@ -111,14 +114,14 @@ function sozlamaQoy(n, x, e = null, yangila = () => sozlamalar.yangila()) {
 }
 
 const chiroqdum = chiroqdumniBoshla({
-  mavzu: (m) => sozlamaQoy('mavzu', m), fon: (f) => sozlamaQoy('fon', f), vidjet: galereyaOch, qaytaJoyla, sozlamalar: (b) => sozlamalar.och(b), rang: (k) => sozlamaQoy('cdTana', k),
-  yashir: () => { sozlamaQoy('cd', false); xabarBer(t('Chiroqdum yashirildi'), t('Qaytarish'), () => sozlamaQoy('cd', true)) },
+  mavzu: (m) => sozlamaQoy('mavzu', m), fon: (f) => sozlamaQoy('fon', f), vidjet: galereyaOch, qaytaJoyla, sozlamalar: (b) => sozlamalar.och(b), rang: (k) => sozlamaQoy(numbomi ? 'numboKoz' : 'cdTana', k),
+  yashir: () => { sozlamaQoy('cd', false); xabarBer(t('{0} yashirildi', PET.nom), t('Qaytarish'), () => sozlamaQoy('cd', true)) },
 })
 const sozlamalar = sozlamalarniYasa({
   ol: sozlamaOl, qoy: sozlamaQoy, vidjetlar: vidjetlarRoyxati, vidjetSozla, soatSozla, vidjetOchir: ochir, vidjetQosh: galereyaOch, hammasiga, boshidan, zaxiraOl, tikla: () => $('#zaxira-fayl').click(),
   fonQosh: () => $('#fon-fayl').click(), fonOchir, xatchoplar: kengaytma ? () => xatchoplarniOl() : null, versiya: kengaytma?.runtime.getManifest().version ?? '',
   panel: kengaytma && mumkinmi() ? { holati: panelHolati, uzil: panelUzil, yasa: panelYasash } : null,
-  chiroqdumRasmi: () => { const [n1, n2, n3] = (TANALAR[sozlamaOl('cdTana')] ?? TANALAR.tun).rang, [ch, ch2] = (CHIROQLAR[sozlamaOl('cdChiroq')] ?? CHIROQLAR.oltin).rang; return rasmManzili({ n1, n2, n3, ch, ch2 }) },
+  chiroqdumRasmi: async () => { if (numbomi) return numboRasmi((KOZLAR[sozlamaOl('numboKoz')] ?? KOZLAR.binafsha).rang); const [n1, n2, n3] = (TANALAR[sozlamaOl('cdTana')] ?? TANALAR.tun).rang, [ch, ch2] = (CHIROQLAR[sozlamaOl('cdChiroq')] ?? CHIROQLAR.oltin).rang; return rasmManzili({ n1, n2, n3, ch, ch2 }) },
 })
 
 /** Bo‘sh joy menyusining yuqorisi: fon ustiga borilganda ko‘rinadi, tanlanmasa qaytadi. */

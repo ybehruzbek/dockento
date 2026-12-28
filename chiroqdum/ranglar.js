@@ -10,6 +10,15 @@ export const TANALAR = {
   kumush: { nom: t('Kumush'), rang: ['#FFFFFF', '#CDD3DE', '#6C7488'] },
 }
 
+/** Numbo’ning ko‘zi: yuqori va pastki rangi. Birinchisi logotipdagi. */
+export const KOZLAR = {
+  binafsha: { nom: t('Binafsha'), rang: ['#D5D8FF', '#9AA0FF'] },
+  yashil: { nom: t('Yashil'), rang: ['#A9F7CF', '#58DBA6'] },
+  oltin: { nom: t('Oltin'), rang: ['#FFE0A3', '#F7AE3D'] },
+  pushti: { nom: t('Pushti'), rang: ['#FFD0E2', '#FF7FB0'] },
+  moviy: { nom: t('Moviy'), rang: ['#CFE9FF', '#5FB6FF'] },
+}
+
 /** Chiroq: asosiy rang va nuri. */
 export const CHIROQLAR = {
   oltin: { nom: t('Oltin'), rang: ['#FFB02E', '#FFE7A3'] },

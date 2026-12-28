@@ -1,5 +1,5 @@
 // Zaxira fayli: DOM’siz, Node testida ham ishlaydi. Ob-havo keshi va yordamchi yozuvlar kirmaydi.
-import { CHIROQLAR, TANALAR } from './chiroqdum/ranglar.js'
+import { CHIROQLAR, KOZLAR, TANALAR } from './chiroqdum/ranglar.js'
 import { yaroqliVidjetlar } from './joylash.js'
 import { yaroqli } from './saytlar.js'
 import { soatTozala } from './soat-sozlama.js'
@@ -13,6 +13,7 @@ const TANLOV = {
   'yv-dock': ['kichik', 'orta', 'katta'], 'yv-dock-kattalash': ['0', '1'], 'yv-dock-nomlar': ['0', '1'], 'yv-cd-sayr': ['0', '1'],
   'yv-galereya': ['tokcha', 'sahna', 'devor', 'yon'], 'yv-belgi': ['sof', 'shisha', 'lift'], 'yv-fon-loyqa': ['yoq', 'yengil', 'kuchli'], 'yv-fon-parda': ['yoq', 'yengil', 'kuchli'],
   ...Object.fromEntries(CHEGARA.map((x) => [`yv-dock-${x.kalit}`, Object.keys(x.v)])),
+  'yv-numbo': ['0', '1'], 'yv-numbo-koz': Object.keys(KOZLAR),
   'yv-cd': ['0', '1'], 'yv-cd-tana': Object.keys(TANALAR), 'yv-cd-chiroq': Object.keys(CHIROQLAR),
 }
 

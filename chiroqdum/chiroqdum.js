@@ -4,16 +4,19 @@ import { saytlarRoyxati } from '../dock.js'
 import { harakatsiz } from '../harakat.js'
 import { buyruq, kuzat } from '../manba.js'
 import { menyuNuqtasi, menyuOch } from '../menyu.js'
+import { ochilgach } from '../ochilish.js'
 import { vaqtMatni } from '../soat.js'
 import { sanaMatni, t } from '../til.js'
 import { $, chizgi, yarat } from '../umumiy.js'
 import { hozirgiHavo } from '../vidjetlar/ob-havo.js'
 import { VIDJETLAR } from '../vidjetlar/royxat.js'
 import { buyruqniTop } from './buyruq.js'
-import { CHIROQLAR, TANALAR } from './ranglar.js'
-import { ENI, HOLATLAR, MARKAZ, tanaYasa } from './tana.js'
+import { numbomi, PET } from './kim.js'
+import { numboYasa } from './numbo.js'
+import { CHIROQLAR, KOZLAR, TANALAR } from './ranglar.js'
+import { HOLATLAR, tanaYasa } from './tana.js'
 
-const BOR = 'yv-cd', TANA = 'yv-cd-tana', CHIROQ = 'yv-cd-chiroq'
+const BOR = PET.kalit, ENI = PET.eni, MARKAZ = PET.markaz, KOZ = 'yv-numbo-koz', TANA = 'yv-cd-tana', CHIROQ = 'yv-cd-chiroq'
 const UYQU = 3 * 60_000 // shuncha vaqt sahifaga tegilmasa uxlaydi
 const TEZLIK = 70 // yurishi, px/s
 // Kadrlar orasi, ms: jim turganda har kadrni chizish shart emas, batareyani tejaydi.
@@ -32,21 +35,23 @@ export function chiroqdumniBoshla(amallar) {
   }
   addEventListener('storage', (e) => {
     if (e.key === BOR) yangila()
-    if (e.key === TANA || e.key === CHIROQ) jonli?.rangQoy()
+    if ([TANA, CHIROQ, KOZ].includes(e.key)) jonli?.rangQoy()
   })
   yangila()
   return { yangila, rangQoy: () => jonli?.rangQoy() }
 }
 
 function yasa(amallar) {
-  const tugma = yarat('button', { type: 'button', class: 'cd-tugma', 'aria-label': t('Chiroqdum: gaplashish'), 'aria-haspopup': 'dialog', 'aria-expanded': 'false' })
-  const joy = yarat('div', { id: 'chiroqdum', hidden: true }, tugma)
+  const tugma = yarat('button', { type: 'button', class: 'cd-tugma', 'aria-label': t('{0}: gaplashish', PET.nom), 'aria-haspopup': 'dialog', 'aria-expanded': 'false' })
+  const joy = yarat('div', { id: 'chiroqdum', 'data-kutish': true, 'data-kim': numbomi ? 'numbo' : 'chiroqdum' }, tugma)
   const gap = yarat('p', { class: 'cd-gap', role: 'status' })
   const maydoni = yarat('input', { type: 'text', 'aria-label': t('Buyruq yozing'), placeholder: t('masalan: GitHub’ni och'), autocomplete: 'off', spellcheck: 'false', maxlength: '120' })
   const takliflar = yarat('div', { class: 'cd-taklif' })
   const forma = yarat('form', { class: 'cd-forma', hidden: true }, yarat('div', { class: 'cd-qator' }, maydoni, yarat('button', { 'aria-label': t('Yuborish buyrug‘i') }, chizgi('M12 19V5M6 11l6-6 6 6'))), takliflar)
-  const pufak = yarat('div', { id: 'cd-pufak', 'aria-label': t('Chiroqdum') }, gap, forma)
+  const pufak = yarat('div', { id: 'cd-pufak', 'aria-label': PET.nom }, gap, forma)
   document.body.append(joy, pufak)
+  // Joyi boshidan band: keyin paydo bo‘lganda soat va vidjetlar surilib ketmaydi.
+  amallar.qaytaJoyla()
   const dock = $('#dock')
 
   let holat = 'tinch', holatTugar = 0, gapSoati = 0, tana = null, kadr = 0, oldingi = 0, tirik = true
@@ -55,7 +60,9 @@ function yasa(amallar) {
 
   /* ---------- Ko‘rinishi ---------- */
   const tanlangan = (kalit, royxat) => royxat[localStorage.getItem(kalit)] ?? Object.values(royxat)[0]
+  const kozQoy = (k = localStorage.getItem(KOZ)) => tana?.rangQoy((KOZLAR[k] ?? KOZLAR.binafsha).rang)
   function rangQoy(tanaRangi = tanlangan(TANA, TANALAR).rang, chiroqRangi = tanlangan(CHIROQ, CHIROQLAR).rang) {
+    if (numbomi) return kozQoy()
     tanaRangi.forEach((c, i) => joy.style.setProperty(`--n${i + 1}`, c))
     const [a, b] = HOLATLAR[holat].chiroq ?? chiroqRangi
     joy.style.setProperty('--ch', a)
@@ -175,14 +182,15 @@ function yasa(amallar) {
   tugma.addEventListener('pointermove', (e) => {
     if (holat === 'uxla' || e.pointerType !== 'mouse') return
     silash += Math.hypot(e.movementX, e.movementY)
-    if (silash > 260) { silash = 0; kulish = 1.8; uygot() }
+    if (silash > 260) { silash = 0; kulish = 1.8; if (tana?.sila?.()) ayt(t('Yarashdik!'), 1500); uygot() }
   })
   tugma.addEventListener('pointerleave', () => { silash = 0 })
   tugma.addEventListener('contextmenu', (e) => {
     e.preventDefault()
     const uxlayapti = holat === 'uxla'
     menyuOch([
-      { yorliq: t('Tana rangi'), sinf: 'mn-rang', joriy: localStorage.getItem(TANA) ?? 'tun', korsat: (k) => rangQoy(k ? TANALAR[k].rang : undefined), tanla: amallar.rang, variantlar: Object.entries(TANALAR).map(([k, r]) => ({ k, nom: r.nom, rang: r.rang[2] })) },
+      numbomi ? { yorliq: t('Ko‘z rangi'), sinf: 'mn-rang', joriy: localStorage.getItem(KOZ) ?? 'binafsha', korsat: (k) => kozQoy(k ?? undefined), tanla: amallar.rang, variantlar: Object.entries(KOZLAR).map(([k, r]) => ({ k, nom: r.nom, rang: r.rang[1] })) }
+        : { yorliq: t('Tana rangi'), sinf: 'mn-rang', joriy: localStorage.getItem(TANA) ?? 'tun', korsat: (k) => rangQoy(k ? TANALAR[k].rang : undefined), tanla: amallar.rang, variantlar: Object.entries(TANALAR).map(([k, r]) => ({ k, nom: r.nom, rang: r.rang[2] })) },
       { ik: 'gaplashish', nom: t('Gaplashish'), fokussiz: true, ish: och },
       { ik: 'sozlash', nom: t('Sozlash…'), fokussiz: true, ish: () => { yop(); amallar.sozlamalar('chiroqdum') } },
       { ik: uxlayapti ? 'uygotish' : 'uxlatish', nom: uxlayapti ? t('Uyg‘otish') : t('Uxlatish'), ish: () => { if (uxlayapti) { faol = performance.now(); qoy('tinch') } else { yop(); qoy('uxla') } } },
@@ -214,7 +222,7 @@ function yasa(amallar) {
     kadr = 0
     if (!tirik) return
     const kam = harakatsiz()
-    const tinch = holat === 'tinch' && nishon === null && !sakrash && !kulish && ms - kursorVaqti > 1200
+    const tinch = holat === 'tinch' && nishon === null && !sakrash && !kulish && ms - kursorVaqti > 1200 && !tana.band?.()
     const oraliq = holat === 'uxla' ? UYQUDA : tinch ? SEKIN : 0
     const dt = Math.min(0.1, (ms - oldingi) / 1000 || 0.016)
     oldingi = ms
@@ -237,22 +245,24 @@ function yasa(amallar) {
     tana.chiz({ t: ms / 1000, dt, holat, v, kul: kulish > 0 && holat !== 'uxla', x, y: d.top + 3 - kotarilish, kursor })
 
     // Pufakcha tanasi ustida, lekin ekrandan chiqmaydi.
-    const w = pufak.offsetWidth, px = Math.max(12, Math.min(innerWidth - w - 12, x + MARKAZ - w / 2))
-    pufak.style.transform = `translate(${px.toFixed(1)}px,${(d.top - 104).toFixed(1)}px) translateY(-100%)`
-    pufak.style.setProperty('--dum', `${Math.max(20, Math.min(w - 20, x + MARKAZ - px)).toFixed(1)}px`)
+    // Numbo uchib yurganda pufakcha ham u bilan boradi.
+    const erkin = tana.band?.() ? tana.hozir() : null, orta = (erkin ? erkin[0] : x) + MARKAZ, ust = Math.max(pufak.offsetHeight + 12, erkin ? erkin[1] - 12 : d.top - PET.baland)
+    const w = pufak.offsetWidth, px = Math.max(12, Math.min(innerWidth - w - 12, orta - w / 2))
+    pufak.style.transform = `translate(${px.toFixed(1)}px,${ust.toFixed(1)}px) translateY(-100%)`
+    pufak.style.setProperty('--dum', `${Math.max(20, Math.min(w - 20, orta - px)).toFixed(1)}px`)
     // Harakat kamaytirilgan bo‘lsa sekin: faqat joyi va holati yangilanib turadi.
     if (kam || oraliq) kutish = setTimeout(uygot, kam ? 250 : oraliq - 8)
     else kadr = requestAnimationFrame(yur)
   }
 
-  tanaYasa(joy).then(async (yangi) => {
+  // Tanasini chizish og‘ir: sahifa ochilib bo‘lgach boshlanadi, aks holda ochilish 150–200 ms kechikardi.
+  ochilgach.then(() => (tirik ? (numbomi ? numboYasa(joy, { tugma, uygot, ayt, qondi: (qx) => { x = qx; nishon = null }, uygon: () => { yop(); if (holat === 'uxla') qoy('tinch') } }) : tanaYasa(joy)) : Promise.reject(new Error('bekor')))).then(async (yangi) => {
     tana = yangi
     await rangQoy()
     if (!tirik) return
-    joy.hidden = false
+    delete joy.dataset.kutish
     qoy('tinch')
-    amallar.qaytaJoyla()
-  }).catch((e) => console.error('chiroqdum', e))
+  }).catch((e) => { if (tirik) console.error('chiroqdum', e) })
 
   return {
     rangQoy: () => rangQoy(),

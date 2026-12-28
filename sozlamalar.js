@@ -1,6 +1,7 @@
 // Ikki bosqichli sozlamalar: burchakdagi kichik oynacha (eng ko‘p o‘zgaradigan uchta narsa) va batafsil oyna. O‘zgarish darhol qo‘llanadi,
 // “Saqlash” tugmasi yo‘q. Ikkalasi bitta holatdan chiziladi.
-import { CHIROQLAR, TANALAR } from './chiroqdum/ranglar.js'
+import { numbomi, PET } from './chiroqdum/kim.js'
+import { CHIROQLAR, KOZLAR, TANALAR } from './chiroqdum/ranglar.js'
 import { harakatsiz } from './harakat.js'
 import { BELGILAR, ikonka } from './belgilar/toplam.js'
 import { DOCK_CHEGARA } from './dock.js'
@@ -15,7 +16,7 @@ import { materialNamunasi, rangTugmasi } from './vidjet-sozla.js'
 const KUCH = { yoq: t('Yo‘q'), yengil: t('Yengil'), kuchli: t('Kuchli') }
 const MAVZULAR = { auto: t('Avto'), light: t('Yorug‘'), dark: t('Qorong‘i') }
 const REJIMLAR = { toliq: t('To‘liq'), sokin: t('Sokin') }
-const BOLIMLAR = [['korinish', t('Ko‘rinish'), 'yorug'], ['vidjetlar', t('Vidjetlar'), 'vidjetlar'], ['dock', t('Dock'), 'dock'], ['chiroqdum', t('Chiroqdum'), 'uygotish'], ['mintaqa', t('Til va mintaqa'), 'shahar'], ['malumot', t('Ma’lumotlar'), 'malumot'], ['klaviatura', t('Klaviatura'), 'klaviatura'], ['haqida', t('Dockento haqida'), 'haqida']]
+const BOLIMLAR = [['korinish', t('Ko‘rinish'), 'yorug'], ['vidjetlar', t('Vidjetlar'), 'vidjetlar'], ['dock', t('Dock'), 'dock'], ['chiroqdum', PET.nom, 'uygotish'], ['mintaqa', t('Til va mintaqa'), 'shahar'], ['malumot', t('Ma’lumotlar'), 'malumot'], ['klaviatura', t('Klaviatura'), 'klaviatura'], ['haqida', t('Dockento haqida'), 'haqida']]
 
 /** Kichraytirilgan ish stoli. Avto: yarmi yorug‘, yarmi qorong‘i. */
 function kichikStol({ mavzu, fon, rejim }) {
@@ -60,7 +61,7 @@ export function sozlamalarniYasa(api) {
       yarat('h2', {}, t('Mavzu')), tanlov('tz-mavzu', t('Mavzu'), 'mavzu', MAVZULAR, (nom, k) => [ikonka(mavzuIk[k], { o: 20 }), yarat('span', {}, nom)]),
       yarat('h2', {}, t('Fon')), kartalar(t('Fon'), 'fon', fonlar(), (k) => kichikStol({ mavzu: kt(), fon: k, rejim: 'fon' }), 'kr-kop'),
       yarat('h2', {}, t('Ish stoli')), kartalar(t('Ish stoli'), 'rejim', REJIMLAR, (k) => kichikStol({ mavzu: kt(), fon: api.ol('fon'), rejim: k }), 'kr-keng'),
-      yarat('p', {}, t('Vidjet, Dock, Chiroqdum va qolgan hammasi:'), ' ', yarat('button', { type: 'button', onclick: () => { kichik.hidePopover(); och() } }, t('Sozlamalar'))))
+      yarat('p', {}, t('Vidjet, Dock, {0} va qolgan hammasi:', PET.nom), ' ', yarat('button', { type: 'button', onclick: () => { kichik.hidePopover(); och() } }, t('Sozlamalar'))))
   }
 
   /* ---------- Batafsil oyna ---------- */
@@ -119,10 +120,10 @@ export function sozlamalarniYasa(api) {
       api.xatchoplar && qator(t('Xatcho‘plar'), t('Chrome’dan faqat Dock’da yo‘q saytlar olinadi.'), tug(t('Xatcho‘plarni olish'), () => { oyna.close(); api.xatchoplar() })),
     ],
     chiroqdum: () => [
-      yarat('div', { class: 'kt-cd' }, cdRasmi(), yarat('div', {}, yarat('b', {}, t('Chiroqdum')), yarat('span', {}, t('Dock ustida yashaydi. Sayt ochadi, ob-havoni aytadi, musiqani almashtiradi. Yozganingiz hech qayerga yuborilmaydi.')))),
+      yarat('div', { class: 'kt-cd' }, cdRasmi(), yarat('div', {}, yarat('b', {}, PET.nom), yarat('span', {}, t('Dock ustida yashaydi. Sayt ochadi, ob-havoni aytadi, musiqani almashtiradi. Yozganingiz hech qayerga yuborilmaydi.')))),
       ochirgich(t('Ish stolida ko‘rinsin'), '', 'cd'),
-      qator(t('Tana rangi'), '', ranglar(t('Tana rangi'), 'cdTana', TANALAR, 1)),
-      qator(t('Chiroq rangi'), '', ranglar(t('Chiroq rangi'), 'cdChiroq', CHIROQLAR)),
+      ...(numbomi ? [qator(t('Ko‘z rangi'), t('Ushlab otsa bo‘ladi. Ko‘p otilsa xafa bo‘ladi, silasangiz yarashadi.'), ranglar(t('Ko‘z rangi'), 'numboKoz', KOZLAR, 0))]
+        : [qator(t('Tana rangi'), '', ranglar(t('Tana rangi'), 'cdTana', TANALAR, 1)), qator(t('Chiroq rangi'), '', ranglar(t('Chiroq rangi'), 'cdChiroq', CHIROQLAR))]),
       ochirgich(t('Sayr qilsin'), t('O‘chirilsa, joyida turadi.'), 'cdSayr'),
     ],
     mintaqa: () => [
