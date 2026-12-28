@@ -10,11 +10,12 @@ import { manbalarniBoshla } from './manba.js'
 import { boshidan, galereyaOch, hammasiga, maydonniBoshla, ochir, qaytaJoyla, soatSozla, TURLAR, umumiyniQoy, vidjetlarRoyxati, vidjetSozla } from './maydon.js'
 import { uslubOl, uslubQoy } from './menyu.js'
 import { oynaOch } from './oynalar.js'
+import { mumkinmi, oynaToliq, panelHolati, panelSaqla, panelUzil } from './panel.js'
 import { soatniBoshla, soatniSigdir } from './soat.js'
 import { umumiyQiymat } from './sozlama.js'
 import { sozlamalarniYasa } from './sozlamalar.js'
 import { t, til } from './til.js'
-import { $, kengaytma, radio, xabarBer, yarat } from './umumiy.js'
+import { $, kengaytma, radio, xabarBer, xabarYop, yarat } from './umumiy.js'
 import { zaxiraOqi, zaxiraYasa } from './zaxira.js'
 
 const ildiz = document.documentElement
@@ -115,6 +116,7 @@ const chiroqdum = chiroqdumniBoshla({
 const sozlamalar = sozlamalarniYasa({
   ol: sozlamaOl, qoy: sozlamaQoy, vidjetlar: vidjetlarRoyxati, vidjetSozla, soatSozla, vidjetOchir: ochir, vidjetQosh: galereyaOch, hammasiga, boshidan, zaxiraOl, tikla: () => $('#zaxira-fayl').click(),
   fonQosh: () => $('#fon-fayl').click(), fonOchir, xatchoplar: kengaytma ? () => xatchoplarniOl() : null, versiya: kengaytma?.runtime.getManifest().version ?? '',
+  panel: kengaytma && mumkinmi() ? { holati: panelHolati, uzil: panelUzil, yasa: panelYasash } : null,
   chiroqdumRasmi: () => { const [n1, n2, n3] = (TANALAR[sozlamaOl('cdTana')] ?? TANALAR.tun).rang, [ch, ch2] = (CHIROQLAR[sozlamaOl('cdChiroq')] ?? CHIROQLAR.oltin).rang; return rasmManzili({ n1, n2, n3, ch, ch2 }) },
 })
 
@@ -165,6 +167,22 @@ const faylmi = (e) => e.dataTransfer?.types.includes('Files')
 addEventListener('dragover', (e) => { if (faylmi(e)) { e.preventDefault(); ildiz.dataset.tashlash = '' } })
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) delete ildiz.dataset.tashlash })
 addEventListener('drop', (e) => { delete ildiz.dataset.tashlash; if (!faylmi(e)) return; e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) fonQosh(f) })
+
+/* ---------- Fon davomi: Chrome paneli ---------- */
+async function panelYasash() {
+  if (!oynaToliq()) { xabarBer(t('Avval Chrome oynasini to‘liq oching va masshtabni 100% qiling')); return }
+  let joy
+  try { joy = await panelSaqla(() => xabarBer(t('Mavzu yasalmoqda…'))) } catch (e) { console.error('panel', e); xabarBer(t('Mavzuni yozib bo‘lmadi. Boshqa papka tanlab ko‘ring')); return }
+  if (!joy) return
+  xabarYop()
+  sozlamalar.yangila()
+  const qadam = (matn) => yarat('li', {}, matn)
+  oynaOch(t('Mavzu tayyor'), [yarat('ol', { class: 'qadamlar' },
+    qadam(t('Pastdagi tugma Chrome’ning kengaytmalar sahifasini ochadi.')), qadam(t('Tepada o‘ngdagi “Dasturchi rejimi” yoqilgan bo‘lsin.')),
+    qadam(t('“Ochilgan kengaytmani yuklash” ni bosib, shu papkani tanlang: {0}', joy)), qadam(t('Yangi varaq oching.'))),
+  yarat('p', { class: 'izoh' }, t('Olib tashlash: Chrome sozlamalari → Tashqi ko‘rinish → standart mavzu.'))],
+  () => { void kengaytma.tabs.create({ url: 'chrome://extensions/' }) }, { ha: t('Sahifani ochish'), yoq: t('Yopish') })
+}
 
 /* ---------- Xatcho‘plar va zaxira ---------- */
 function zaxiraOl() {

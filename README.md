@@ -50,5 +50,6 @@ Fayl o‘zgarsa, yangi varaqni qayta ochish kifoya; `manifest.json` o‘zgarsa, 
 - `zaxira.js`: zaxira faylini yasash va tekshirib o‘qish.
 - `dokon.mjs`: `node dokon.mjs` do‘kon versiyasini `dokon/` ga yig‘adi (`key`, yordamchi, musiqa va tezliksiz).
 - `mavzu/`: Chrome panellari uchun ixtiyoriy yorug‘ mavzu, xuddi shunday yuklanadi.
+- Fon davomi: Sozlamalar → Ko‘rinish → “Mavzu yasash” hozirgi fondan Chrome mavzusini yasaydi, u ham shunday yuklanadi.
 
 Guruhlar va vidjetlar shu kompyuterda, kengaytmaning o‘z xotirasida turadi. Kengaytma o‘chirilsa, ular ham o‘chadi: oldin sozlamadan zaxira oling.

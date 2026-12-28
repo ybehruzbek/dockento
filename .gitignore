@@ -6,3 +6,6 @@ node_modules/
 
 # node dokon.mjs yaratadi
 dokon/
+
+# “Fon davomi” mavzusi: Dockento yaratadi, ichida shaxsiy fon rasmi bo‘lishi mumkin
+dockento-panel/

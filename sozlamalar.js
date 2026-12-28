@@ -75,6 +75,12 @@ export function sozlamalarniYasa(api) {
   /** Rasm keyin keladi: joyi oldindan band, oyna sakramaydi. */
   const cdRasmi = () => { const i = yarat('img', { alt: '' }); api.chiroqdumRasmi().then((m) => { i.src = m }); return i }
 
+  /** Chrome paneli fonning davomi bo‘lsin (panel.js). */
+  function panelQatori() {
+    const h = api.panel.holati(), izoh = { yoq: t('Chrome’ning tepa paneli ham shu rasmning davomi bo‘ladi. Chrome mavzusi sifatida yuklanadi.'), bor: t('Ulangan. Fonni almashtirsangiz, qayta yasang.'), eski: t('Fon yoki oyna o‘lchami o‘zgargan: qayta yasang.'), mavzu: t('Panel boshqa mavzu uchun yasalgan. Hozirgisiga moslash uchun qayta yasang.') }[h]
+    return qator(t('Fon davomi'), izoh, h === 'yoq' ? null : tug(t('Uzish'), () => { api.panel.uzil(); chizKatta() }), tug(h === 'yoq' ? t('Mavzu yasash') : t('Qayta yasash'), () => api.panel.yasa(), 'asosiy'))
+  }
+
   const ICHI = {
     korinish: () => [
       qator(t('Mavzu'), t('Avto kompyuteringiz mavzusiga ergashadi.'), kartalar(t('Mavzu'), 'mavzu', MAVZULAR, (k) => kichikStol({ mavzu: k, fon: api.ol('fon'), rejim: 'toliq' }))),
@@ -84,6 +90,7 @@ export function sozlamalarniYasa(api) {
         yarat('div', { class: 'kt-bosh' }, api.ol('fon') in TAYYOR ? null : tug(t('Shu rasmni o‘chirish'), () => { api.fonOchir(api.ol('fon')); $('.kr-kop [aria-checked=true]', oyna)?.focus({ preventScroll: true }) }, 'xavfli'), joyBormi() ? tug(t('Rasm qo‘shish'), () => { xato = ''; api.fonQosh() }, 'asosiy') : null))),
       qator(t('Fonni loyqalash'), t('Mayda tafsilotli rasmda vidjetlar aniqroq ajraladi.'), segment(t('Fonni loyqalash'), 'fonLoyqa', KUCH)),
       qator(t('Fonni xiralashtirish'), t('Soat va yozuvlar rasm ustida yaxshi o‘qiladi.'), segment(t('Fonni xiralashtirish'), 'fonParda', KUCH)),
+      api.panel ? panelQatori() : null,
       qator(t('Ish stoli'), t('Sokinda faqat soat va Dock qoladi. Vidjetlar o‘chmaydi.'), kartalar(t('Ish stoli'), 'rejim', REJIMLAR, (k) => kichikStol({ mavzu: kt(), fon: api.ol('fon'), rejim: k }))),
       qator(t('Menyu uslubi'), t('O‘ng tugma bosilganda chiqadigan menyu.'), kartalar(t('Menyu uslubi'), 'menyu', USLUBLAR, kichikMenyu)),
       qator(t('Ikonkalar'), t('Menyu va Sozlamalardagi belgilar.'), kartalar(t('Ikonkalar'), 'belgi', BELGILAR, (k) => yarat('div', { class: 'kb' }, ...['shahar', 'sozlash', 'dock'].map((n) => ikonka(n, { o: 22, nishon: true, toplam: k }))))),

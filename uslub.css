@@ -40,6 +40,9 @@ html[data-theme=dark] body{background-image:var(--tun)}
 html[data-loyqa] body::before,html[data-parda] body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
 html[data-loyqa] body::before{inset:-64px;background:inherit;filter:blur(8px)}html[data-loyqa=kuchli] body::before{filter:blur(26px)}
 html[data-parda] body::after{background:light-dark(rgba(255,255,255,.28),rgba(0,0,0,.3))}html[data-parda=kuchli] body::after{background:light-dark(rgba(255,255,255,.52),rgba(0,0,0,.55))}
+/* Fon davomi: rasm Chrome paneli ostidan boshlanadi (panel.js), panelning o‘zi esa xira shisha. */
+html[data-panel] body::before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:calc(-1*var(--panel)) 0 auto;height:var(--panel-boyi);background:inherit}
+html[data-panel][data-loyqa] body::before{inset:calc(-64px - var(--panel)) -64px auto;height:calc(var(--panel-boyi) + 128px)}
 html[data-tashlash]::after{content:"";position:fixed;inset:10px;z-index:99;border:2.5px dashed var(--fok);border-radius:26px;pointer-events:none}
 html.almashish::view-transition-old(root),html.almashish::view-transition-new(root){animation:none;mix-blend-mode:normal}
 
@@ -159,6 +162,7 @@ body[data-sudrash] .yorliq{opacity:0!important}
 .maydon input{width:100%;height:40px;padding:0 13px;border:0;border-radius:11px;background:var(--tanlov);font-size:15px;outline-offset:0;user-select:text}
 ::placeholder{color:var(--muted);opacity:1}
 #oyna p:not(#xato){color:var(--soft)}
+.qadamlar{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--soft)}
 #oyna .izoh{margin-top:14px;font-size:13px}
 #xato{margin-top:6px;font-size:13px;color:var(--xavf)}
 #xato:empty{display:none}

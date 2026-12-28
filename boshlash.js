@@ -28,3 +28,31 @@ try {
   ildiz.dataset.kt = ildiz.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
   if (localStorage.getItem('yv-rejim') === 'sokin') ildiz.dataset.rejim = 'sokin'
 } catch { /* standart ko‘rinish qoladi */ }
+
+// “Fon davomi” (panel.js): fon oynaning tepasidan boshlab chiziladi, Chrome panelidagi mavzu rasmi uning davomi bo‘ladi. Mavzu qaysi fon va
+// oyna eni uchun yasalgan bo‘lsa, faqat shunda ulanadi; boshqa payt oddiy fon turadi.
+globalThis.panelIzi = () => { const d = document.documentElement.dataset; return [d.rasm ?? d.fon, d.rasm ? '' : d.kt, d.loyqa ?? '', d.parda ? d.parda + d.kt : ''].join('|') }
+// Sahifa tepasi oynaning qayerida: faqat sichqoncha hodisasidan aniq bilinadi. outerHeight - innerHeight yaramaydi: Chrome yangi varaqning
+// pastiga ham o‘z qatorini qo‘shadi.
+globalThis.panelBoyi = 0
+globalThis.panelBogla = () => {
+  const ildiz = document.documentElement
+  let p = null
+  try { p = JSON.parse(localStorage.getItem('yv-panel')) } catch { /* ulanmagan */ }
+  const ha = p && innerWidth === p.eni && p.iz === globalThis.panelIzi() && Number.isFinite(p.panel) && Number.isFinite(p.boyi) && p.uslub === 'shisha'
+  ildiz.toggleAttribute('data-panel', Boolean(ha))
+  if (!ha) return
+  ildiz.style.setProperty('--panel', `${globalThis.panelBoyi || p.panel}px`)
+  ildiz.style.setProperty('--panel-boyi', `${p.boyi}px`)
+}
+globalThis.panelBogla()
+addEventListener('resize', globalThis.panelBogla)
+addEventListener('storage', (e) => { if (e.key === 'yv-panel') globalThis.panelBogla() })
+for (const n of ['pointermove', 'pointerdown']) addEventListener(n, (e) => {
+  const boyi = Math.round(e.screenY - e.clientY - screenY)
+  // Yaxlitlash farqi emas, haqiqiy o‘zgarish: xatcho‘plar qatori yoki Chrome xabari ochilgan.
+  if (!e.isTrusted || e.pointerType !== 'mouse' || boyi < 30 || boyi > 260 || Math.abs(boyi - globalThis.panelBoyi) < 3) return
+  globalThis.panelBoyi = boyi
+  globalThis.panelBogla()
+}, { passive: true, capture: true })
+new MutationObserver(globalThis.panelBogla).observe(document.documentElement, { attributeFilter: ['data-fon', 'data-rasm', 'data-kt', 'data-loyqa', 'data-parda'] })
